@@ -94,7 +94,9 @@ var EMPS=[
   {name:"ريم البلوشي",mail:"reem.b@sindbad.om",no:202,dept:"التسويق",job:"مصممة",branch:"المكتب الرئيسي",role:"—",st:"بانتظار التفعيل",last:"—"},
   {name:"خالد المعمري",mail:"khalid.m@sindbad.om",no:158,dept:"العمليات",job:"مشرف توصيل",branch:"العذيبة",role:"—",st:"موقوف",last:"2026-10-30 14:02"},
   {name:"فهد الغافري",mail:"fahad.g@sindbad.om",no:203,dept:"عبري",job:"مبيعات",branch:"عبري",role:"—",st:"مرفوض",last:"—"},
-  {name:"هدى الكندي",mail:"huda.k@sindbad.om",no:171,dept:"صلالة",job:"مبيعات",branch:"صلالة",role:"—",st:"نشط",last:"2026-11-20 09:12"}
+  {name:"هدى الكندي",mail:"huda.k@sindbad.om",no:171,dept:"صلالة",job:"مبيعات",branch:"صلالة",role:"—",st:"نشط",last:"2026-11-20 09:12"},
+  {name:"محمد نجيب",mail:"mohamed.najeeb@sindbad.om",no:112,dept:"العذيبة",job:"مدير الفرع",branch:"العذيبة",role:"الإدارة",st:"نشط",last:"2026-11-21 16:40"},
+  {name:"عماد درويش",mail:"emad.darwish@sindbad.om",no:127,dept:"عبري",job:"مدير الفرع",branch:"عبري",role:"الإدارة",st:"نشط",last:"2026-11-20 10:15"}
 ];
 var ACKS=[
   {name:"خالد المعمري",dept:"العمليات",done:1,all:5,late:3,rem:""},

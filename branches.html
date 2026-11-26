@@ -4,10 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>الفروع — لوحة تحكم السندباد</title>
-<link rel="stylesheet" href="ui.css?v=1126113031">
-<link rel="stylesheet" href="forms.css?v=1126113031">
+<link rel="stylesheet" href="ui.css?v=1126114054">
+<link rel="stylesheet" href="forms.css?v=1126114054">
 <style>
 #rows td.end{white-space:nowrap}
+.tot{font-family:"Alexandria",sans-serif;font-weight:500}
+.elnk{color:var(--teal);text-decoration:none;font-weight:500}
+.elnk:hover{text-decoration:underline}
+.btn.off{opacity:.45}
+#flt[hidden]{display:none}
+@media (max-width:760px){#rows td[data-l]:not(.end)::before{content:attr(data-l) ": ";color:var(--m);font-size:var(--t-sm)}#rows td[data-l]{grid-column:1/-1}#rows td[data-l] .who{display:inline-flex;vertical-align:middle}}
 .warn{display:flex;gap:8px;align-items:center;background:var(--sub);border-radius:12px;padding:8px 12px;margin-bottom:12px;font-size:var(--t-sm)}
 @media (max-width:760px){#rows td.end{white-space:normal;display:grid;grid-template-columns:1fr 1fr;gap:6px}#rows td.end .btn{width:100%}}
 </style>
@@ -17,14 +23,14 @@
   <header id="top"></header>
   <div class="hello"><div><h1 class="d">الفروع</h1><p>فروع الشركة وعناوينها. تظهر في صفحة «الشركة» بالبوابة، ويتبع كل قسم فرعًا منها.</p></div><button class="btn k" id="add">فرع جديد</button></div>
   <section class="card">
-    <div class="bar"><span class="sp"></span><input class="field" id="q" type="search" placeholder="ابحث باسم الفرع" aria-label="بحث"></div>
+    <div class="bar"><b id="tot" class="tot"></b><span class="sp"></span><select class="field" id="flt" aria-label="تصفية"></select><input class="field" id="q" type="search" placeholder="ابحث باسم الفرع" aria-label="بحث"></div>
     <div class="tb"><table><thead id="head"></thead><tbody id="rows"></tbody></table></div>
     <p class="note" id="count"></p>
   </section>
 </div>
 <script>var ONLY="obr";</script>
-<script src="ui.js?v=1126113031"></script>
-<script src="forms.js?v=1126113031"></script>
-<script src="org.js?v=1126113031"></script>
+<script src="ui.js?v=1126114054"></script>
+<script src="forms.js?v=1126114054"></script>
+<script src="org.js?v=1126114054"></script>
 </body>
 </html>

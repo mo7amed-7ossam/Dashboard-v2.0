@@ -543,7 +543,8 @@ FORMS.odept=function(d){var isNew=!d;d=d||{};var team=isNew?[]:inDept(d.name),NO
   return {title:isNew?"قسم جديد":"تعديل قسم",size:"sm",saveLabel:"حفظ القسم",html:
   '<div class="fs">'+two(fld("اسم القسم بالعربي",inp("name",d.name,req("اكتب اسم القسم"))),fld("اسم القسم بالإنجليزي",inp("en",d.en,'dir="ltr"')))+
     two(fld("نوع القسم",sel("type",DTYPES,d.type||DTYPES[0]),"تُعرض لموظفي القسم وظائف هذا النوع."),fld("الفرع",sel("branch",BRANCHES,d.branch||BRANCHES[0]),"يتبع موظفو القسم هذا الفرع."))+
-    fld("المدير المباشر",sel("lead",[NONE].concat(team.filter(function(e){return e.st==="نشط"||e.name===d.lead}).map(function(e){return e.name})),d.lead||NONE),team.length?"يُختار من موظفي القسم، وتصله طلبات موظفيه في البوابة.":"أضف موظفين إلى القسم أولًا، ثم اختر مديرهم المباشر من بينهم.")+'</div>',
+    fld("المدير المباشر",sel("lead",uniq([NONE].concat(team.filter(function(e){return e.st==="نشط"}).map(function(e){return e.name}),d.lead?[d.lead]:[])),d.lead||NONE),
+      d.lead&&!team.some(function(e){return e.name===d.lead})?"المدير الحالي «"+esc(d.lead)+"» ليس من موظفي هذا القسم. يبقى كما هو ما لم تغيّره.":team.length?"يُختار من موظفي القسم النشطين، وتصله طلبات موظفيه في البوابة.":"أضف موظفين إلى القسم أولًا، ثم اختر مديرهم المباشر من بينهم.")+'</div>',
   check:function(f){var n=f.name.value.trim();return D.depts.some(function(x){return x!==d&&x.name===n})?"يوجد قسم بهذا الاسم.":""},
   save:function(f){var n=f.name.value.trim(),old=d.name;if(isNew){d={read:0,pend:0,late:0,people:0};D.depts.push(d)}
     /* shortcut: a rename follows the employees here; saved audiences that name the department are re-pointed in APEX by id */
