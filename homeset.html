@@ -4,125 +4,68 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>إعدادات الرئيسية — لوحة تحكم السندباد</title>
-<link rel="stylesheet" href="ui.css?v=1126114934">
-<link rel="stylesheet" href="forms.css?v=1126114934">
+<link rel="stylesheet" href="ui.css?v=1126115533">
+<link rel="stylesheet" href="forms.css?v=1126115533">
 <style>
-/* Portal home settings, second build (Mohamed 2026-11-26: the list-and-cards page was «مش مفهومه»). The page is now the
-   portal home itself: its sections one under the other in the order the employee meets them, each drawn the way it
-   looks, with its own actions on its own bar. Nothing to map in the head between a settings list and the real page. */
-.hs{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:12px;align-items:start}
-.hbs{display:grid;gap:10px}
-.hb{background:var(--card);border-radius:22px;overflow:hidden}
-.hbh{display:flex;align-items:center;gap:10px;padding:10px 14px;background:var(--card);border-bottom:1px solid var(--line);flex-wrap:wrap}
-.hbh .no{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:var(--soft);color:var(--on-soft);font-family:"Alexandria",sans-serif;font-size:var(--t-sm);font-weight:500;flex:none}
-.hbh > div{flex:1;min-width:140px;display:grid;line-height:1.5}
-.hbh b{font-family:"Alexandria",sans-serif;font-weight:500}
-.hbh small{color:var(--m)}
-.hbh .ac{display:flex;gap:6px;align-items:center;flex:none;flex-wrap:wrap}
-.hbh .btn:not(.k){background:var(--sub)}
-.ib{width:30px;height:30px;border-radius:50%;border:0;background:var(--sub);color:var(--ink);display:grid;place-items:center;flex:none;cursor:pointer}
-.ib:hover{background:var(--hover)}.ib:disabled{opacity:.35;cursor:default}
-.hbc{padding:14px}
-.hb.off{background:none;border:1.5px dashed #BFCACA}
-.hb.off .hbh{background:none;border:0}
-.hb.off .no{background:var(--card);color:var(--m)}
-/* the previews: small, true to what the section shows */
-.cov{position:relative;border-radius:16px;overflow:hidden;color:#fff;min-height:150px;background:#08343B center 30%/cover;display:flex;flex-direction:column;justify-content:flex-end;gap:10px;padding:14px 16px}
-.cov::before{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(6,28,32,.92) 25%,rgba(6,28,32,.35))}
-.cov > *{position:relative}
-.cov b{font-family:"Alexandria",sans-serif;font-size:var(--t-h3);font-weight:500;display:block}
-.cov small{opacity:.8}
-.strip{display:flex;gap:12px;align-items:center;border-top:1px solid rgba(255,255,255,.2);padding-top:10px;min-width:0}
-.strip i{font-style:normal;font-family:"Alexandria",sans-serif;font-size:22px;font-weight:300;color:#CFDD28;line-height:1}
-.strip span{min-width:0;display:grid}
-.strip span small{color:#CFDD28}
-.strip span b{font-size:var(--t-body);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.today{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
-.today b{font-family:"Alexandria",sans-serif;font-size:var(--t-num);font-weight:600;line-height:1.3}
-.today span{color:var(--m)}
-.days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-top:10px}
-.days div{background:var(--sub);border-radius:12px;padding:6px 4px;text-align:center;display:grid;gap:1px;font-size:var(--t-cap);color:var(--m)}
-.days div b{font-weight:500;color:var(--ink);font-size:var(--t-sm)}
-.days bdi{white-space:nowrap}
-.days div.now{outline:1.5px solid var(--sea)}
-.rowl{display:grid;gap:8px}
-.rowl > div{display:flex;gap:10px;align-items:center;background:var(--sub);border-radius:14px;padding:8px 12px}
-.rowl .cvr{width:30px;height:36px;border-radius:7px}
-.rowl span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
-.nc{background:var(--sub);border-radius:14px;overflow:hidden;display:grid}
-.nc img,.nc .ni{width:100%;aspect-ratio:16/8;object-fit:cover;background:var(--line);display:block}
-.nc b{font-weight:500;font-size:var(--t-sm);padding:8px 10px;line-height:1.6;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.g4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
-.sysc{background:var(--sub);border-radius:14px;padding:10px;display:grid;justify-items:center;gap:6px;text-align:center;font-size:var(--t-sm);min-width:0}
-.sysc em{width:36px;height:36px;border-radius:12px;display:grid;place-items:center;color:#fff;font-style:normal}
-.eomc{display:flex;gap:12px;align-items:center;background:var(--sub);border-radius:14px;padding:12px}
-.eomc .av{width:46px;height:46px;font-size:var(--t-h3);background:var(--grad);color:#fff}
-.eomc div{display:grid;min-width:0}
-.eomc small{color:var(--m)}
-.tips{position:sticky;top:14px;display:grid;gap:10px}
-.tips ol{margin:0;padding-inline-start:18px;display:grid;gap:8px;color:var(--m);font-size:var(--t-sm);line-height:1.8}
-.tips ol b{color:var(--ink);font-weight:500}
-.tips .big{font-size:var(--t-num)}
-@media (max-width:1100px){.hs{grid-template-columns:minmax(0,1fr)}.tips{position:static;order:-1}}
-@media (max-width:760px){.g3{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.g4{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.days{grid-template-columns:repeat(4,minmax(0,1fr))}.hbh .ac{width:100%}.hbh .ac .btn{flex:1}}
+/* Portal home settings, third build. The first (a list plus settings cards) was «مش مفهومه», the second (the home drawn
+   section by section) was «زحمة» (Mohamed 2026-11-26). So: one list and nothing else. A row = one section of the home:
+   where it sits, what it is, one line of what it shows now, one button to edit it, one switch to show or hide it. */
+.hl{padding-block:8px}
+.hr{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:14px;align-items:center;padding:12px 4px}
+.hr + .hr{border-top:1px solid var(--line)}
+.ord{display:flex;gap:4px;align-items:center}
+.ord .no{width:22px;text-align:center;color:var(--m);font-family:"Alexandria",sans-serif;font-size:var(--t-sm)}
+.ib{width:28px;height:28px;border-radius:50%;border:0;background:none;color:var(--m);display:grid;place-items:center;flex:none;cursor:pointer}
+.ib:hover:not(:disabled){background:var(--sub);color:var(--ink)}.ib:disabled{opacity:.25;cursor:default}
+.hr .tx{min-width:0;display:grid;line-height:1.55}
+.hr .tx b{font-weight:500}
+.hr .tx span{color:var(--m);font-size:var(--t-sm);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hr.off .tx b{color:var(--m)}
+.hr .btn{background:var(--sub)}
+/* on/off switch, the same look as the switches inside the windows */
+.tg{width:44px;height:26px;border-radius:99px;border:0;background:var(--line);position:relative;cursor:pointer;flex:none;padding:0;transition:background .15s}
+.tg::after{content:"";position:absolute;top:3px;inset-inline-start:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:inset-inline-start .15s}
+.tg[aria-checked="true"]{background:var(--sea)}
+.tg[aria-checked="true"]::after{inset-inline-start:21px}
+.tg:disabled{opacity:.5;cursor:default}
+@media (max-width:760px){.hr{grid-template-columns:auto minmax(0,1fr) auto;gap:8px 10px}.hr .ed{grid-column:2/-1;grid-row:2;justify-self:start}.hr .tx span{white-space:normal}}
 </style>
 </head>
 <body>
 <div class="app">
   <header id="top"></header>
-  <div class="hello"><div><h1 class="d">إعدادات الرئيسية</h1><p>هذه رئيسية البوابة كما يراها الموظف، قسمًا تحت قسم. عدّل كل قسم من مكانه، أو أخفِه، أو غيّر ترتيبه بالسهمين.</p></div><a class="btn" href="https://sindbadportal.com/" target="_blank" rel="noopener">فتح الرئيسية في البوابة</a></div>
-  <div class="hs">
-    <div class="hbs" id="hbs"></div>
-    <aside class="card tips">
-      <div><div class="big" id="onN"></div><span class="m" id="onT"></span></div>
-      <ol>
-        <li><b>الترتيب هنا هو ترتيب الصفحة.</b> السهمان في كل قسم يقدّمانه أو يؤخّرانه.</li>
-        <li><b>«إخفاء»</b> يزيل القسم من رئيسية كل الموظفين، ويبقى هنا باهتًا لتعيده متى شئت.</li>
-        <li><b>محتوى القسم</b> يُعدَّل من زرّه: الصورة والدوام والأنظمة من هنا، والأخبار والمستندات والتكريم من صفحاتها.</li>
-      </ol>
-    </aside>
-  </div>
-  <p class="note">نموذج تصميم: المحتوى المعروض داخل الأقسام عيّنة من بيانات اللوحة.</p>
+  <div class="hello"><div><h1 class="d">إعدادات الرئيسية</h1><p>أقسام رئيسية البوابة بترتيبها. شغّل القسم أو أوقفه، وعدّله من زرّه.</p></div><a class="btn" href="https://sindbadportal.com/" target="_blank" rel="noopener">فتح الرئيسية في البوابة</a></div>
+  <section class="card hl"><div id="rows"></div></section>
 </div>
-<script src="ui.js?v=1126114934"></script>
-<script src="forms.js?v=1126114934"></script>
+<script src="ui.js?v=1126115533"></script>
+<script src="forms.js?v=1126115533"></script>
 <script>
-var UP='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg>',
-    DOWN='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg>';
+var UP='<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg>',
+    DOWN='<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg>';
 /* 12-hour reading of a stored 24-hour time, the way the portal card shows it */
 function t12(t){var p=t.split(":"),h=+p[0];return ((h+11)%12+1)+":"+p[1]+(h<12?" ص":" م")}
 console.assert(t12("08:00")==="8:00 ص"&&t12("17:00")==="5:00 م"&&t12("12:30")==="12:30 م");
-/* the section's own edit button: a window here, or the page that owns the content */
-var EDIT={hero:['<button class="btn sm k" data-form="hero">تغيير الصورة</button>','<a class="btn sm" href="slides.html">تعديل التذكيرات</a>'],hours:['<button class="btn sm k" data-form="hours">تعديل الدوام</button>'],
-  most:['<button class="btn sm k" data-form="most">اختيار الأنظمة</button>'],need:['<a class="btn sm" href="acks.html">إقرارات القراءة</a>'],news:['<a class="btn sm" href="news.html">إدارة الأخبار</a>'],
-  docs:['<a class="btn sm" href="library.html">إدارة المكتبة</a>'],eom:['<a class="btn sm" href="honors.html">إدارة التكريم</a>'],paths:[]};
-/* each section drawn small, from the same data its page manages */
-function preview(k){
-  if(k==="hero"){var sl=SLIDES.filter(function(x){return x.st!=="مخفي"})[0];
-    return '<div class="cov" style="background-image:url(assets/news/'+HOME.img+')"><div><b>صباح الخير، محمد</b><small>الأحد 22 نوفمبر 2026</small></div>'+(sl?'<div class="strip"><i class="n">01</i><span><small>'+esc(sl.tag)+'</small><b>'+esc(sl.n)+'</b></span></div>':'')+'</div>'}
-  if(k==="hours"){var ti=1,h=HOME.hours[ti];/* TODAY in the sample data is a Sunday */
-    return '<div class="today">'+(h.on?'<b>من <bdi class="n">'+t12(h.from)+'</bdi> إلى <bdi class="n">'+t12(h.to)+'</bdi></b><span>دوام اليوم ('+h.d+')</span>':'<b>عطلة</b><span>اليوم ('+h.d+')</span>')+'</div>'+
-      '<div class="days">'+HOME.hours.map(function(d,i){return '<div class="'+(i===ti?'now':'')+'"><b>'+d.d+'</b>'+(d.on?'<bdi class="n">'+t12(d.from)+'</bdi><bdi class="n">'+t12(d.to)+'</bdi>':'<span>عطلة</span>')+'</div>'}).join("")+'</div>'}
-  if(k==="need")return '<div class="rowl">'+DOCS.filter(function(d){return d.ack}).slice(0,2).map(function(d){return '<div>'+cover(d.cv)+'<span>'+esc(d.n)+'</span><span class="chip s" style="flex:none">اقرأ وأقرّ</span></div>'}).join("")+'</div>';
-  if(k==="news")return '<div class="g3">'+NEWS.filter(function(x){return x.st!=="مسودة"}).slice(0,3).map(function(x){return '<div class="nc">'+(x.img?'<img src="assets/news/'+esc(x.img)+'" alt="" loading="lazy">':'<span class="ni"></span>')+'<b>'+esc(x.t)+'</b></div>'}).join("")+'</div>';
-  if(k==="most"){var L=HOME.most.auto?SYS.filter(function(x){return x.st==="ظاهر"}).slice(0,4):SYS.filter(function(x){return HOME.most.list.indexOf(x.n)>-1});
-    return '<div class="g4">'+L.map(function(x){return '<div class="sysc"><em style="background:'+esc(x.color||"#0A8BA0")+'">'+ic(icName(x.icon),18)+'</em>'+esc(x.n)+'</div>'}).join("")+'</div>'+
-      '<p class="m" style="font-size:var(--t-sm);margin-top:8px">'+(HOME.most.auto?'تُختار تلقائيًا: الأنظمة التي فتحها الموظفون أكثر خلال آخر 30 يومًا.':'اختيار يدوي.')+'</p>'}
-  if(k==="docs")return '<div class="rowl">'+DOCS.slice(0,3).map(function(d){return '<div>'+cover(d.cv)+'<span>'+esc(d.n)+'</span><span class="m" style="flex:none;font-size:var(--t-sm)">'+esc(d.c)+'</span></div>'}).join("")+'</div>';
-  if(k==="eom"){var e=HONOR.eom;return '<div class="eomc">'+av(e.name)+'<div><b>'+esc(e.name)+'</b><small>موظف شهر '+esc(e.month)+'</small></div></div>'}
-  return '<div class="g3">'+["المبيعات","التصميم","التركيب"].map(function(t){return '<div class="sysc">'+t+'</div>'}).join("")+'</div>'}
-function render(){
-  var S=HOME.secs,on=S.filter(function(s){return s.st!=="مخفي"}).length;
-  $("onN").innerHTML='<span class="n">'+on+'</span> من <span class="n">'+S.length+'</span>';$("onT").textContent="أقسام ظاهرة للموظفين الآن";
-  $("hbs").innerHTML=S.map(function(s,i){var off=s.st==="مخفي",a=' data-i="'+i+'"';
-    return '<article class="hb'+(off?' off':'')+'"><div class="hbh"><span class="no n">'+(i+1)+'</span><div><b>'+esc(s.n)+'</b><small>'+(off?'مخفي — لا يراه الموظفون':esc(s.x))+'</small></div><div class="ac">'+
-      (off?'':EDIT[s.k].join(""))+
-      (s.fix?'<span class="chip d" title="الواجهة تبقى أول الصفحة دائمًا">ثابت في الأعلى</span>':
-        '<button class="btn sm" data-hide="hsec"'+a+'>'+(off?'إظهار':'إخفاء')+'</button>'+
-        '<button class="ib" data-move="hsec" data-by="-1"'+a+(i<=1?' disabled':'')+' aria-label="تقديم '+esc(s.n)+'" title="تقديم في الترتيب">'+UP+'</button>'+
-        '<button class="ib" data-move="hsec" data-by="1"'+a+(i===S.length-1?' disabled':'')+' aria-label="تأخير '+esc(s.n)+'" title="تأخير في الترتيب">'+DOWN+'</button>')+'</div></div>'+
-      (off?'':'<div class="hbc">'+preview(s.k)+'</div>')+'</article>'}).join("");
+function pl(n,one,two,many){return n===0?"لا "+many:n===1?one:n===2?two:n+" "+many}
+/* one line per section: what it shows right now */
+function now(k){
+  if(k==="hero")return pl(SLIDES.filter(function(x){return x.st!=="مخفي"}).length,"تذكير واحد","تذكيران","تذكيرات")+" فوق صورة الواجهة";
+  if(k==="hours"){var h=HOME.hours[1];return h.on?"اليوم من "+t12(h.from)+" إلى "+t12(h.to):"اليوم عطلة"}
+  if(k==="need")return "المستندات التي تنتظر إقرار الموظف";
+  if(k==="news")return pl(NEWS.filter(function(x){return x.st!=="مسودة"}).length,"خبر واحد منشور","خبران منشوران","أخبار منشورة");
+  if(k==="most")return HOME.most.auto?"تلقائي: الأكثر فتحًا خلال آخر 30 يومًا":HOME.most.list.join("، ");
+  if(k==="docs")return "أحدث المستندات الموجَّهة للموظف";
+  if(k==="eom")return HONOR.eom.name+" · "+HONOR.eom.month;
+  return "اختصارات لكل دور: مبيعات، تصميم، تركيب"}
+var EDIT={hero:'<button class="btn sm" data-form="hero">تغيير الصورة</button>',hours:'<button class="btn sm" data-form="hours">تعديل الدوام</button>',most:'<button class="btn sm" data-form="most">اختيار الأنظمة</button>',
+  need:'<a class="btn sm" href="acks.html">إقرارات القراءة</a>',news:'<a class="btn sm" href="news.html">الأخبار</a>',docs:'<a class="btn sm" href="library.html">المكتبة</a>',eom:'<a class="btn sm" href="honors.html">التكريم</a>',paths:''};
+function render(){var S=HOME.secs;
+  $("rows").innerHTML=S.map(function(s,i){var off=s.st==="مخفي",a=' data-i="'+i+'"';
+    return '<div class="hr'+(off?' off':'')+'"><div class="ord"><span class="no n">'+(i+1)+'</span>'+
+        '<button class="ib" data-move="hsec" data-by="-1"'+a+(s.fix||i<=1?' disabled':'')+' aria-label="تقديم '+esc(s.n)+'" title="تقديم في الترتيب">'+UP+'</button>'+
+        '<button class="ib" data-move="hsec" data-by="1"'+a+(s.fix||i===S.length-1?' disabled':'')+' aria-label="تأخير '+esc(s.n)+'" title="تأخير في الترتيب">'+DOWN+'</button></div>'+
+      '<div class="tx"><b>'+esc(s.n)+'</b><span>'+(off?'مخفي عن الموظفين':esc(now(s.k)))+'</span></div>'+
+      '<span class="ed">'+(off?'':EDIT[s.k])+'</span>'+
+      '<button class="tg" role="switch" aria-checked="'+!off+'" data-hide="hsec"'+a+(s.fix?' disabled title="الواجهة تبقى أول الصفحة دائمًا"':'')+' aria-label="إظهار '+esc(s.n)+' في الرئيسية"></button></div>'}).join("");
 }
 </script>
 </body>
