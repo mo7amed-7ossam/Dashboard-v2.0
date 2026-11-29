@@ -1,0 +1,447 @@
+/* Home v2: improvements over the Live page, before any new feature (Mohamed 2026-11-28: «نبدأ بالتحسينات و بعدين الاضافات»).
+   CSS only, on the Live markup. Region ids on Live:
+   apps R19709543476693522414 · news R16285274821165821928 · employee of the month R19709543555276522415
+   roles R16285275076663821930 · documents R16285275111142821931 · tools R16285275268735821932 · tab bar R16285276298660821943
+   Measured on Live at 390px: the page is 7486px tall (about nine screens), because every card of «ابدأ من دورك»,
+   the documents and the tools takes a full row. */
+
+/* ---------- «أداؤك»: the performance card, in place of «دوام اليوم» (filled by home-v2.js) ----------
+   The look is the Live card's own classes. Only what those classes do not cover is here. */
+/* until the script has filled it, the card holds its place but shows nothing: no flash of the old content */
+aside[data-sb="today"]:not(.v2p){visibility:hidden}
+.v2p-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 12px}
+.v2p-in{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:rgba(255,255,255,.75);white-space:nowrap}
+.v2p-in svg{width:15px;height:15px;flex:none;color:#70CDDD}
+.v2p .v2p-v{margin-inline-start:auto;padding-inline-start:10px;font-weight:500;color:#fff;white-space:nowrap}
+.v2p li>span{min-width:0}
+.v2p li a{color:#fff;text-decoration:underline;text-underline-offset:3px}
+.v2p li small{font-size:inherit;color:rgba(255,255,255,.7)}
+
+/* ---------- reminders in the hero, by how many the dashboard has (set by sindbadSlides in home-v2.js) ---------- */
+/* none: no bar at all, the hero keeps its photo and greeting */
+.v2-noslides [data-bar]{display:none}
+/* one: nothing to move between, so no segments, counter or arrows */
+.v2-oneslide [data-seg],.v2-oneslide [data-nav],.v2-oneslide [data-cnum],.v2-oneslide :has(>[data-cnum]){display:none}
+/* a long title or line wraps to two lines at most instead of stretching the bar */
+[data-sb="hero"] [data-cap] b,[data-sb="hero"] [data-cap] small{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+
+/* ---------- «التطبيقات الأكثر استخدامًا» by how many tiles there are (--v2-n, set by sindbadApps) ---------- */
+/* none: the whole section goes */
+#R19709543476693522414.v2-noapps{display:none}
+/* fewer than five on a wide screen: the tiles share the row instead of leaving empty columns at the end */
+@media (min-width:1181px){#R19709543476693522414 section[style*="--v2-n"]{grid-template-columns:repeat(var(--v2-n),minmax(0,1fr))}}
+/* a long name or line stays on one line with an ellipsis; the full name is in the title */
+#R19709543476693522414 section>a :is(b,b+*){display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* ---------- focus ring ----------
+   APEX's theme draws its ring (--ut-focus-outline, 4px) on :focus, so a mouse click leaves a square box around the
+   link (Mohamed 2026-11-28: «الفوكس دا ليه»). It stays for the keyboard only, where it is needed. */
+.sb :is(a,button):focus:not(:focus-visible){outline:none!important}
+
+/* ---------- «آخر الأخبار» by what the data holds (classes set by sindbadNews) ---------- */
+#R16285274821165821928.v2-nonews{display:none}
+/* one story: the photo alone in the lead's frame, the words beside it (below it on a phone) */
+#R16285274821165821928 .v2n-one>a>:not(img){display:none}
+#R16285274821165821928 .v2n-one>div{align-content:center}
+#R16285274821165821928 .v2n-txt{grid-template-columns:minmax(0,1fr);padding:8px 20px}
+#R16285274821165821928 .v2n-txt h4{margin-top:12px;font-size:clamp(22px,2.4vw,30px);font-weight:400;line-height:1.4;-webkit-line-clamp:3}
+#R16285274821165821928 .v2n-txt p{margin-top:10px;color:rgb(var(--sb-muted));display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;overflow:hidden}
+#R16285274821165821928 .v2n-txt span:last-child{margin-top:18px}
+@media (max-width:900px){#R16285274821165821928 .v2n-txt{padding:4px}}
+/* three or four: the side stories are rows that share the lead's height: a photo as tall as its row, the words
+   beside it, a hairline between rows. Mohamed chose «صفوف بفواصل» for four on 2026-11-28, out of five shown with a
+   picker (cards, outlined cards, headlines only, Live's); three follows it so the section reads the same.
+   Live packed its three rows at the top, 360px beside a 440px lead, which left a strip of nothing under the third
+   («ليه المسافه اللى تحت دى»). Below 901px they are Live's list rows.
+   The photo is out of the flow so that its own height cannot stretch the rows past the lead. */
+@media (min-width:901px){
+  #R16285274821165821928 .v2n-four{--v2n-ph:170px}
+  #R16285274821165821928 .v2n-three{--v2n-ph:44%}
+  #R16285274821165821928 :is(.v2n-three,.v2n-four)>div{align-content:stretch;grid-auto-rows:minmax(0,1fr);gap:0}
+  #R16285274821165821928 :is(.v2n-three,.v2n-four)>div>a{position:relative;grid-template-columns:minmax(0,1fr);overflow:hidden;padding:14px 8px;padding-inline-start:calc(var(--v2n-ph) + 20px);border-radius:0}
+  #R16285274821165821928 :is(.v2n-three,.v2n-four)>div>a+a{border-top:1px solid var(--sb-line)}
+  #R16285274821165821928 :is(.v2n-three,.v2n-four)>div>a img{position:absolute;inset-inline-start:0;top:14px;width:var(--v2n-ph);height:calc(100% - 28px)}
+  #R16285274821165821928 :is(.v2n-three,.v2n-four)>div>a:first-child{padding-top:0}
+  #R16285274821165821928 :is(.v2n-three,.v2n-four)>div>a:first-child img{top:0;height:calc(100% - 14px)}
+  #R16285274821165821928 :is(.v2n-three,.v2n-four)>div>a:last-child{padding-bottom:0}
+  #R16285274821165821928 :is(.v2n-three,.v2n-four)>div>a:last-child img{height:calc(100% - 14px)}
+  /* Live tints the whole row on hover; with hairlines that reads as a box, so the headline takes the tint instead */
+  #R16285274821165821928 :is(.v2n-three,.v2n-four)>div>a:hover{background:transparent}
+  #R16285274821165821928 :is(.v2n-three,.v2n-four)>div>a:hover h4{color:rgb(var(--sb-soft-ink))}
+  #R16285274821165821928 .v2n-three>div h4{font-size:19px;-webkit-line-clamp:3}
+}
+/* two: two equal photo cards */
+#R16285274821165821928 .v2n-two{grid-template-columns:repeat(2,minmax(0,1fr))}
+#R16285274821165821928 .v2n-two>div{align-content:stretch;grid-auto-rows:minmax(0,1fr)}
+@media (max-width:900px){#R16285274821165821928 .v2n-two{grid-template-columns:minmax(0,1fr)}}
+/* one picture ratio for every news photo, 3:2, the ratio the pictures are made in (Mohamed 2026-11-28: «ابعاد صور
+   الاخبار لازم تتوحد»). Measured before: lead 1.55, side thumbnails 1.28 to 1.44 (they stretched with their rows),
+   the three-story side 1.12, the two-story cards 1.37. Now the lead card takes its height from its width, and every
+   smaller picture keeps 3:2 and sits in the middle of its row instead of stretching to it. */
+#R16285274821165821928 a:has(h3){aspect-ratio:3/2;min-height:0}
+#R16285274821165821928 a:has(h4) img{aspect-ratio:3/2;height:auto;object-fit:cover}
+@media (min-width:901px){
+  #R16285274821165821928 :is(.v2n-three,.v2n-four)>div>a img,
+  #R16285274821165821928 :is(.v2n-three,.v2n-four)>div>a:first-child img,
+  #R16285274821165821928 :is(.v2n-three,.v2n-four)>div>a:last-child img{top:50%;height:auto;aspect-ratio:3/2;transform:translateY(-50%)}
+}
+/* a 3:2 lead on a phone is about 240px high: the headline stays over the photo, the opening line goes */
+@media (max-width:600px){#R16285274821165821928 a:has(h3) p{display:none}}
+/* «مطلوب تأكيد الاطلاع» / «تم الاطلاع» beside the category and date (home-v2.js, fill()) */
+.v2n-ack{display:inline-flex;align-items:center;gap:5px;height:26px;padding:0 10px;border-radius:99px;font-size:12px;font-weight:600;white-space:nowrap}
+.v2n-ack svg{flex:none}
+.v2n-ack-required{color:#E4EE7A;background:rgba(207,221,40,.16)}
+.v2n-ack-done{color:rgb(var(--sb-muted));background:var(--sb-soft)}
+/* over the lead's photo the chips sit on a frosted ground so they read on any picture */
+#R16285274821165821928 a:has(h3) .v2n-ack{-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+#R16285274821165821928 a:has(h3) .v2n-ack-required{color:#1A1F00;background:#CFDD28}
+#R16285274821165821928 a:has(h3) .v2n-ack-done{color:#fff;background:rgba(255,255,255,.18)}
+[data-theme="light"] .v2n-ack-required{color:#4B5208;background:rgba(156,170,18,.16)}
+/* a long headline on the lead story stops at three lines (Live lets it grow up over the photo) */
+#R16285274821165821928 h3{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
+/* a long category stays on one line beside the date */
+#R16285274821165821928 a span:first-child:not(:only-child){max-width:60%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:inline-block;line-height:26px}
+/* ---------- «موظف الشهر», filled (sindbadEotm) ----------
+   Live's markup is the neutral state; these are the pieces of the section's original filled design that it lacks,
+   with that design's values. */
+.v2e-ph{display:block;width:100%;height:100%;object-fit:cover;border-radius:24px;border:3px solid #062A30}
+.v2e-ini{font-family:Alexandria,"IBM Plex Sans Arabic",system-ui,sans-serif;font-weight:200;font-size:84px;line-height:1;color:#fff}
+.v2e-star{position:absolute;bottom:-14px;inset-inline-end:-14px;width:52px;height:52px;border-radius:50%;display:grid;place-items:center;background:#CFDD28;color:#1A1F00;box-shadow:0 0 0 6px #08404A}
+.v2e-star svg{width:24px;height:24px;fill:currentColor}
+.v2e-dot{font-size:12px;color:rgb(var(--sb-bronze))}
+.v2e-q{margin-top:20px;padding-inline-start:18px;border-inline-start:2px solid rgba(207,221,40,.55);max-width:60ch;font-size:15.5px;line-height:1.9;color:rgba(255,255,255,.9);
+  display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden} /* a long reason stops at three lines */
+/* a long name stops at two lines; the padding keeps the clip from cutting the letters that hang under the line */
+.v2e h3{overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;padding-bottom:.22em;margin-bottom:0}
+/* the performance card's button is as wide as its card; here it is as wide as its words */
+.v2e .v2e-go{width:auto;display:inline-flex;padding-inline:22px}
+.v2e-go svg{color:#E5484D}
+.v2e-mo{display:none;color:rgba(255,255,255,.7);font-weight:400}
+@media (max-width:980px){.v2e-ini{font-size:64px}.v2e-mo{display:inline}}
+
+/* PREVIEW ONLY: three other looks for the filled section, once switched by a preview bar. Same markup.
+   S = the section. v2e-a is the original and needs nothing. */
+/* v2e-b quiet: the page's own card (surface, hairline) instead of the dark gradient banner; smaller photo and name */
+#R19709543555276522415 .v2e-b{background:rgb(var(--sb-surface));color:rgb(var(--sb-ink));border:1px solid var(--sb-line);box-shadow:none}
+#R19709543555276522415 .v2e-b>div:first-child{display:none}
+#R19709543555276522415 .v2e-b>div:nth-child(3)>span{color:rgb(var(--sb-soft-ink))}
+#R19709543555276522415 .v2e-b>div:nth-child(3)>span>i{background:rgb(var(--sb-soft-ink))}
+#R19709543555276522415 .v2e-b h3{font-size:clamp(26px,2.6vw,36px);font-weight:400}
+#R19709543555276522415 .v2e-b p{color:rgb(var(--sb-muted))}
+#R19709543555276522415 .v2e-b .v2e-q{color:rgb(var(--sb-ink2));border-color:var(--sb-line2)}
+#R19709543555276522415 .v2e-b .v2e-star{box-shadow:0 0 0 6px rgb(var(--sb-surface))}
+#R19709543555276522415 .v2e-b .v2e-go{border:1px solid var(--sb-line2)}
+#R19709543555276522415 .v2e-b .v2e-mo{color:rgb(var(--sb-muted))}
+#R19709543555276522415 .v2e-b>div:last-child{border-color:var(--sb-line)}
+#R19709543555276522415 .v2e-b>div:last-child span{color:rgb(var(--sb-muted))}
+@media (min-width:981px){
+  #R19709543555276522415 .v2e-b>div:nth-child(2){width:140px}
+  #R19709543555276522415 .v2e-b .v2e-ini{font-size:64px}
+  /* v2e-d compact strip: one low row, the month beside the label, the button at the end, the reason on one line */
+  #R19709543555276522415 .v2e-d{grid-template-columns:auto minmax(0,1fr);gap:22px;padding:18px 28px}
+  #R19709543555276522415 .v2e-d>div:last-child{display:none}
+  #R19709543555276522415 .v2e-d .v2e-mo{display:inline}
+  #R19709543555276522415 .v2e-d>div:nth-child(2){width:88px;border-radius:22px}
+  #R19709543555276522415 .v2e-d>div:nth-child(2)>:is(span,img){border-radius:18px}
+  #R19709543555276522415 .v2e-d .v2e-ini{font-size:40px}
+  #R19709543555276522415 .v2e-d .v2e-star{width:30px;height:30px;bottom:-8px;inset-inline-end:-8px;box-shadow:0 0 0 4px #08404A}
+  #R19709543555276522415 .v2e-d .v2e-star svg{width:15px;height:15px}
+  #R19709543555276522415 .v2e-d>div:nth-child(3){display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:24px;align-items:center}
+  #R19709543555276522415 .v2e-d>div:nth-child(3)>*{grid-column:1}
+  #R19709543555276522415 .v2e-d>div:nth-child(3)>div{grid-column:2;grid-row:1/span 4;margin:0}
+  #R19709543555276522415 .v2e-d h3{font-size:28px;font-weight:400;margin-top:4px;-webkit-line-clamp:1}
+  #R19709543555276522415 .v2e-d .v2e-q{margin-top:6px;padding:0;border:0;-webkit-line-clamp:1;font-size:14.5px;color:rgba(255,255,255,.75)}
+}
+/* ---------- honours block: «موظف الشهر» beside «الأعلى مبيعًا» (sindbadTop) ----------
+   .v2h wraps the two; .v2h-two when there is a top-sales card. The card's dark ground is the banner's own gradient. */
+#R19709543555276522415 .v2h{display:grid;gap:24px;margin-top:28px;align-items:stretch}
+#R19709543555276522415 .v2h>section{margin-top:0}
+.v2t{display:flex;flex-direction:column;gap:10px;padding:26px 28px;border-radius:28px;color:#fff;background:linear-gradient(135deg,#0B4650 0%,#062A30 100%);box-shadow:0 30px 60px -34px rgba(8,52,59,.7)}
+.v2t header{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+.v2t-eb{display:inline-flex;align-items:center;gap:10px;font-size:13px;font-weight:600;color:#CFDD28}
+.v2t-eb i{width:26px;height:2px;border-radius:2px;background:currentColor}
+.v2t header small{font-size:13px;color:rgba(255,255,255,.65)}
+.v2t ol{flex:1;display:grid;grid-auto-rows:minmax(0,1fr);margin:0;padding:0;list-style:none}
+.v2t li{display:flex;align-items:center;gap:14px;min-width:0;padding:10px 0}
+.v2t li+li{border-top:1px solid rgba(255,255,255,.12)}
+.v2t-r{flex:none;width:26px;text-align:center;font-family:Alexandria,"IBM Plex Sans Arabic",system-ui,sans-serif;font-weight:200;font-size:30px;line-height:1;color:rgba(255,255,255,.55)}
+.v2t li:first-child .v2t-r{color:#CFDD28}
+.v2t-av{flex:none;width:48px;height:48px;border-radius:15px;display:grid;place-items:center;overflow:hidden;font-size:20px;font-weight:300;color:#fff;background:radial-gradient(120% 90% at 30% 10%,#1A8A98,#073A42)}
+.v2t-av img{width:100%;height:100%;object-fit:cover}
+.v2t li:first-child .v2t-av{box-shadow:0 0 0 2px #CFDD28}
+.v2t-n{display:grid;min-width:0}
+.v2t-n b{font-size:16px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.v2t-n small{font-size:13px;color:rgba(255,255,255,.65);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media (min-width:981px){
+  #R19709543555276522415 .v2h-two{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr)}
+  /* beside the card there is no room for the month column, so the month moves next to the label */
+  #R19709543555276522415 .v2h-two>section:first-child{grid-template-columns:auto minmax(0,1fr);gap:30px;padding:30px 32px}
+  #R19709543555276522415 .v2h-two>section:first-child>div:nth-child(4){display:none}
+  #R19709543555276522415 .v2h-two .v2e-mo{display:inline}
+  #R19709543555276522415 .v2h-two>section:first-child>div:nth-child(2){width:148px}
+  #R19709543555276522415 .v2h-two h3{font-size:clamp(28px,2.8vw,38px)}
+}
+/* PREVIEW look b, quiet: both cards on the page's surface with a hairline (the section side is .v2e-b above) */
+.v2h-b .v2t{color:rgb(var(--sb-ink));background:rgb(var(--sb-surface));border:1px solid var(--sb-line);box-shadow:none}
+.v2h-b .v2t-eb,.v2h-b .v2t li:first-child .v2t-r{color:rgb(var(--sb-soft-ink))}
+.v2h-b .v2t header small,.v2h-b .v2t-n small,.v2h-b .v2t-r{color:rgb(var(--sb-muted))}
+.v2h-b .v2t li+li{border-color:var(--sb-line)}
+.v2h-b .v2t li:first-child .v2t-av{box-shadow:0 0 0 2px rgb(var(--sb-soft-ink))}
+/* PREVIEW looks g and p, the quiet look made richer (v2h-x = what the two share). Still the page's surface, with:
+   a soft lime and teal glow in two corners, a lifted edge, the month as a faint mark behind the words, a lighter and
+   larger name, the portal's teal button, and gold, silver and bronze medals on the ranks. */
+#R19709543555276522415 .v2h-x>section{border-color:transparent;box-shadow:inset 0 0 0 1px var(--sb-line),0 26px 54px -38px rgba(0,0,0,.65);
+  background:radial-gradient(70% 120% at 100% 0%,rgba(207,221,40,.10),transparent 60%),radial-gradient(60% 130% at 0% 100%,rgba(10,139,160,.18),transparent 62%),rgb(var(--sb-surface))}
+#R19709543555276522415 .v2h-x>.v2e::after{content:attr(data-mo);position:absolute;z-index:-1;inset-inline-end:26px;bottom:4px;pointer-events:none;
+  font-family:Alexandria,"IBM Plex Sans Arabic",system-ui,sans-serif;font-weight:200;font-size:128px;line-height:1;color:rgb(var(--sb-ink));opacity:.055}
+#R19709543555276522415 .v2h-x h3{font-weight:300;font-size:clamp(30px,3vw,42px)}
+#R19709543555276522415 .v2h-x .v2e-q{border-color:rgba(207,221,40,.6)}
+#R19709543555276522415 .v2h-x .v2e-go{background:#0B7689;color:#fff;border-color:transparent}
+#R19709543555276522415 .v2h-x .v2e-go svg{color:#fff}
+.v2h-x .v2t-av{border-radius:50%}
+.v2h-x .v2t-r{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-weight:500;font-size:15px;color:#1B1F22;background:linear-gradient(145deg,#E4E8EB,#9BA5AD)}
+.v2h-x .v2t li:first-child .v2t-r{color:#2A2000;background:linear-gradient(145deg,#F4D98A,#C2952F)}
+.v2h-x .v2t li:nth-child(3) .v2t-r{color:#2B1606;background:linear-gradient(145deg,#E0AE7C,#A9683A)}
+.v2h-x .v2t li:first-child .v2t-av{box-shadow:0 0 0 2px rgb(var(--sb-surface)),0 0 0 4px #D2A93F}
+/* g: the list, with the first on a soft band */
+.v2h-g .v2t li{padding:10px 12px;margin-inline:-12px;border-radius:16px}
+.v2h-g .v2t li+li{border-top:0}
+.v2h-g .v2t li:first-child{background:var(--sb-soft)}
+/* p: a podium, second, first, third; the rank is the step each stands on */
+.v2h-p .v2t ol{grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:auto;align-items:end;gap:10px;padding-top:6px}
+.v2h-p .v2t li{flex-direction:column;gap:8px;padding:0;text-align:center}
+.v2h-p .v2t li+li{border-top:0}
+.v2h-p .v2t li:nth-child(1){order:2}
+.v2h-p .v2t li:nth-child(2){order:1}
+.v2h-p .v2t li:nth-child(3){order:3}
+.v2h-p .v2t-av{order:1;width:58px;height:58px;font-size:22px}
+.v2h-p .v2t li:first-child .v2t-av{width:72px;height:72px;font-size:28px}
+.v2h-p .v2t-n{order:2;width:100%}
+.v2h-p .v2t-n b{font-size:15px}
+.v2h-p .v2t .v2t-r{order:3;width:100%;height:var(--step,40px);border-radius:14px 14px 0 0;font-family:Alexandria,"IBM Plex Sans Arabic",system-ui,sans-serif;font-weight:300;font-size:22px;
+  color:rgb(var(--sb-ink2));background:linear-gradient(180deg,var(--sb-soft),transparent)}
+.v2h-p .v2t li:first-child .v2t-r{--step:70px;color:#D2A93F;background:linear-gradient(180deg,rgba(210,169,63,.22),transparent)}
+.v2h-p .v2t li:nth-child(3) .v2t-r{--step:26px;color:rgb(var(--sb-ink2));background:linear-gradient(180deg,var(--sb-soft),transparent)}
+.v2h-p .v2t{padding-bottom:0}
+/* PREVIEW look d, stacked: the compact strip (.v2e-d above) and under it the three side by side */
+@media (min-width:981px){
+  #R19709543555276522415 .v2h-d{grid-template-columns:minmax(0,1fr);gap:16px}
+  #R19709543555276522415 .v2h-d>section:first-child{padding:18px 28px;gap:22px}
+  #R19709543555276522415 .v2h-d>section:first-child>div:nth-child(2){width:88px}
+  #R19709543555276522415 .v2h-d h3{font-size:28px}
+  .v2h-d .v2t{flex-direction:row;align-items:center;gap:28px;padding:16px 28px}
+  .v2h-d .v2t header{flex-direction:column;align-items:flex-start;gap:4px;flex:none}
+  .v2h-d .v2t ol{grid-template-columns:repeat(3,minmax(0,1fr));gap:0}
+  .v2h-d .v2t li{padding:4px 22px}
+  .v2h-d .v2t li+li{border-top:0;border-inline-start:1px solid rgba(255,255,255,.12)}
+}
+/* ---------- honours block as a poster (.v2k, built by sindbadTop) ----------
+   The employee of the month: a large photo and the words beside it, on the banner's own deep teal. The top three:
+   tall photo cards with the rank on the photo. Lime is the one accent, as in Live's banner. */
+#R19709543555276522415 .v2k{display:grid;gap:24px;margin-top:26px}
+#R19709543555276522415 .v2k-head{margin-top:28px}
+#R19709543555276522415 .v2k>section{margin-top:0}
+@media (min-width:981px){
+  #R19709543555276522415 .v2k{grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);align-items:stretch}
+  #R19709543555276522415 .v2k-solo{grid-template-columns:minmax(0,1fr)}
+  #R19709543555276522415 .v2k:not(.v2k-solo) .v2k-e{margin-top:40px} /* level with the top three, under their label */
+}
+.v2k-e{position:relative;isolation:isolate;overflow:hidden;display:grid;grid-template-columns:minmax(0,.82fr) minmax(0,1fr);min-height:400px;border-radius:28px;color:#fff;
+  background:radial-gradient(70% 110% at 0% 0%,rgba(207,221,40,.12),transparent 60%),linear-gradient(135deg,#0B4650 0%,#062A30 100%);box-shadow:0 30px 60px -34px rgba(8,52,59,.7)}
+.v2k-e figure{position:relative;margin:0;min-height:300px;background:#073A42}
+.v2k-e figure>img,.v2k-t li>img,.v2k-ini{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 22%}
+.v2k-ini{display:grid;place-items:center;font-family:Alexandria,"IBM Plex Sans Arabic",system-ui,sans-serif;font-weight:200;font-size:120px;line-height:1;color:#fff;background:radial-gradient(120% 90% at 30% 10%,#1A8A98,#073A42)}
+.v2k-e .v2e-star{bottom:18px;inset-inline-end:18px;box-shadow:0 0 0 5px rgba(6,42,48,.55)}
+.v2k-e>div{display:flex;flex-direction:column;justify-content:center;min-width:0;padding:32px 34px}
+.v2k .v2t-eb small{font-size:13px;font-weight:400;color:rgba(255,255,255,.65)}
+.v2k-e h3{margin:12px 0 4px;padding-bottom:.2em;font-weight:300;font-size:clamp(30px,3vw,44px);line-height:1.2;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.v2k-e .v2e-q{text-wrap:pretty}
+.v2k-e p{display:flex;flex-wrap:wrap;align-items:center;gap:10px;font-size:15.5px;color:rgba(255,255,255,.75)}
+.v2k .v2e-go{align-self:flex-start;width:auto;display:inline-flex;margin-top:22px;padding-inline:22px}
+.v2k-t{display:flex;flex-direction:column;gap:14px;min-width:0}
+.v2k-t header{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding-inline:4px}
+.v2k-t .v2t-eb{color:rgb(var(--sb-soft-ink))}
+.v2k-t header small{font-size:13px;color:rgb(var(--sb-muted))}
+.v2k-t ol{flex:1;align-self:stretch;width:100%;display:grid;grid-template-columns:repeat(var(--n,3),minmax(0,1fr));gap:14px;margin:0;padding:0;list-style:none}
+.v2k-t li{position:relative;isolation:isolate;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;min-height:300px;padding:16px;border-radius:22px;color:#fff;background:#073A42}
+.v2k-t li>:is(img,.v2k-ini){z-index:-2}
+.v2k-t li .v2k-ini{font-size:72px}
+/* the shade that carries the name, and a lime edge on the first */
+.v2k-t li::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(to top,rgba(4,28,33,.94),rgba(4,28,33,.3) 48%,transparent 72%)}
+.v2k-t li:first-child::before{content:"";position:absolute;inset:0;z-index:1;border-radius:inherit;border:2px solid #CFDD28;pointer-events:none}
+.v2k-t li .v2k-r{position:absolute;top:12px;inset-inline-start:16px;font-family:Alexandria,"IBM Plex Sans Arabic",system-ui,sans-serif;font-weight:200;font-size:46px;line-height:1;color:#fff;text-shadow:0 2px 14px rgba(0,0,0,.5)}
+.v2k-t li:first-child .v2k-r{color:#CFDD28}
+.v2k-n{display:grid;min-width:0}
+.v2k-n b{font-size:16px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.v2k-n small{font-size:13px;color:rgba(255,255,255,.72);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media (max-width:600px){
+  .v2k-e{grid-template-columns:minmax(0,1fr)}
+  .v2k-e>div{padding:24px 22px 26px}
+  .v2k-t ol{gap:10px}
+  .v2k-t li{min-height:210px;padding:12px;border-radius:18px}
+  .v2k-t li .v2k-r{font-size:34px;top:10px;inset-inline-start:12px}
+  .v2k-n b{font-size:14px}
+}
+/* the top three: the first wider, the other two lower, like a podium (Mohamed's choice, 2026-11-28) */
+@media (min-width:601px){
+  .v2k-t ol{display:flex}
+  .v2k-t li{flex:1 1 0;min-width:0}
+  .v2k-t li:first-child{flex-grow:1.4}
+  .v2k-t li+li{margin-top:48px}
+}
+/* share of the sales target under the branch */
+.v2k-tg{display:grid;gap:6px;margin-top:8px;font-size:12.5px;color:rgba(255,255,255,.8)}
+.v2k-tg b{font-size:15px;font-weight:700;color:#fff}
+.v2k-t li:first-child .v2k-tg b{color:#CFDD28}
+.v2k-tg>i{position:relative;display:block;height:5px;border-radius:99px;background:rgba(255,255,255,.2)}
+/* the 100% mark: two thirds along a 150% bar */
+.v2k-tg>i::after{content:"";position:absolute;top:-3px;bottom:-3px;inset-inline-start:66.667%;width:2px;border-radius:2px;background:rgba(255,255,255,.85)}
+.v2k-tg>i>i{display:block;height:100%;border-radius:inherit;background:#70CDDD}
+.v2k-t li:first-child .v2k-tg>i>i{background:#CFDD28}
+@media (max-width:600px){.v2k-tg{font-size:11px;gap:4px}.v2k-tg b{font-size:13px}}
+/* rank number: a large hollow numeral (Mohamed's choice, 2026-11-28, out of four shown). He said it did not show on
+   the photo («الرقم مش ظاهر على خلفية الصوره»), so it has a dark fill inside the outline, a thicker outline, a
+   shadow, and a soft shade in its corner of the card. */
+.v2k-t.v2k-t li .v2k-r{top:4px;inset-inline-start:12px;z-index:1;font-weight:700;font-size:80px;line-height:1;color:rgba(4,28,33,.45);-webkit-text-stroke:2.5px #fff;text-shadow:none;
+  filter:drop-shadow(0 2px 2px rgba(0,0,0,.5)) drop-shadow(0 6px 18px rgba(0,0,0,.45))}
+.v2k-t.v2k-t li:first-child .v2k-r{-webkit-text-stroke-color:#CFDD28;font-size:112px} /* the first's numeral larger than the others' (Mohamed 2026-11-28) */
+/* the corner shade sits on the photo's own shade layer; the page is RTL, so the numeral's corner is the top right */
+.v2k-t li::after{background:radial-gradient(150px 150px at 100% 0,rgba(4,28,33,.62),transparent 72%),linear-gradient(to top,rgba(4,28,33,.94),rgba(4,28,33,.3) 48%,transparent 72%)}
+html[dir=ltr] .v2k-t li::after{background:radial-gradient(150px 150px at 0 0,rgba(4,28,33,.62),transparent 72%),linear-gradient(to top,rgba(4,28,33,.94),rgba(4,28,33,.3) 48%,transparent 72%)}
+@media (max-width:600px){.v2k-t.v2k-t li .v2k-r{font-size:40px;-webkit-text-stroke-width:1.5px;top:6px;inset-inline-start:8px}.v2k-t.v2k-t li:first-child .v2k-r{font-size:54px}} /* on a 113px card a larger one covered the face */
+/* the two details kept on the honours poster (home-v2.js, details()) */
+/* win record: a soft lime chip under the label */
+.v2k-streak{align-self:flex-start;display:inline-flex;align-items:center;height:26px;margin-top:10px;padding:0 12px;border-radius:99px;font-size:12px;font-weight:600;color:#E4EE7A;background:rgba(207,221,40,.14)}
+/* month seal on the photo, in place of the star */
+.v2k-seal{position:absolute;bottom:16px;inset-inline-end:16px;width:92px;height:92px;border-radius:50%;display:grid;place-content:center;justify-items:center;text-align:center;font-style:normal;line-height:1.15;
+  color:#1A1F00;background:#CFDD28;box-shadow:0 0 0 5px rgba(6,42,48,.55),inset 0 0 0 4px #CFDD28,inset 0 0 0 5px rgba(26,31,0,.35)}
+.v2k-seal b{font-family:Alexandria,"IBM Plex Sans Arabic",system-ui,sans-serif;font-weight:500;font-size:19px}
+.v2k-seal small{font-size:10.5px;font-weight:700}
+@media (max-width:600px){.v2k-seal{width:76px;height:76px}.v2k-seal b{font-size:16px}}
+@media (max-width:600px){.v2e-q{border:0;padding:0}}
+
+/* ---------- «تطبيقاتي»: the employee's own tiles and the popup that pins systems (home-v2.js) ----------
+   The section is Live's, and the popup is a copy of Live's search dialog with its classes; only what the copy
+   lacks is here. A pinned row uses Live's own "selected" row look. */
+.v2a-acts{display:inline-flex;align-items:center;gap:8px}
+.v2m>div>div:first-child>b{flex:1;min-width:0;font-size:18px;font-weight:600}
+.v2m [data-n]{font-size:14px;font-weight:600;color:rgb(var(--sb-soft-ink))}
+.v2m [role=option]{width:100%;text-align:start;min-height:56px}
+.v2m [role=option]>span:first-child svg{width:17px;height:17px}
+.v2m-t{display:grid;min-width:0}
+.v2m-t b{font-weight:600}
+.v2m-t small{font-size:12.5px;color:rgb(var(--sb-muted));white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.v2m [role=option] em{display:inline-flex;align-items:center;gap:4px;flex:none}
+.v2m [aria-selected=true] em{color:rgb(var(--sb-soft-ink));font-weight:600}
+.v2m [aria-disabled]{opacity:.5;cursor:default}
+.v2m>div>div:last-child{align-items:center;font-size:13px}
+.v2m [data-why]{flex:1}
+
+/* phone, two across: an odd tile left alone at the end sits in the middle. Live does this for the fifth tile only;
+   with data the count can be 1 or 3. (The header is the first child, so an odd count makes the last tile an even child.) */
+@media (max-width:600px){#R19709543476693522414 section>a:last-child:nth-child(even){grid-column:1/-1;justify-self:center;width:50%}}
+
+@media (max-width:600px){
+  /* 1 · the three card groups scroll sideways, one row each; the next card shows at the edge so the row reads as a row.
+     Same 16px start edge as every other section (the role cards sat at 25px) */
+  #R16285275076663821930 .tw-grid-cols-4,
+  #R16285275111142821931 [class*="auto-fill"],
+  #R16285275268735821932 .tw-grid-cols-3{width:100vw;contain:inline-size; /* without these the row's content width leaked up and made every section 1248px wide */
+    display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;margin-inline:-16px;padding-inline:16px;scroll-padding-inline:16px;padding-bottom:4px;scrollbar-width:none}
+  #R16285275076663821930 .tw-grid-cols-4::-webkit-scrollbar,
+  #R16285275111142821931 [class*="auto-fill"]::-webkit-scrollbar,
+  #R16285275268735821932 .tw-grid-cols-3::-webkit-scrollbar{display:none}
+  #R16285275076663821930 .tw-grid-cols-4>*,
+  #R16285275111142821931 [class*="auto-fill"]>*,
+  #R16285275268735821932 .tw-grid-cols-3>*{flex:0 0 min(82vw,330px);scroll-snap-align:start} /* vw, not %: the row's own width is wider than the screen */
+
+  /* 2 · employee of the month: the frame beside the text instead of above it (it was 408px for one line of news) */
+  #R19709543555276522415 section.tw-isolate{grid-template-columns:auto minmax(0,1fr);gap:16px;padding:18px;margin-top:16px;justify-items:start;text-align:start}
+  #R19709543555276522415 section.tw-isolate>div.tw-relative{width:92px;border-radius:20px}
+  #R19709543555276522415 section.tw-isolate h3{font-size:26px}
+  #R19709543555276522415 section.tw-isolate p{justify-content:flex-start;font-size:14px}
+
+  /* 3 · tab bar labels were 10px */
+  #R16285276298660821943 a{font-size:11.5px}
+}
+
+/* 4 · «كل الأخبار» and «المكتبة كاملة» were 20px tall to tap; 44px now, the line stays where it was */
+:is(#R16285274821165821928,#R16285275111142821931) a.tw-inline-flex.tw-font-semibold{min-height:44px;padding-inline:6px;margin-block:-12px}
+/* 5 · the PDF tag on a document cover was 11px */
+#R16285275111142821931 [class*="tracking"]{font-size:12px}
+
+/* ---------- «لحظات من السندباد», in place of «ابدأ من دورك» (home-v2.js sindbadMoments) ---------- */
+#R16285275076663821930.v2-nomoments{display:none}
+.v2x-moments{display:grid;gap:14px;grid-template-columns:1.4fr 1fr 1fr;grid-template-rows:200px 200px}
+.v2x-m{position:relative;overflow:hidden;border-radius:22px;color:#fff;isolation:isolate;min-height:0}
+.v2x-m img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2;transition:transform .5s}
+.v2x-m:hover img{transform:scale(1.04)}
+.v2x-m::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(to top,rgba(4,28,33,.85),transparent 60%)}
+.v2x-m span{position:absolute;inset:auto 18px 16px;display:grid}
+.v2x-m b{font-family:Alexandria,sans-serif;font-weight:400;font-size:18px;line-height:1.4;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.v2x-m small{font-size:12.5px;opacity:.8}
+/* four: one large and three beside it (the fourth across two columns) */
+.v2x-m-4>:first-child,.v2x-m-3>:first-child{grid-row:1/3}
+.v2x-m-4>:nth-child(4){grid-column:2/4}
+/* three: one large and two stacked */
+.v2x-m-3{grid-template-columns:1.4fr 1fr}
+/* two: side by side; one: a single wide photo */
+.v2x-m-2{grid-template-columns:1fr 1fr;grid-template-rows:340px}
+.v2x-m-1{grid-template-columns:1fr;grid-template-rows:360px}
+.v2x-m-2 b,.v2x-m-1 b,.v2x-moments>:first-child b{font-size:22px}
+@media (max-width:600px){
+  .v2x-moments{grid-template-columns:1fr 1fr;grid-template-rows:200px 130px 130px;gap:10px}
+  .v2x-moments>:first-child{grid-row:auto!important;grid-column:1/-1}
+  .v2x-m-4>:nth-child(4){grid-column:1/-1}
+  .v2x-m-3{grid-template-rows:200px 130px}
+  .v2x-m-2{grid-template-rows:200px 200px}.v2x-m-2>*{grid-column:1/-1}
+  .v2x-m-1{grid-template-rows:220px}
+  .v2x-m b{font-size:15px!important}
+  .v2x-m span{inset:auto 12px 10px}
+}
+
+/* ---------- «المستندات الأكثر استخدامًا», from data (home-v2.js sindbadDocs) ---------- */
+#R16285275111142821931.v2-nodocs{display:none}
+/* one to three share the row instead of leaving empty columns (Live: auto-fill at 240px) */
+@media (min-width:601px){#R16285275111142821931 [class*="auto-fill"][style*="--v2-n"]{grid-template-columns:repeat(var(--v2-n),minmax(0,1fr))}}
+@media (min-width:601px) and (max-width:1000px){#R16285275111142821931 [class*="auto-fill"][style*="--v2-n: 4"]{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* long text: the title on the cover two lines, the category one line; an empty summary takes no room */
+#R16285275111142821931 [class*="auto-fill"]>a>div:first-child>span:last-child{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere}
+#R16285275111142821931 p+div>span:first-child{max-width:100%;overflow:hidden;text-overflow:ellipsis}
+#R16285275111142821931 p[hidden]{display:none}
+#R16285275111142821931 p+div>span[hidden]{display:none}
+
+
+/* ---------- «المستندات الأكثر استخدامًا»: the most used one large, the others listed beside it (home-v2.js lead) ---------- */
+#R16285275111142821931 [class*="auto-fill"][hidden]{display:none!important}
+.v2d-lead{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px}
+.v2d-lead svg{width:20px;height:20px;flex:none}
+.v2d-big{color:inherit}
+.v2d-bc{display:flex;flex-direction:column;justify-content:space-between;min-height:220px;padding:20px;color:#fff;background-size:cover;background-position:center}
+.v2d-bc small{align-self:flex-start;font-size:12px;font-weight:700;padding:4px 10px;border-radius:99px;background:rgba(255,255,255,.2)}
+.v2d-bc b{font-family:Alexandria,sans-serif;font-weight:400;font-size:26px;line-height:1.35;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere}
+.v2d-fb{display:flex;flex-direction:column;gap:8px;padding:16px 18px 18px;flex:1}
+.v2d-fb p{font-size:14px;color:rgb(var(--sb-muted));display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.v2d-fb em{margin-top:auto;font-style:normal;font-size:12.5px;color:rgb(var(--sb-muted))}
+.v2d-side{padding:10px;justify-content:center}
+/* a document row: a file badge in the category colour, title, category · size, an arrow */
+.v2d-li{display:grid;grid-template-columns:48px minmax(0,1fr) 20px;gap:14px;align-items:center;padding:14px 16px;border-radius:16px;color:inherit}
+.v2d-li:hover{background:var(--sb-soft)}
+.v2d-li>svg{color:rgb(var(--sb-muted))}
+html[dir=ltr] .v2d-li>svg{transform:scaleX(-1)}
+.v2d-fi{position:relative;width:48px;height:56px;border-radius:12px;display:grid;place-items:center;color:var(--c);background:color-mix(in srgb,var(--c) 14%,transparent)}
+.v2d-fi svg{width:24px;height:24px;margin-top:-8px}
+.v2d-fi small{position:absolute;bottom:6px;font-size:9.5px;font-weight:700;letter-spacing:.04em}
+.v2d-tx{display:grid;min-width:0}
+.v2d-tx b{font-weight:600;font-size:15px;line-height:1.5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.v2d-tx em{font-style:normal;font-size:12.5px;color:rgb(var(--sb-muted));white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* one document: the large card alone, its cover beside its words */
+.v2d-lead-1{grid-template-columns:minmax(0,1fr)}
+@media (min-width:601px){
+  .v2d-lead-1 .v2d-big{flex-direction:row}
+  .v2d-lead-1 .v2d-bc{flex:0 0 min(46%,520px)}
+  .v2d-lead-1 .v2d-fb{justify-content:center;padding:24px 28px}
+  .v2d-lead-1 .v2d-fb em{margin-top:6px}
+}
+@media (max-width:1000px){.v2d-lead{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:600px){.v2d-bc{min-height:180px}.v2d-bc b{font-size:21px}.v2d-li{padding:12px 8px;gap:12px}.v2d-side{padding:6px}}

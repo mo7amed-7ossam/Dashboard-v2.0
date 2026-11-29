@@ -1,0 +1,40 @@
+/* Portal v2 additions on top of the current design (setup.css + tailwind.css stay untouched).
+   Only what the dashboard v2 needs a matching screen for. Colours come from the --sb-* variables so both themes follow. */
+:root{--v2-bad:255 138 142;--v2-bad-bg:rgba(229,72,77,.16)}
+[data-theme="light"]{--v2-bad:181 38 44;--v2-bad-bg:rgba(229,72,77,.10)}
+
+.v2-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+.v2-head h2,.v2-head h3{font-size:22px;font-weight:500}
+.v2-count{font-size:13px;color:rgb(var(--sb-muted))}
+
+/* مطلوب منك: one card per thing the employee still has to do, the late ones first */
+.v2-need-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.v2-task{display:grid;grid-template-columns:76px minmax(0,1fr);gap:14px;padding:14px;border:1px solid var(--sb-line);border-radius:20px;background:rgb(var(--sb-surface))}
+.v2-cover{width:76px;height:100%;min-height:104px;object-fit:cover;border-radius:14px}
+.v2-tx{display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-width:0}
+.v2-kind{font-size:12px;color:rgb(var(--sb-muted))}
+.v2-tx b{font-weight:500;font-size:15px;line-height:1.5}
+.v2-chip{display:inline-flex;align-items:center;min-height:26px;padding:2px 10px;border-radius:99px;font-size:12px;font-weight:600;background:var(--sb-soft);color:rgb(var(--sb-soft-ink))}
+.v2-chip.bad{background:var(--v2-bad-bg);color:rgb(var(--v2-bad))}
+.v2-btn{display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:0 16px;margin-top:8px;border-radius:99px;font-size:13px;font-weight:600;background:#0A8BA0;color:#fff;transition:filter .15s}
+.v2-btn:hover{filter:brightness(1.08)}
+.v2-need-done{padding:18px;border:1px dashed var(--sb-line2);border-radius:20px;color:rgb(var(--sb-muted));text-align:center}
+
+/* الأعلى مبيعًا: sits under the employee-of-the-month card, same wrapper */
+.v2-top{margin-top:14px;padding:20px 22px;border:1px solid var(--sb-line);border-radius:24px;background:rgb(var(--sb-surface))}
+.v2-top-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.v2-top-list li{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:16px;background:rgb(var(--sb-surface2));min-width:0}
+.v2-rank{width:26px;height:26px;flex:none;border-radius:50%;display:grid;place-items:center;font-size:13px;font-weight:600;font-style:normal;background:var(--sb-soft);color:rgb(var(--sb-soft-ink))}
+.v2-top-list li:first-child .v2-rank{background:#CFDD28;color:#1A1F00}
+.v2-av{width:42px;height:42px;flex:none;border-radius:50%;display:grid;place-items:center;font-family:Alexandria,sans-serif;font-size:18px;color:#fff;background:linear-gradient(135deg,#0A8BA0,#08343B)}
+.v2-top-list b{display:block;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.v2-top-list small{display:block;font-size:12px;color:rgb(var(--sb-muted))}
+
+.v2-nohours{grid-template-columns:minmax(0,1fr)!important}
+
+@media (max-width:980px){.v2-need-list{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:640px){
+  .v2-need-list,.v2-top-list{grid-template-columns:minmax(0,1fr)}
+  .v2-head h2,.v2-head h3{font-size:19px}
+  .v2-btn{min-height:44px}
+}

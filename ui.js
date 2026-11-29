@@ -212,7 +212,7 @@ function shell(){
       '<div class="pop bell" id="bellPop" hidden><header><h3>التنبيهات</h3>'+(unread?'<span class="unc"><span class="n">'+unread+'</span> غير مقروءة</span><button type="button" class="lnk" data-readall>تعليم الكل كمقروء</button>':'<span class="unc">كلها مقروءة</span>')+'</header>'+
       '<div class="nlist">'+NOTES.map(function(n){var u=!rd[n.id];return '<a class="al'+(u?' un':'')+(n.tone?' '+n.tone:'')+'" href="'+n.go+'" data-note="'+n.id+'"><em>'+ic(n.ic,17)+'</em><span><b>'+n.t+'</b><small>'+n.x+'</small><time>'+n.at+'</time></span>'+(u?'<i class="und" title="غير مقروء"></i>':'')+'</a>'}).join("")+'</div></div></div>'+
     '<div class="pop-w"><button class="pill user" type="button" data-pop="userPop" aria-label="حسابي"><span class="av" aria-hidden="true">م</span><div><b>محمد حسام</b><small>مدير النظام</small></div></button>'+
-      '<div class="pop" id="userPop" hidden><b>محمد حسام</b><div class="m">'+ltr("mohamed.hegazy@sindbad.om")+'</div><div class="menu"><a href="https://sindbadportal.com/" target="_blank" rel="noopener">عرض البوابة <span class="ltr m">sindbadportal.com</span></a><button type="button" id="themeItem">الوضع الداكن</button><button type="button" data-mock="تسجيل الخروج من لوحة التحكم">تسجيل الخروج</button></div></div></div>';
+      '<div class="pop" id="userPop" hidden><b>محمد حسام</b><div class="m">'+ltr("mohamed.hegazy@sindbad.om")+'</div><div class="menu"><a href="portal/">عرض البوابة <span class="m">نسخة العرض</span></a><button type="button" id="themeItem">الوضع الداكن</button><button type="button" data-mock="تسجيل الخروج من لوحة التحكم">تسجيل الخروج</button></div></div></div>';
   /* Side navigation, fifth pass (checked in Mohamed's own Chrome, 1536x826 at 125%): the icon rail was cut off at the
      bottom and its 11px names were hard to read. Full names again; only the list of pages scrolls, the foot stays in view. */
   var sd=$("side");if(!sd){sd=document.createElement("aside");sd.id="side";sd.className="side";document.body.insertBefore(sd,document.body.firstChild)}
@@ -220,7 +220,7 @@ function shell(){
   function sideLink(p){return '<a href="'+p[0]+'"'+(p[0]===here?' aria-current="page"':'')+'>'+ic(p[3],20)+'<span>'+p[1]+'</span>'+(count(p[0])?'<i>'+count(p[0])+'</i>':'')+'</a>'}
   sd.innerHTML='<a class="sbrand" href="index.html" aria-label="السندباد — نظرة عامة"><span class="logo"></span><small>لوحة التحكم</small></a>'+
     '<nav aria-label="الأقسام">'+NAV.map(function(g){return g.items?'<h3>'+g.t+'</h3>'+g.items.map(sideLink).join(""):sideLink(g)}).join("")+'</nav>'+
-    '<div class="sfoot"><a class="sportal" href="https://sindbadportal.com/" target="_blank" rel="noopener">'+raw("M14 4h6v6M20 4l-9 9M18 14v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4",18)+'<span>عرض البوابة</span></a>'+
+    '<div class="sfoot"><a class="sportal" href="portal/">'+raw("M14 4h6v6M20 4l-9 9M18 14v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4",18)+'<span>عرض البوابة</span></a>'+
       '<div class="sme"><span class="av" aria-hidden="true">م</span><div><b>محمد حسام</b><small>مدير النظام</small></div>'+
       '<button type="button" data-mock="تسجيل الخروج من لوحة التحكم" aria-label="تسجيل الخروج" title="تسجيل الخروج">'+raw("M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l5-5-5-5M15 12H4",18)+'</button></div></div>';
   var cur=sd.querySelector("[aria-current]");if(cur)cur.scrollIntoView({block:"nearest"});
