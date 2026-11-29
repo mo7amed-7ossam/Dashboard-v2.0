@@ -31,7 +31,7 @@
   function newCode(){var c;do{c="SH-"+(4830+Math.floor(Math.random()*160))}while(DB[c]);return c}
 
   function form(){
-    if(S.sent)return '<section class="v2c-card v2c-done" aria-live="polite"><span class="v2c-okic">'+IC.ok+"</span><h2>وصلت "+(S.sent.kind==="مقترح"?"مقترحك":"شكواك")+"</h2>"+
+    if(S.sent)return '<section class="v2c-card v2c-done" aria-live="polite"><span class="v2c-okic">'+IC.ok+"</span><h2>"+(S.sent.kind==="مقترح"?"وصل مقترحك":"وصلت شكواك")+"</h2>"+
       "<p>"+(S.sent.named?"أُرسلت باسمك.":"أُرسلت دون اسمك؛ لا يظهر لأحد من أرسلها.")+" احتفظ بهذا الرمز لتتابع حالتها وتقرأ الرد.</p>"+
       '<div class="v2c-code"><bdi dir="ltr">'+S.sent.code+'</bdi><button type="button" class="v2c-ghost" data-act="copy">'+IC.copy+"نسخ الرمز</button></div>"+
       '<p class="v2c-note">حُفظ الرمز أيضًا في «رسائلي» على هذا الجهاز.</p>'+
