@@ -154,3 +154,13 @@ html:not([data-theme=light]) .v2r-tile-0 .v2r-tic{color:#70CDDD}html:not([data-t
 @media (max-width:600px){.v2r-year{padding:20px}.v2r-yh b{font-size:52px}.v2r-days{gap:3px}.v2r-days i{height:22px;border-radius:5px}
   .v2r-tiles{gap:8px}.v2r-tile{padding:12px;border-radius:18px}.v2r-tic{width:40px;height:40px;border-radius:13px}.v2r-tile b{font-size:14px}.v2r-tile small{display:none}
   .v2r-end{grid-column:2;justify-self:start;gap:10px}.v2r-row .v2r-st{grid-column:auto}}
+/* the opened request: the path as stations in a line (the same dots as the row, grown), each with its status and date */
+@media (min-width:601px){
+  .v2r-det>*{max-width:760px}
+  .v2r-path{grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:0;margin-top:18px}
+  .v2r-path li{display:grid;grid-template-columns:none;align-content:start;justify-items:start;gap:6px;padding:0 0 0;padding-inline-end:16px}
+  .v2r-path li::before{top:7px;bottom:auto;inset-inline-start:22px;inset-inline-end:6px;width:auto;height:2px}
+  .v2r-path li:last-child::before{display:none}
+  .v2r-path li>div{order:2}.v2r-path li>span{order:3;justify-items:start;text-align:start}.v2r-path li>i{order:1;margin:0}
+  .v2r-path b{font-size:14px}
+}
