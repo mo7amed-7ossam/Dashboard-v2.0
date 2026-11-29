@@ -143,9 +143,11 @@
     return '<div class="v2p-hist"><h4>آخر '+n+' أشهر</h4><svg viewBox="0 0 '+W+" "+H+'" class="v2p-line" role="img" aria-label="التقييم الشهري: '+h.map(function(v){return v[0]+" "+v[1]}).join("، ")+'">'+bands+'<polyline points="'+pts+'" class="v2p-pl"/>'+dots+"</svg>"+
       '<table class="v2p-sr"><caption>التقييم الشهري</caption><tr><th>الشهر</th><th>التقييم</th><th>الترتيب</th></tr>'+h.map(function(v){return "<tr><td>"+v[0]+"</td><td>"+v[1]+"</td><td>"+place(v[2])+"</td></tr>"}).join("")+"</table></div>"}
 
+  /* «قراءة وإقرار» opens the document in «المكتبة» (its viewer and code), the same ids as library-v2.js (2026-11-30) */
+  var LIBID={"لائحة الحضور والانصراف":1,"سياسة السرية وحماية البيانات":2,"دليل الموظف":3,"إجراءات تسليم الطلبيات":4,"سياسة الإجازات":5};
   function acks(){var A={late:["متأخر","bad"],wait:["بانتظار إقرارك","warn"],done:["أقررت","ok"]};
     function row(a){var s=A[a.st];return '<li><span class="v2p-fi v2p-'+s[1]+'">'+IC.doc+'</span><div class="v2p-dt"><b>'+esc(a.n)+'</b><span class="v2p-sub">'+esc(a.v)+" · "+(a.st==="done"?"أقررت في "+esc(a.at):"آخر موعد "+esc(a.due))+"</span></div>"+
-      (a.st==="done"?'<span class="v2p-chip v2p-ok">أقررت</span>':'<button type="button" class="v2p-btn" data-act="ack" data-n="'+esc(a.n)+'">'+IC.ok+"قراءة وإقرار</button>")+"</li>"}
+      (a.st==="done"?'<span class="v2p-chip v2p-ok">أقررت</span>':'<a class="v2p-btn" href="library.html?doc='+(LIBID[a.n]||"")+'">'+IC.ok+"قراءة وإقرار</a>")+"</li>"}
     var open=X.acks.filter(function(a){return a.st!=="done"}),done=X.acks.filter(function(a){return a.st==="done"});
     return '<section class="v2p-card" id="v2p-acks"><header><span class="v2p-ic">'+IC.doc+'</span><div><h3>إقرارات القراءة</h3><p>مستندات تطلب الإدارة الإقرار بها.</p></div><span class="v2p-big">'+X.ackDone+"<small> من "+X.ackTotal+"</small></span></header>"+
       (open.length?'<ul class="v2p-acks">'+open.map(row).join("")+"</ul>":'<p class="v2p-sub">أقررت بجميع المستندات المطلوبة.</p>')+
@@ -261,8 +263,6 @@
     if(a.indexOf("go-")===0)return go("v2p-"+a.slice(3));
     if(a==="upload"){var d=find(n);if(!d)return;var was={st:d.st,why:d.why,sent:d.sent};d.st="pending";d.sent="اليوم";delete d.why;render();
       return toast("تم رفع «"+n+"»، وهو الآن بانتظار المراجعة.",function(){d.st=was.st;d.why=was.why;d.sent=was.sent})}
-    if(a==="ack"){var k=X.acks.filter(function(x){return x.n===n})[0];if(!k)return;var w=k.st;k.st="done";k.at="اليوم";X.ackDone++;render();
-      return toast("سُجّل إقرارك بقراءة «"+n+"».",function(){k.st=w;X.ackDone--})}
     if(a==="iban"){var ws=E.iban.state;E.iban.state="pending";delete E.iban.why;render();return toast("أُرسل رقم الحساب، وهو بانتظار اعتماد الموارد البشرية.",function(){E.iban.state=ws})}
     if(a==="badges")return badgesDlg();
     if(a==="edit"&&!b.dataset.f)return toast("هنا تكتب رابطك وتحفظه، فيظهر في «نبذة».");  /* the personal links (plinks) */

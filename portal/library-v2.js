@@ -93,13 +93,14 @@
   render();
 
   function toast(m){var t=document.getElementById("v2l-toast")||document.createElement("div");t.id="v2l-toast";t.className="v2l-toast";t.setAttribute("role","status");t.textContent=m;document.body.appendChild(t);clearTimeout(t._h);t._h=setTimeout(function(){t.remove()},5000)}
-  var back=null;
+  var back=null; /* the id of the card that opened the viewer: render() replaces the card, so focus goes back by id */
+  function refocus(){var t=sec.querySelector('[data-act=open][data-id="'+back+'"]');if(t)t.focus()}
   sec.addEventListener("input",function(e){if(e.target.id==="v2l-q"){S.qy=e.target.value;var l=sec.querySelector(".v2l-list");if(l)l.innerHTML=list()}});
-  document.addEventListener("keydown",function(e){if(e.key==="Escape"&&S.open){S.open=null;S.ack=null;render();if(back)back.focus()}});
+  document.addEventListener("keydown",function(e){if(e.key==="Escape"&&S.open){S.open=null;S.ack=null;render();refocus()}});
   sec.addEventListener("click",function(e){var b=e.target.closest("[data-act]");if(!b)return;var a=b.dataset.act;
     if(a==="cat"){S.cat=b.dataset.c;return render()}
-    if(a==="open"){back=b;S.open=+b.dataset.id;S.ack=null;render();var x=sec.querySelector(".v2l-x");if(x)x.focus();return}
-    if(a==="close"){S.open=null;S.ack=null;render();var t=sec.querySelector('[data-act=open][data-id="'+(back&&back.dataset.id)+'"]');if(t)t.focus();return}
+    if(a==="open"){back=b.dataset.id;S.open=+b.dataset.id;S.ack=null;render();var x=sec.querySelector(".v2l-x");if(x)x.focus();return}
+    if(a==="close"){S.open=null;S.ack=null;render();return refocus()}
     if(a==="tab"){e.preventDefault();return toast("في البوابة يُفتح الملف في تبويب جديد.")}
     if(a==="chk"){S.ack={chk:b.checked};var btn=sec.querySelector('[data-act=ack]');if(btn)btn.disabled=!b.checked;return}
     if(a==="ack"){S.ack={chk:true,step:"code"};render();var o=document.getElementById("v2l-otp");if(o)o.focus();return}
