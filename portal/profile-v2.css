@@ -153,9 +153,6 @@ html[data-theme="dark"]{--sb-muted:170 192 196}
 .v2p-perm{display:flex;flex-wrap:wrap;gap:8px}
 .v2p-perm li{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 12px;border-radius:99px;font-size:13px;background:var(--sb-soft)}
 .v2p-perm svg{width:14px;height:14px;color:#4ADE80}
-.v2p-soon{border-style:dashed}
-.v2p-soonl{display:flex;flex-wrap:wrap;gap:8px}
-.v2p-soonl span{height:32px;display:inline-flex;align-items:center;padding:0 12px;border-radius:99px;font-size:13px;color:rgb(var(--sb-muted));border:1px solid var(--sb-line2)}
 .v2p-row>.v2p-col{display:grid;gap:22px}
 
 @media (max-width:1100px){.v2p-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.v2p-row{grid-template-columns:minmax(0,1fr)}}
@@ -649,3 +646,25 @@ span.v2p-emb .v2p-embn{color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.3);transform
 #v2p-perf header{align-items:center}
 .v2p-in{margin-inline-start:auto;display:inline-flex;align-items:center;gap:6px;font-size:13px;color:rgb(var(--sb-muted));white-space:nowrap}
 .v2p-in svg{width:16px;height:16px}
+/* «بياناتي والحساب» (2026-11-29): the account card is one list of rows; the mobile number is edited in place */
+.v2p-rows .v2p-kv:first-child{border-top:0;padding-top:0}
+.v2p-rows+.v2p-acts{margin-top:16px}
+.v2p-permd>summary{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:2px 10px;cursor:pointer;list-style:none}
+.v2p-permd>summary::-webkit-details-marker{display:none}
+.v2p-permd>summary span{grid-column:1/-1;font-size:12.5px;color:rgb(var(--sb-muted))}
+.v2p-permd>summary b{font-weight:500;font-size:15px}
+.v2p-permd>summary small{font-size:13px;font-weight:400;color:rgb(var(--sb-muted))}
+.v2p-permd>summary i{font-style:normal}
+.v2p-permd[open]>summary i{font-size:0}.v2p-permd[open]>summary i::after{content:"إخفاء";font-size:13px}
+.v2p-permd .v2p-perm{margin-top:12px}
+.v2p-kved label{grid-column:1/-1;font-size:12.5px;color:rgb(var(--sb-muted))}
+.v2p-edrow{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.v2p-cc{font-size:15px;color:rgb(var(--sb-muted))}
+.v2p-edrow input{width:9.5em;min-height:40px;padding:0 12px;border-radius:12px;border:1px solid var(--sb-line2);background:rgb(var(--sb-surface2,var(--sb-surface)));color:rgb(var(--sb-ink));font:inherit;font-size:15px;letter-spacing:.04em}
+.v2p-edrow input:focus{outline:2px solid rgba(112,205,221,.6);border-color:transparent}
+.v2p-edrow input[aria-invalid=true]{border-color:#E06C5A}
+.v2p-edrow .v2p-btn{min-height:40px}
+.v2p-ederr{grid-column:1/-1;margin:6px 0 0;font-size:13px;color:#E06C5A}
+details.v2p-kv.v2p-permd{display:block}
+.v2p-num{display:inline-flex;align-items:center;gap:8px}
+@media (max-width:600px){.v2p-edrow input{width:7.2em}.v2p-edrow .v2p-btn{padding:0 14px}}

@@ -51,7 +51,11 @@
   console.assert(n2(2,"إجراء واحد","إجراءان","إجراءات","إجراءً")==="إجراءان"&&n2(4,"","","إجراءات","")==="4 إجراءات");
 
   function face(e,big){return e.photo?'<img class="v2p-ph" src="'+esc(e.photo)+'" alt="">':'<span class="v2p-ph v2p-ini" aria-hidden="true">'+esc(e.name.trim().charAt(0))+"</span>"}
-  function kv(label,value,opt){opt=opt||{};var v=value?'<b'+(opt.ltr?' dir="ltr"':"")+">"+esc(value)+"</b>":'<b class="v2p-none">'+(opt.mine?"لم يُضف بعد":"غير مسجّل")+"</b>";
+  var EDIT=null,EERR=""; /* the field being edited in place (only the mobile number is the employee's own) */
+  function kv(label,value,opt){opt=opt||{};
+    if(opt.mine&&EDIT===opt.mine)return '<div class="v2p-kv v2p-kved"><label for="v2p-ed">'+label+'</label><div class="v2p-edrow"><span class="v2p-num" dir="ltr"><span class="v2p-cc">+968</span><input id="v2p-ed" dir="ltr" inputmode="numeric" maxlength="8" autocomplete="tel-national" value="'+esc(value||"")+'"'+(EERR?' aria-invalid="true" aria-describedby="v2p-ederr"':"")+'></span>'+
+      '<button type="button" class="v2p-btn" data-act="esave">حفظ</button><button type="button" class="v2p-btn v2p-btn-ghost" data-act="ecancel">إلغاء</button></div>'+(EERR?'<p class="v2p-ederr" id="v2p-ederr" role="alert">'+EERR+"</p>":"")+"</div>";
+    var v=value?'<b'+(opt.ltr?' dir="ltr"':"")+">"+esc(value)+"</b>":'<b class="v2p-none">'+(opt.mine?"لم يُضف بعد":"غير مسجّل")+"</b>";
     return '<div class="v2p-kv"><span>'+label+"</span>"+v+(opt.mine?'<button type="button" class="v2p-link" data-act="edit" data-f="'+opt.mine+'">'+(value?"تعديل":"إضافة")+"</button>":"")+"</div>"}
   function card(icon,title,sub,body,aside){return '<section class="v2p-card"><header><span class="v2p-ic">'+icon+'</span><div><h3>'+title+"</h3>"+(sub?"<p>"+sub+"</p>":"")+"</div>"+(aside||"")+"</header>"+body+"</section>"}
   var FIX='<button type="button" class="v2p-link" data-act="hr">'+IC.msg+"طلب تصحيح</button>";
@@ -158,19 +162,20 @@
   function team(){if(!X.team.length)return "";
     return '<section class="v2p-card v2p-tm"><h3>فريقي <span class="v2p-sub">'+X.team.length+'</span></h3><ul>'+X.team.map(function(m){return '<li><span class="v2p-av">'+esc(m.n.charAt(0))+"</span><b>"+esc(m.n)+'</b><small>'+esc(m.j)+"</small></li>"}).join("")+"</ul></section>"}
 
-  function perms(){var p=X.perms;return card(IC.shield,"صلاحياتي","دورك: "+esc(p.role)+" · "+p.on.length+" من "+p.total+" صلاحية مفعّلة.",'<ul class="v2p-perm">'+p.on.map(function(x){return "<li>"+IC.ok+esc(x)+"</li>"}).join("")+"</ul>")}
-  function security(e){return card(IC.lock,"الحساب والأمان","",'<div class="v2p-grid">'+kv("آخر تسجيل دخول",e.lastLogin)+kv("تاريخ إنشاء الحساب",X.created)+'</div><div class="v2p-acts"><button type="button" class="v2p-btn" data-act="pass">'+IC.lock+'تغيير كلمة المرور</button><a class="v2p-btn v2p-btn-ghost" href="#v2-soon">'+IC.out+"تسجيل الخروج</a></div>")}
-  function coming(){return '<section class="v2p-card v2p-soon"><header><span class="v2p-ic">'+IC.clock+'</span><div><h3>خدمات قادمة</h3><p>ستظهر هنا عند تفعيلها في البوابة.</p></div></header><div class="v2p-soonl"><span>الحضور والانصراف</span><span>التدريب ونتائجه</span><span>طلباتي ورصيد الإجازة</span><span>سجل التكريم</span></div></section>'}
+  function security(e){var p=X.perms;return card(IC.lock,"الحساب والأمان","",'<div class="v2p-rows">'+kv("آخر تسجيل دخول",e.lastLogin)+kv("تاريخ إنشاء الحساب",X.created)+
+      '<details class="v2p-kv v2p-permd"><summary><span>الدور والصلاحيات</span><b>'+esc(p.role)+' <small>· '+p.on.length+" من "+p.total+' صلاحية</small></b><i class="v2p-link">عرض</i></summary><ul class="v2p-perm">'+p.on.map(function(x){return "<li>"+IC.ok+esc(x)+"</li>"}).join("")+"</ul></details>"+
+      '</div><div class="v2p-acts"><button type="button" class="v2p-btn" data-act="pass">'+IC.lock+'تغيير كلمة المرور</button><a class="v2p-btn v2p-btn-ghost" href="#v2-soon">'+IC.out+"تسجيل الخروج</a></div>")}
 
-  function mydata(e){return card(IC.user,"بياناتي","تديرها الموارد البشرية؛ يمكنك تعديل رقم الهاتف المحمول.",'<div class="v2p-grid">'+kv("الاسم باللغة العربية",e.name)+kv("الاسم باللغة الإنجليزية",e.nameEn,{ltr:1})+kv("الرقم الشخصي",e.civil,{ltr:1})+kv("رقم الشركة",e.companyNo,{ltr:1})+kv("رقم الهاتف المحمول",e.phone,{ltr:1,mine:"phone"})+kv("البريد الإلكتروني",e.email,{ltr:1})+
-    kv("الإدارة",e.dept)+kv("المسمى الوظيفي",e.job)+kv("الفرع",e.branch)+kv("المدير المباشر",e.manager)+"</div>",FIX)}
+  /* Mohamed 2026-11-29 «كمّل على تبويب بياناتي والحساب»: personal and contact details only (the work details are in «نبذة»
+     beside it), the mobile number edited in place, permissions folded into the account card, «خدمات قادمة» removed */
+  function mydata(e){return card(IC.user,"بياناتي","تديرها الموارد البشرية. يمكنك تعديل رقم الهاتف المحمول، ولتصحيح غيره اطلب ذلك.",'<div class="v2p-grid">'+kv("الاسم باللغة العربية",e.name)+kv("الاسم باللغة الإنجليزية",e.nameEn,{ltr:1})+kv("الرقم الشخصي",e.civil,{ltr:1})+kv("رقم الشركة",e.companyNo,{ltr:1})+kv("رقم الهاتف المحمول",e.phone,{ltr:1,mine:"phone"})+kv("البريد الإلكتروني",e.email,{ltr:1})+"</div>",FIX)}
 
   var CUR="over";
   function G(e){var openAcks=X.acks.filter(function(a){return a.st!=="done"}).length;
     return [["over","نظرة عامة",0,perf(e)],
       ["file","ملفي الوظيفي",todo(e).length,files(e)],
       ["inbox","الإقرارات والنشاط",openAcks,acks()+activity()],
-      ["me","بياناتي والحساب",0,'<div id="v2p-mine">'+mydata(e)+"</div>"+perms()+security(e)+coming()]]}
+      ["me","بياناتي والحساب",0,'<div id="v2p-mine">'+mydata(e)+"</div>"+security(e)]]}
   /* «الدنيا زحمه» (2026-11-29): the header keeps the person, one action row and this month's badges only */
   /* Mohamed 2026-11-29: «خليها ابسط + عرض المزيد تفتح بوب اب»: small icons with the name only; the full list in a dialog */
   /* badges reuse the portal's own honour seal (the «موظف نوفمبر» seal on the home page, .v2k-seal): lime stamp with an
@@ -245,7 +250,7 @@
     t.innerHTML="<span></span>"+(undo?'<button type="button">تراجع</button>':"");t.firstChild.textContent=m;document.body.appendChild(t);
     if(undo)t.querySelector("button").onclick=function(){undo();render();t.remove()};clearTimeout(t._h);t._h=setTimeout(function(){t.remove()},5000)}
   var SAY={photo:"هنا يختار الموظف صورة جديدة ويقصّها مربعة (في البوابة: نفس عملية الصورة الحالية).",hr:"يفتح رسالة للموارد البشرية بالبيان المطلوب تصحيحه.",
-    pass:"يفتح نافذة تغيير كلمة المرور.",view:"يفتح المستند في العارض.",edit:"يتحوّل البيان إلى خانة تعديل في مكانه مع «حفظ» و«إلغاء»."};
+    pass:"يفتح نافذة تغيير كلمة المرور.",view:"يفتح المستند في العارض."};
   /* an action can point into another group: open it first (tabs, side), then scroll */
   function go(id){var f=document.getElementById(id);if(!f)for(var i=0,L=G(E);i<L.length;i++)if(L[i][3].indexOf('id="'+id+'"')>=0){CUR=L[i][0];render();f=document.getElementById(id);break}
     if(f){var g=f.closest(".v2p-g");if(g&&g.hidden){CUR=g.dataset.g;render();f=document.getElementById(id)}f.scrollIntoView({behavior:"smooth",block:"start"})}}
@@ -260,6 +265,12 @@
       return toast("سُجّل إقرارك بقراءة «"+n+"».",function(){k.st=w;X.ackDone--})}
     if(a==="iban"){var ws=E.iban.state;E.iban.state="pending";delete E.iban.why;render();return toast("أُرسل رقم الحساب، وهو بانتظار اعتماد الموارد البشرية.",function(){E.iban.state=ws})}
     if(a==="badges")return badgesDlg();
+    if(a==="edit"&&!b.dataset.f)return toast("هنا تكتب رابطك وتحفظه، فيظهر في «نبذة».");  /* the personal links (plinks) */
+    if(a==="edit"){EDIT=b.dataset.f;EERR="";render();var i=document.getElementById("v2p-ed");if(i){i.focus();i.select()}return}
+    if(a==="ecancel"){EDIT=null;EERR="";return render()}
+    if(a==="esave"){var v=(document.getElementById("v2p-ed").value||"").replace(/\D/g,"");
+      if(!/^[79]\d{7}$/.test(v)){EERR="أدخل رقمًا عمانيًا من 8 أرقام يبدأ بـ 7 أو 9.";render();return document.getElementById("v2p-ed").focus()}
+      var old=E.phone;E.phone=v;EDIT=null;EERR="";render();return toast("حُفظ رقم الهاتف المحمول الجديد.",function(){E.phone=old})}
     toast(SAY[a]||"")});
   render();
 })();
