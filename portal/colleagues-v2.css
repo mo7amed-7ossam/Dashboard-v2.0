@@ -1,0 +1,45 @@
+/* «الزملاء» (colleagues-v2.js): a phone book — letter rail, letter groups, one card per colleague. Same tokens as the other v2 pages. */
+html[data-theme="dark"]{--sb-muted:170 192 196}
+[data-sb=colleagues]{color:rgb(var(--sb-ink))}
+[data-sb=colleagues] b{font-weight:500}
+.v2g-vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.v2g-top{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px}
+.v2g-search{position:relative;flex:1 1 360px;max-width:560px}
+.v2g-search svg{position:absolute;inset-inline-start:18px;top:50%;width:20px;height:20px;transform:translateY(-50%);color:rgb(var(--sb-muted))}
+.v2g-search input{width:100%;min-height:52px;padding:0 20px;padding-inline-start:50px;border-radius:99px;border:1px solid var(--sb-line2);background:rgb(var(--sb-surface));color:rgb(var(--sb-ink));font:inherit;font-size:15px}
+.v2g-search input:focus{outline:2px solid rgba(112,205,221,.6);border-color:transparent}
+.v2g-count{font-family:Alexandria,sans-serif;font-size:15px;color:rgb(var(--sb-muted))}
+.v2g-deps{display:flex;gap:8px;margin:16px 0 22px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
+.v2g-deps::-webkit-scrollbar{display:none}
+.v2g-deps button{flex:none;display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 16px;border-radius:99px;border:1px solid var(--sb-line2);background:none;color:inherit;font:inherit;font-size:13.5px;cursor:pointer;white-space:nowrap}
+.v2g-deps button small{font-size:12px;color:rgb(var(--sb-muted))}
+.v2g-deps button:hover{background:var(--sb-soft)}
+.v2g-deps button[aria-pressed=true]{border-color:#0A8BA0;background:rgba(10,139,160,.12)}
+.v2g-deps button:focus{outline:none}.v2g-deps button:focus-visible{outline:2px solid #70CDDD;outline-offset:2px}
+.v2g-wrap{display:grid;grid-template-columns:44px minmax(0,1fr);gap:20px;align-items:start}
+/* the letter rail: present letters link to their group, the rest stay as quiet placeholders */
+.v2g-rail{position:sticky;top:96px;display:grid;justify-items:center;gap:2px;padding:10px 0;border-radius:99px;background:rgb(var(--sb-surface));border:1px solid var(--sb-line)}
+.v2g-rail a,.v2g-rail span{display:grid;place-items:center;width:28px;height:22px;border-radius:8px;font-family:Alexandria,sans-serif;font-size:13px}
+.v2g-rail a{color:#0A8BA0}.v2g-rail a:hover{background:rgba(10,139,160,.14)}
+.v2g-rail span{color:rgb(var(--sb-muted));opacity:.35}
+.v2g-g{scroll-margin-top:100px}
+.v2g-g+.v2g-g{margin-top:22px}
+.v2g-g h3{display:flex;align-items:center;gap:12px;margin-bottom:12px;font-family:Alexandria,sans-serif;font-weight:300;font-size:30px;color:#0A8BA0;line-height:1}
+.v2g-g h3::after{content:"";flex:1;height:1px;background:var(--sb-line)}
+.v2g-g ul{margin:0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+.v2g-p{display:grid;grid-template-columns:52px minmax(0,1fr) auto;align-items:center;gap:14px;padding:14px 16px;border-radius:20px;border:1px solid var(--sb-line);background:rgb(var(--sb-surface))}
+.v2g-me{border-color:rgba(10,139,160,.45);background:color-mix(in srgb,rgb(var(--sb-surface)) 90%,#0A8BA0)}
+.v2g-av{display:grid;place-items:center;width:52px;height:52px;border-radius:50%;font-family:Alexandria,sans-serif;font-size:19px;color:#fff;background:linear-gradient(135deg,#70CDDD,#0A8BA0)}
+.v2g-p>div{display:grid;gap:1px;min-width:0}
+.v2g-p b{font-size:15px}.v2g-p b small{font-size:11.5px;font-weight:400;color:#0A8BA0}
+.v2g-p span{font-size:13px}.v2g-p>div>small{font-size:12px;color:rgb(var(--sb-muted))}
+.v2g-lead{justify-self:start;margin-top:4px;padding:2px 9px;border-radius:99px;font-style:normal;font-size:11.5px;color:#0A7F92;background:rgba(10,139,160,.12)}
+html:not([data-theme=light]) .v2g-lead{color:#8ED8E5}
+.v2g-mail{display:inline-flex;align-items:center;gap:6px;min-height:38px;padding:0 14px;border-radius:99px;border:1px solid var(--sb-line2);font-size:13px;color:rgb(var(--sb-ink));white-space:nowrap}
+.v2g-mail:hover{background:var(--sb-soft)}.v2g-mail svg{width:16px;height:16px}
+.v2g-nil{padding:32px;border-radius:24px;border:1px dashed var(--sb-line2);text-align:center;color:rgb(var(--sb-muted))}
+@media (max-width:640px){.v2g-wrap{grid-template-columns:minmax(0,1fr)}.v2g-rail{display:none}.v2g-g ul{grid-template-columns:minmax(0,1fr)}
+  .v2g-p{grid-template-columns:44px minmax(0,1fr) auto;padding:12px}.v2g-av{width:44px;height:44px;font-size:17px}.v2g-mail{padding:0 10px;font-size:0;gap:0;min-height:44px;min-width:44px;justify-content:center}.v2g-mail svg{width:18px;height:18px}}
+/* the scrolling department row must not widen the page (the section sits in a flex region) */
+[data-sb=colleagues]{min-width:0;contain:inline-size}
+@media (max-width:640px){.v2g-search{flex-basis:100%}}
