@@ -72,7 +72,7 @@
      measures, full) · reading acknowledgements · the job file · notifications · my team (direct managers) · my data ·
      my permissions · account security · services to come. Sources per block are in DEV_DATA.md; the performance
      measures for attendance, news and training have no table yet (sample numbers, as on the home card). */
-  var X={perf:{score:82,rank:4,month:"نوفمبر",items:[["att","الالتزام بالحضور",96,null],["news","متابعة الأخبار",5,6],["ack","إقرارات القراءة",7,9],["trn","التدريب",2,3],["file","اكتمال الملف",null,null]]},
+  var X={perf:{score:82,rank:4,month:"نوفمبر",checkin:"08:52",items:[["att","الالتزام بالحضور",96,null],["news","متابعة الأخبار",5,6],["ack","إقرارات القراءة",7,9],["trn","التدريب",2,3],["file","اكتمال الملف",null,null]]},
     acks:[{n:"لائحة الحضور والانصراف",v:"الإصدار 3",st:"late",due:"20 نوفمبر 2026"},{n:"سياسة السرية وحماية البيانات",v:"الإصدار 1",st:"wait",due:"5 ديسمبر 2026"},
       {n:"دليل الموظف",v:"الإصدار 2",st:"done",at:"14 نوفمبر 2026"},{n:"إجراءات تسليم الطلبيات",v:"الإصدار 4",st:"done",at:"13 نوفمبر 2026"},{n:"سياسة الإجازات",v:"الإصدار 2",st:"done",at:"13 نوفمبر 2026"}],
     ackTotal:9,ackDone:7,
@@ -92,13 +92,17 @@
     hist:[["يونيو",68,9],["يوليو",71,7],["أغسطس",74,6],["سبتمبر",70,8],["أكتوبر",77,5],["نوفمبر",82,4]],
     /* badges: earned this month, and earlier ones with their month. APEX: an awards table (not in Dev yet) */
     /* Mohamed 2026-11-29 approved six badge types only (log/DECISIONS.md). [type, name, when · why]. APEX: badge types + earned badges tables (not in Dev yet) */
-    badges:{now:[["eom","موظف الشهر","نوفمبر 2026 · المرة الثانية هذا العام"],["att","ملتزم بالحضور","نوفمبر 2026 · حضور 97%"]],
+    badges:{now:[["eom","موظف الشهر","نوفمبر 2026 · المرة الثانية هذا العام"],["att","ملتزم بالحضور","نوفمبر 2026 · حضور 96%"]],
       before:[["yrs","سنتان في السندباد","مارس 2026"],["att","ملتزم بالحضور","أكتوبر 2026"],["att","ملتزم بالحضور","سبتمبر 2026"],["eom","موظف الشهر","يونيو 2026"],["att","ملتزم بالحضور","مايو 2026"],["yrs","سنة في السندباد","مارس 2025"]]}};
   if(q&&q[1]==="new"){X.perf.score=null;X.hist=[];X.badges={now:[],before:[]};X.since="أسبوع";X.acks=X.acks.map(function(a){return {n:a.n,v:a.v,st:"wait",due:a.due}});X.ackDone=0;X.team=[]}
   if(q&&q[1]==="done"){X.acks=X.acks.map(function(a){return {n:a.n,v:a.v,st:"done",at:a.at||"20 نوفمبر 2026"}});X.ackDone=X.ackTotal}
   var GR=[[90,"ممتاز"],[75,"جيد جدًا"],[60,"جيد"]];
   function grade(s){for(var i=0;i<GR.length;i++)if(s>=GR[i][0])return GR[i][1];return "يحتاج إلى تحسين"}
-  function nextG(s){for(var i=GR.length-1;i>=0;i--)if(s<GR[i][0])return "تبقّت "+(GR[i][0]-s)+" نقاط للوصول إلى «"+GR[i][1]+"»";return "أنت في أعلى تقدير"}
+  /* the same words and figures as the home card «أداؤك في …» (Mohamed 2026-11-29: «اعكس دا بشكل منطقى جوا شاشة الحساب») */
+  function points(n){return n===1?"نقطة واحدة":n===2?"نقطتان":n<=10?n+" نقاط":n+" نقطة"}
+  function nextG(s){for(var i=GR.length-1;i>=0;i--)if(s<GR[i][0])return "باقٍ "+points(GR[i][0]-s)+" للوصول إلى «"+GR[i][1]+"»";return "أنت في أعلى تقدير"}
+  function t12(t){var p=t.split(":"),h=+p[0];return ((h+11)%12+1)+":"+p[1]+(h<12?" ص":" م")}
+  console.assert(nextG(82)==="باقٍ 8 نقاط للوصول إلى «ممتاز»"&&t12("08:52")==="8:52 ص");
   var PLACE=["الأول","الثاني","الثالث"];function place(n){return n<=3?PLACE[n-1]:"رقم "+n}
   console.assert(grade(82)==="جيد جدًا"&&place(4)==="رقم 4"&&place(2)==="الثاني");
 
@@ -119,8 +123,8 @@
         C=163.4,low=pc<60,note=t?d+" من "+t+(d<t?" · المتبقي "+(t-d):" · مكتمل"):(pc>=95?"ضمن الهدف":"دون الهدف");
       return '<li class="v2p-mt'+(low?" v2p-low":"")+'"><span class="v2p-rg"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="26" class="v2p-rgb"/><circle cx="32" cy="32" r="26" class="v2p-rgv" stroke-dasharray="'+(C*pc/100).toFixed(1)+" "+C+'"/></svg><b>'+pc+"<small>%</small></b></span>"+
         '<span class="v2p-mtn">'+m[1]+'</span><span class="v2p-mtf">'+note+"</span></li>"}).join("");
-    return '<section class="v2p-card" id="v2p-perf"><header><span class="v2p-ic">'+PI.trn+"</span><div><h3>أداؤك في "+p.month+'</h3><p>خمسة مقاييس يُحتسب منها تقييمك الشهري.</p></div></header><ul class="v2p-mts">'+tiles+"</ul>"+
-      '<div class="v2p-score"><b>'+p.score+"</b><span><strong>"+grade(p.score)+"</strong>"+nextG(p.score)+" · ترتيبك على مستوى الشركة: "+place(p.rank)+"</span></div>"+hist()+"</section>"}
+    return '<section class="v2p-card" id="v2p-perf"><header><span class="v2p-ic">'+PI.trn+"</span><div><h3>أداؤك في "+p.month+'</h3><p>خمسة مقاييس يُحتسب منها تقييمك الشهري.</p></div>'+(p.checkin?'<span class="v2p-in">'+IC.clock+(p.checkin==="off"?"اليوم عطلة":"بدأت دوامك اليوم "+t12(p.checkin))+"</span>":"")+'</header><ul class="v2p-mts">'+tiles+"</ul>"+
+      '<div class="v2p-score"><b>'+p.score+"</b><span><strong>"+grade(p.score)+"</strong>"+p.score+" من 100 · "+nextG(p.score)+" · ترتيبك على مستوى الشركة: "+place(p.rank)+"</span></div>"+hist()+"</section>"}
   /* the last months as a line on the grade bands (60 جيد · 75 جيد جدًا · 90 ممتاز): scores move between 60 and 90, so bars
      from zero all looked the same height; a line may start above zero, and the bands say what each level means.
      One series (no legend; the heading names it); value labels on the latest and the best month, every month on hover;

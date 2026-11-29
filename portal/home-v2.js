@@ -21,7 +21,7 @@
     {k:"news",n:"متابعة الأخبار",done:5,total:6},
     {k:"ack",n:"إقرارات القراءة",done:7,total:9},
     {k:"trn",n:"التدريب",done:2,total:3},
-    {k:"file",n:"اكتمال الملف",done:10,total:10}]};
+    {k:"file",n:"اكتمال الملف",done:3,total:7} /* = the profile's file list (profile-v2.js counts) */]};
 
   function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
   function t12(t){var p=t.split(":"),h=+p[0];return ((h+11)%12+1)+":"+p[1]+(h<12?" ص":" م")}

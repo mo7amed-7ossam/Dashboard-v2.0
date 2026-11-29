@@ -645,3 +645,7 @@ span.v2p-emb .v2p-embn{color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.3);transform
 .v2p-ad li .v2p-mi{position:relative;z-index:1}
 .v2p-ad li small{font-size:12px;color:rgb(var(--sb-muted));white-space:nowrap}
 #v2p-act .v2p-fold{margin-top:8px}
+/* clock-in line in the performance header, as on the home card */
+#v2p-perf header{align-items:center}
+.v2p-in{margin-inline-start:auto;display:inline-flex;align-items:center;gap:6px;font-size:13px;color:rgb(var(--sb-muted));white-space:nowrap}
+.v2p-in svg{width:16px;height:16px}
