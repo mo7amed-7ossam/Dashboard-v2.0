@@ -86,3 +86,31 @@ html:not([data-theme=light]) .v2c-k-s{color:#8ED8E5}
 .v2c-st{font-size:12px;white-space:nowrap;color:rgb(var(--sb-muted))}
 .v2c-st0{color:#0A8BA0}
 @media (max-width:600px){.v2c-card{padding:18px}.v2c-seg span{min-width:0}.v2c-code bdi{font-size:22px}}
+
+/* ===== redesign (Claude, 2026-11-30 night): kind and sender as tiles, the follow-up as the one filled card ===== */
+.v2c-kinds,.v2c-who{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.v2c-kinds input,.v2c-who input{position:absolute;opacity:0;pointer-events:none}
+.v2c-kinds label,.v2c-who label{position:relative;display:block;cursor:pointer}
+.v2c-kinds span,.v2c-who span{display:grid;grid-template-columns:44px minmax(0,1fr);gap:2px 12px;align-items:center;height:100%;padding:14px;border-radius:20px;border:1px solid var(--sb-line2);transition:border-color .2s,background .2s}
+.v2c-kinds i,.v2c-who i{grid-row:1/span 2;display:grid;place-items:center;width:44px;height:44px;border-radius:14px;background:var(--sb-soft);color:rgb(var(--sb-muted));transition:all .2s}
+.v2c-kinds i svg,.v2c-who i svg{width:21px;height:21px}
+.v2c-kinds b,.v2c-who b{font-size:15px}.v2c-kinds small,.v2c-who small{font-size:12.5px;line-height:1.6;color:rgb(var(--sb-muted))}
+.v2c-kinds label:hover span,.v2c-who label:hover span{border-color:rgba(10,139,160,.45)}
+.v2c-kinds input:checked+span,.v2c-who input:checked+span{border-color:#0A8BA0;background:rgba(10,139,160,.1)}
+.v2c-kinds input:checked+span i,.v2c-who input:checked+span i{color:#fff;background:#0A8BA0}
+.v2c-kinds input:focus-visible+span,.v2c-who input:focus-visible+span{outline:2px solid #70CDDD;outline-offset:2px}
+.v2c-side{display:grid;gap:16px;align-content:start}
+.v2c-track{position:relative;display:grid;gap:10px;padding:24px;border-radius:28px;color:#fff;overflow:hidden;
+  background:radial-gradient(90% 120% at 100% 0%,rgba(112,205,221,.55) 0%,rgba(112,205,221,0) 55%),linear-gradient(150deg,#0C97AD 0%,#0A7F92 45%,#075965 100%);box-shadow:0 24px 48px -28px rgba(10,139,160,.7)}
+.v2c-track::after{content:"";position:absolute;left:-70px;bottom:-130px;width:260px;height:260px;border-radius:50%;border:1px solid rgba(255,255,255,.14);pointer-events:none}
+.v2c-tk{display:grid;place-items:center;width:44px;height:44px;border-radius:14px;background:rgba(255,255,255,.16)}.v2c-tk svg{width:21px;height:21px}
+.v2c-track h2{font-size:22px;color:#fff}.v2c-track p{margin:0;max-width:40ch;font-size:13.5px;line-height:1.7;color:rgba(255,255,255,.82)}
+.v2c-track .v2c-find{position:relative;z-index:1;margin-top:6px}
+.v2c-track .v2c-find input{border:0;background:#fff;color:#073A42}
+.v2c-track .v2c-ghost{color:#073A42;background:#CFDD28;border:0}.v2c-track .v2c-ghost:hover{background:#DDE94A}
+.v2c-side>.v2c-msg{margin-top:0;border:1px solid var(--sb-line);background:rgb(var(--sb-surface))}
+.v2c-side>.v2c-card h3{margin-top:0;padding-top:0;border-top:0}
+.v2c-st{display:inline-flex;align-items:center;gap:8px}
+.v2c-dots{display:inline-flex;gap:3px}.v2c-dots i{width:7px;height:7px;border-radius:50%;border:1.5px solid var(--sb-line2)}
+.v2c-dots .ok{background:#0A8BA0;border-color:#0A8BA0}.v2c-dots .now{border-color:#0A8BA0;box-shadow:0 0 0 2px rgba(10,139,160,.25)}
+@media (max-width:600px){.v2c-kinds span,.v2c-who span{grid-template-columns:1fr;justify-items:start}.v2c-kinds i,.v2c-who i{grid-row:auto}.v2c-who small{display:none}}

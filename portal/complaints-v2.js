@@ -25,7 +25,7 @@
   function I(d){return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+d+"</svg>"}
   var IC={send:I('<path d="M21 3 3 10.5l7 2.5 2.5 7Z"/><path d="m10 13 4-4"/>'),copy:I('<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>'),
     lock:I('<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>'),ok:I('<path d="m5 12 4 4 10-10"/>'),search:I('<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>'),
-    reply:I('<path d="M4 5h16v11H8l-4 4Z"/>'),back:I('<path d="m9 6 6 6-6 6"/>')};
+    reply:I('<path d="M4 5h16v11H8l-4 4Z"/>'),flag:I('<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>'),bulb:I('<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0 0 12 3Z"/>'),user:I('<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>'),back:I('<path d="m9 6 6 6-6 6"/>')};
   var S={kind:"شكوى",cat:"",x:"",named:false,sent:null,open:(/[?&]code=(SH-\d+)/i.exec(q)||[])[1]||null,err:""};
   if(S.open)S.open=S.open.toUpperCase();
   function newCode(){var c;do{c="SH-"+(4830+Math.floor(Math.random()*160))}while(DB[c]);return c}
@@ -39,12 +39,12 @@
     var n=S.x.trim().length;
     return '<section class="v2c-card"><h2>رسالة جديدة</h2><p class="v2c-sub">تصل إلى الموارد البشرية مباشرة. اكتب ما حدث أو ما تقترحه بوضوح.</p>'+
       '<div id="v2c-form">'+
-      '<fieldset class="v2c-f"><legend>النوع</legend><div class="v2c-seg" role="radiogroup">'+["شكوى","مقترح"].map(function(k){return '<label><input type="radio" name="kind" value="'+k+'"'+(S.kind===k?" checked":"")+"><span>"+k+"</span></label>"}).join("")+"</div></fieldset>"+
+      '<fieldset class="v2c-f"><legend>النوع</legend><div class="v2c-kinds">'+[["شكوى","مشكلة تحتاج إلى حل",IC.flag],["مقترح","فكرة تحسّن العمل",IC.bulb]].map(function(k){return '<label><input type="radio" name="kind" value="'+k[0]+'"'+(S.kind===k[0]?" checked":"")+'><span><i>'+k[2]+"</i><b>"+k[0]+"</b><small>"+k[1]+"</small></span></label>"}).join("")+"</div></fieldset>"+
       '<fieldset class="v2c-f"><legend>التصنيف</legend><div class="v2c-chips">'+CATS.map(function(c){return '<label><input type="radio" name="cat" value="'+c+'"'+(S.cat===c?" checked":"")+"><span>"+c+"</span></label>"}).join("")+"</div>"+
         (S.err==="cat"?'<p class="v2c-err" role="alert">اختر تصنيف الرسالة.</p>':"")+"</fieldset>"+
       '<div class="v2c-f"><label for="v2c-x" class="v2c-lb">'+(S.kind==="مقترح"?"مقترحك":"شكواك")+'</label><textarea id="v2c-x" name="x" rows="6" maxlength="'+MAX+'" placeholder="'+(S.kind==="مقترح"?"ما الفكرة، وكيف تفيد العمل؟":"ماذا حدث، وأين، ومنذ متى؟")+'"'+(S.err==="x"?' aria-invalid="true"':"")+">"+esc(S.x)+"</textarea>"+
         '<div class="v2c-cnt"><span>'+(S.err==="x"?'<b class="v2c-err" role="alert">اكتب '+MIN+" حرفًا على الأقل.</b>":"")+'</span><small><bdi dir="ltr">'+n+" / "+MAX+"</bdi></small></div></div>"+
-      '<label class="v2c-name"><input type="checkbox" name="named"'+(S.named?" checked":"")+'><span><b>إرسال باسمي</b><small>'+(S.named?"سيظهر اسمك للموارد البشرية، فيمكنها التواصل معك.":"دون اسمك لا يعرف أحد من أرسلها، والرد يصلك بالرمز فقط.")+"</small></span></label>"+
+      '<fieldset class="v2c-f"><legend>الإرسال</legend><div class="v2c-who">'+[["0","دون اسم","لا يعرف أحد من أرسلها، والرد يصلك بالرمز فقط.",IC.lock],["1","باسمي","يظهر اسمك للموارد البشرية، فيمكنها التواصل معك.",IC.user]].map(function(o){return '<label><input type="radio" name="who" value="'+o[0]+'"'+((S.named?"1":"0")===o[0]?" checked":"")+'><span><i>'+o[3]+"</i><b>"+o[1]+"</b><small>"+o[2]+"</small></span></label>"}).join("")+"</div></fieldset>"+
       '<div class="v2c-row"><button type="button" class="v2c-btn" data-act="send">'+IC.send+"إرسال</button>"+(S.named?"":'<span class="v2c-anon">'+IC.lock+"رسالة دون اسم</span>")+"</div></div></section>"}
 
   function steps(st){var k=STEPS.indexOf(st);return '<ol class="v2c-steps">'+STEPS.map(function(s,i){return '<li class="'+(i<k?"v2c-past":i===k?"v2c-now":"")+'"><i></i><span>'+s+"</span></li>"}).join("")+"</ol>"}
@@ -56,17 +56,17 @@
 
   function side(){
     var list=mine.map(function(c){var m=DB[c]||{kind:"",cat:"",st:"جديدة",at:"اليوم"};
-      return '<li><button type="button" data-act="track" data-code="'+c+'"'+(S.open===c?' aria-current="true"':"")+'><span class="v2c-kind v2c-k-'+(m.kind==="مقترح"?"s":"c")+'">'+(m.kind||"رسالة")+'</span><span class="v2c-li"><b>'+(m.cat||"—")+"</b><small>"+m.at+(m.reply?" · وصل رد":"")+'</small></span><span class="v2c-st v2c-st'+STEPS.indexOf(m.st)+'">'+m.st+"</span></button></li>"}).join("");
-    return '<section class="v2c-card"><h2>متابعة رسالة</h2><div id="v2c-find" class="v2c-find" role="search"><label for="v2c-code" class="v2c-vh">رمز المتابعة</label>'+
-      '<input id="v2c-code" dir="ltr" autocomplete="off" placeholder="SH-0000" value="'+(S.open||"")+'"><button type="button" class="v2c-ghost" data-act="find">'+IC.search+"عرض</button></div>"+
+      return '<li><button type="button" data-act="track" data-code="'+c+'"'+(S.open===c?' aria-current="true"':"")+'><span class="v2c-kind v2c-k-'+(m.kind==="مقترح"?"s":"c")+'">'+(m.kind||"رسالة")+'</span><span class="v2c-li"><b>'+(m.cat||"—")+"</b><small>"+m.at+(m.reply?" · وصل رد":"")+'</small></span><span class="v2c-st v2c-st'+STEPS.indexOf(m.st)+'"><span class="v2c-dots" aria-hidden="true">'+STEPS.map(function(x,i){return '<i class="'+(i<STEPS.indexOf(m.st)?"ok":i===STEPS.indexOf(m.st)?(m.st==="مغلقة"?"ok":"now"):"")+'"></i>'}).join("")+"</span>"+m.st+"</span></button></li>"}).join("");
+    return '<div class="v2c-side"><section class="v2c-track"><span class="v2c-tk">'+IC.lock+'</span><h2>تابع رسالتك</h2><p>اكتب الرمز الذي وصلك عند الإرسال لترى حالتها ورد الموارد البشرية.</p><div id="v2c-find" class="v2c-find" role="search"><label for="v2c-code" class="v2c-vh">رمز المتابعة</label>'+
+      '<input id="v2c-code" dir="ltr" autocomplete="off" placeholder="SH-0000" value="'+(S.open||"")+'"><button type="button" class="v2c-ghost" data-act="find">'+IC.search+"عرض</button></div></section>"+
       (S.open?one(S.open):"")+
-      '<h3>رسائلي <small>على هذا الجهاز</small></h3>'+(mine.length?'<ul class="v2c-mine">'+list+"</ul>":'<p class="v2c-note">لم ترسل رسائل من هذا الجهاز. الرموز التي ترسلها تُحفظ هنا لتعود إليها.</p>')+"</section>"}
+      '<section class="v2c-card"><h3>رسائلي <small>على هذا الجهاز</small></h3>'+(mine.length?'<ul class="v2c-mine">'+list+"</ul>":'<p class="v2c-note">لم ترسل رسائل من هذا الجهاز. الرموز التي ترسلها تُحفظ هنا لتعود إليها.</p>')+"</section></div>"}
 
   function render(){sec.innerHTML='<div class="v2c-grid">'+form()+side()+"</div>"}
   render();
 
   sec.addEventListener("change",function(e){var t=e.target;
-    if(t.name==="kind"){S.kind=t.value;render()}else if(t.name==="cat"){S.cat=t.value;if(S.err==="cat")S.err="";render()}else if(t.name==="named"){S.named=t.checked;render()}});
+    if(t.name==="kind"){S.kind=t.value;render()}else if(t.name==="cat"){S.cat=t.value;if(S.err==="cat")S.err="";render()}else if(t.name==="who"){S.named=t.value==="1";render()}});
   sec.addEventListener("input",function(e){if(e.target.id!=="v2c-x")return;S.x=e.target.value;var c=sec.querySelector(".v2c-cnt bdi");if(c)c.textContent=S.x.trim().length+" / "+MAX});
   /* no <form> here: APEX wraps the whole page in one, and a nested form is dropped by the parser (its submit would post the APEX page) */
   function find(){var v=sec.querySelector("#v2c-code").value.trim().toUpperCase();S.open=v||null;render()}
