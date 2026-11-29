@@ -78,7 +78,7 @@
      measures for attendance, news and training have no table yet (sample numbers, as on the home card). */
   var X={perf:{score:82,rank:4,month:"نوفمبر",checkin:"08:52",items:[["att","الالتزام بالحضور",96,null],["news","متابعة الأخبار",5,6],["ack","إقرارات القراءة",7,9],["trn","التدريب",2,3],["file","اكتمال الملف",null,null]]},
     acks:[{n:"لائحة الحضور والانصراف",v:"الإصدار 3",st:"late",due:"20 نوفمبر 2026"},{n:"سياسة السرية وحماية البيانات",v:"الإصدار 1",st:"wait",due:"5 ديسمبر 2026"},
-      {n:"دليل الموظف",v:"الإصدار 2",st:"done",at:"14 نوفمبر 2026"},{n:"إجراءات تسليم الطلبيات",v:"الإصدار 4",st:"done",at:"13 نوفمبر 2026"},{n:"سياسة الإجازات",v:"الإصدار 2",st:"done",at:"13 نوفمبر 2026"}],
+      {n:"دليل الموظف",v:"الإصدار 3",st:"done",at:"14 نوفمبر 2026"},{n:"إجراءات تسليم الطلبيات",v:"الإصدار 4",st:"done",at:"13 نوفمبر 2026"},{n:"سياسة الإجازات",v:"الإصدار 4",st:"done",at:"13 نوفمبر 2026"}],
     ackTotal:9,ackDone:7,
     /* Mohamed 2026-11-29: «استبدلها بسجل النشاط بتاع الشخص» — what the employee did in the portal, newest first, by day.
        APEX: built from the portal's own logs (acks, file uploads, profile edits, badges); [icon, what, time] */
@@ -99,6 +99,9 @@
     badges:{now:[["eom","موظف الشهر","نوفمبر 2026 · المرة الثانية هذا العام"],["att","ملتزم بالحضور","نوفمبر 2026 · حضور 96%"]],
       before:[["yrs","سنتان في السندباد","مارس 2026"],["att","ملتزم بالحضور","أكتوبر 2026"],["att","ملتزم بالحضور","سبتمبر 2026"],["eom","موظف الشهر","يونيو 2026"],["att","ملتزم بالحضور","مايو 2026"],["yrs","سنة في السندباد","مارس 2025"]]}};
   if(q&&q[1]==="new"){X.perf.score=null;X.hist=[];X.badges={now:[],before:[]};X.since="أسبوع";X.acks=X.acks.map(function(a){return {n:a.n,v:a.v,st:"wait",due:a.due}});X.ackDone=0;X.team=[]}
+  /* an acknowledgement made in «المكتبة» (mockup: this browser's «sb-v2-acked», name#version) shows here too */
+  (function(){var k={};try{k=JSON.parse(localStorage.getItem("sb-v2-acked")||"{}")}catch(e){}
+    X.acks.forEach(function(a){var at=k[a.n+"#"+String(a.v).replace(/\D/g,"")];if(at&&a.st!=="done"){a.st="done";a.at=at.split("-").reverse().map(Number).join(" ").replace(/ (\d+) /,function(m,mo){return " "+["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"][mo-1]+" "});X.ackDone++}})})();
   if(q&&q[1]==="done"){X.acks=X.acks.map(function(a){return {n:a.n,v:a.v,st:"done",at:a.at||"20 نوفمبر 2026"}});X.ackDone=X.ackTotal}
   var GR=[[90,"ممتاز"],[75,"جيد جدًا"],[60,"جيد"]];
   function grade(s){for(var i=0;i<GR.length;i++)if(s>=GR[i][0])return GR[i][1];return "يحتاج إلى تحسين"}

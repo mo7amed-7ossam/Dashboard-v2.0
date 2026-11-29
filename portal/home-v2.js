@@ -23,6 +23,10 @@
     {k:"trn",n:"التدريب",done:2,total:3},
     {k:"file",n:"اكتمال الملف",done:3,total:7} /* = the profile's file list (profile-v2.js counts) */]};
 
+  /* the two open acknowledgements of the sample, when made in «المكتبة» (mockup: «sb-v2-acked», as in «حسابي») */
+  (function(){var k={};try{k=JSON.parse(localStorage.getItem("sb-v2-acked")||"{}")}catch(e){}
+    var n=["لائحة الحضور والانصراف#3","سياسة السرية وحماية البيانات#1"].filter(function(x){return k[x]}).length;
+    PERF.items.forEach(function(i){if(i.k==="ack")i.done=Math.min(i.total,i.done+n)})})();
   function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
   function t12(t){var p=t.split(":"),h=+p[0];return ((h+11)%12+1)+":"+p[1]+(h<12?" ص":" م")}
   function pct(i){return i.total?Math.round(i.done/i.total*100):Math.round(i.v||0)}
