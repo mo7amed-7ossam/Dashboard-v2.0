@@ -85,7 +85,7 @@
 
   function teamView(){var p=TEAM.filter(function(r){return !r.dec}),d=TEAM.filter(function(r){return r.dec});
     function row(r){var t=T.filter(function(x){return x.id===r.t})[0];
-      return '<li class="v2t-tr"><span class="v2t-av" aria-hidden="true">'+esc(r.name.charAt(0))+'</span><span class="v2t-tb"><b>'+esc(r.name)+"</b><small>"+esc(t?t.n:"")+" · "+tries(r.tries)+" · "+dmy(r.at)+'</small></span><span class="v2t-score">'+r.score+" من "+r.of+"</span>"+
+      return '<li class="v2t-tr"><span class="v2t-av" aria-hidden="true">'+esc(r.name.charAt(0))+'</span><span class="v2t-tb"><b>'+esc(r.name)+"</b><small>"+esc(t?t.n:"")+" · "+tries(r.tries)+" · "+dmy(r.at)+'</small></span><span class="v2t-score"><span class="v2t-sc" aria-hidden="true">'+Array.apply(null,Array(r.of)).map(function(x,i){return '<i class="'+(i<r.score?"y":"")+'"></i>'}).join("")+"</span>"+r.score+" من "+r.of+"</span>"+
         (r.dec?chip(r.dec==="ok"?"اعتمد النتيجة":"طلب إعادة الاختبار"):'<span class="v2t-tacts"><button type="button" class="v2t-btn" data-act="tok" data-n="'+r.id+'">اعتمد النتيجة</button><button type="button" class="v2t-ghost" data-act="tredo" data-n="'+r.id+'">طلب إعادة الاختبار</button></span>')+"</li>"}
     return (p.length?'<h3 class="v2t-h">بانتظار قرارك <small>'+p.length+'</small></h3><ul class="v2t-team">'+p.map(row).join("")+"</ul>":nil("لا توجد نتائج بانتظار القرار","نتائج أعضاء فريقك تصل إليك هنا بعد إرسال إجاباتهم."))+
       (d.length?'<h3 class="v2t-h">قرارات سابقة</h3><ul class="v2t-team">'+d.map(row).join("")+"</ul>":"")}

@@ -133,3 +133,6 @@ html:not([data-theme=light]) .v2t-plat .v2t-tag{color:#8ED8E5}
 .v2t-q span::before{content:"";flex:none;width:18px;height:18px;border-radius:50%;border:1.5px solid var(--sb-line2);transition:border-color .2s,box-shadow .2s}
 .v2t-q label:hover span{border-color:rgba(10,139,160,.45)}
 .v2t-q input:checked+span::before{border-color:#0A8BA0;box-shadow:inset 0 0 0 4px rgb(var(--sb-surface)),inset 0 0 0 9px #0A8BA0}
+/* the score as capsules, one per question (the same language as the cards above) */
+.v2t-score{display:inline-flex;align-items:center;gap:10px}
+.v2t-sc{display:inline-flex;gap:3px}.v2t-sc i{width:14px;height:20px;border-radius:5px;background:var(--sb-soft);border:1px solid var(--sb-line2)}.v2t-sc i.y{background:#0A8BA0;border-color:#0A8BA0}
