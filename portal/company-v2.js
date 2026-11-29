@@ -24,8 +24,9 @@
       '<p class="v2c2-none">بلا مدير مباشر</p>')+"</li>"}
   function render(){var f=document.activeElement&&document.activeElement.id,ds=DEP.filter(function(d){return !S.br||d[1]===S.br});
     sec.innerHTML='<header class="v2c2-head"><h2>الأقسام والمدير المباشر</h2><p>لكل قسم مدير مباشر واحد، وهو من تصل إليه طلباتك ونتائج تدريبك. للتواصل استخدم البريد.</p></header>'+
-      (DEP.length?'<div class="v2c2-brs" role="group" aria-label="الفرع">'+[""].concat(BR).map(function(b,i){var n=DEP.filter(function(d){return !b||d[1]===b}).length;if(b&&!n)return "";
-        return '<button type="button" id="v2c2-b-'+i+'" data-b="'+b+'" aria-pressed="'+(S.br===b)+'">'+(b||"كل الفروع")+" <small>"+n+"</small></button>"}).join("")+"</div>"+
+      (DEP.length?'<div class="v2c2-route"><button type="button" class="v2c2-all" id="v2c2-b-0" data-b="" aria-pressed="'+(S.br==="")+'">كل الفروع <small>'+DEP.length+'</small></button>'+
+        '<ol class="v2c2-stops" aria-label="الفروع">'+BR.map(function(b,i){var n=DEP.filter(function(d){return d[1]===b}).length;if(!n)return "";
+        return '<li><button type="button" id="v2c2-b-'+(i+1)+'" data-b="'+b+'" aria-pressed="'+(S.br===b)+'"><i></i><b>'+b+"</b><small>"+(n===1?"قسم واحد":n===2?"قسمان":n+" أقسام")+"</small></button></li>"}).join("")+"</ol></div>"+
         '<ul class="v2c2-grid">'+ds.map(card).join("")+"</ul>":'<p class="v2c2-nil">لا توجد أقسام متاحة.</p>');
     if(f){var el=document.getElementById(f);if(el)el.focus()}}
   render();
