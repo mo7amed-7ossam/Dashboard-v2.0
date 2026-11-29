@@ -72,7 +72,7 @@
         "</ul>"+
       /* the button opens the employee's own profile page, so it is named for where it goes (Mohamed 2026-11-28:
          «تفاصيل ادائى دى هتودى على بروفايل الموظف فغير اسمها»). APEX: the link to page 6 with the session */
-      '<a class="'+T.a+'" href="#profile">'+svg(IC.file,T.asvg)+"ملفي الشخصي</a>";
+      '<a class="'+T.a+'" href="profile.html">'+svg(IC.file,T.asvg)+"ملفي الشخصي</a>";
     card.setAttribute("aria-label","أداؤك");card.classList.add("v2p");card.innerHTML=h}
   window.sindbadPerf=draw;
   /* drawn at once: this script sits right after the card. Waiting for DOMContentLoaded showed the old «دوام اليوم»
@@ -319,7 +319,7 @@
     if(row.branch){p.insertAdjacentHTML("beforeend",'<span class="v2e-dot" aria-hidden="true">•</span>');p.appendChild(document.createTextNode(row.branch))}
     if(row.quote){var bq=document.createElement("blockquote");bq.className="v2e-q";bq.textContent=row.quote;p.parentNode.insertBefore(bq,act)}
     /* the button is the white one of the performance card, so the two cards agree */
-    var white=document.querySelector('aside[data-sb="today"] a[href="#profile"]');
+    var white=document.querySelector('aside[data-sb="today"] a[href="profile.html"]');
     if(row.href&&white){var a=document.createElement("a");a.className=white.className+" v2e-go";a.href=row.href;a.innerHTML=HEART+"<span>أرسل تهنئة</span>";act.appendChild(a)}
     side.querySelector("b").textContent=row.month;side.querySelector("span").textContent=row.year;sec.dataset.mo=row.month;
     /* the month again beside «موظف الشهر», shown where the side block is not (980px and under, and the compact look):
@@ -368,7 +368,7 @@
       h.textContent=e.name;h.title=e.name;p.textContent=e.job||"";
       if(e.branch){p.insertAdjacentHTML("beforeend",'<span class="v2e-dot" aria-hidden="true">•</span>');p.appendChild(document.createTextNode(e.branch))}
       if(e.quote){var bq=document.createElement("blockquote");bq.className="v2e-q";bq.textContent=e.quote;box.appendChild(bq)}
-      var white=document.querySelector('aside[data-sb="today"] a[href="#profile"]');
+      var white=document.querySelector('aside[data-sb="today"] a[href="profile.html"]');
       if(e.href&&white){var go=document.createElement("a");go.className=white.className+" v2e-go";go.href=e.href;go.innerHTML=HEART+"<span>أرسل تهنئة</span>";box.appendChild(go)}
       wrap.appendChild(a)}
     else wrap.appendChild(sec);
