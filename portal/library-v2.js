@@ -56,9 +56,11 @@
   /* no deadline on Live yet: a waiting document without one shows the state alone */
   function state(d){if(waiting(d)){var l=d.due?left(d.due):null;return '<span class="v2l-st v2l-'+(l?l[1]:"ok")+'">'+IC.clock+"بانتظار إقرارك"+(l?" · "+l[0]:"")+"</span>"}
     return d.done?'<span class="v2l-st v2l-done">'+IC.ok+"قرأته وأقررت به</span>":""}
-  function cover(d){return '<span class="v2l-cov" style="--c:'+color(d.c)+'">'+IC.doc+'<em>PDF</em></span>'}
+  function cover(d){var book=d.c==="الكتب والمراجع";
+    return '<span class="v2l-cov'+(book?" v2l-book":"")+'" style="--c:'+color(d.c)+'" aria-hidden="true"><span class="v2l-paper">'+(book?"<b>"+esc(d.n)+"</b><i></i>":"<i></i><i></i><i></i><i></i><i></i>")+"</span>"+
+      '<em>'+(book?"كتاب":"PDF")+"</em>"+(d.v>1?'<span class="v2l-ver">الإصدار '+d.v+"</span>":"")+"</span>"}
   function card(d){return '<li><button type="button" class="v2l-card" id="v2l-c-'+d.id+'" data-act="open" data-id="'+d.id+'">'+cover(d)+'<span class="v2l-bd"><b>'+esc(d.n)+"</b>"+
-    "<small>"+esc(d.desc||(d.form?"نموذج ورقي معتمد. يمكنك تقديم الطلب نفسه من «طلباتي».":"الإصدار "+d.v+" · "+dmy(d.up)))+"</small>"+
+    "<small>"+esc(d.desc||(d.form?"نموذج ورقي معتمد. يمكنك تقديم الطلب نفسه من «طلباتي».":"نُشر في "+dmy(d.up)))+"</small>"+
     '<span class="v2l-meta"><i>'+d.c+'</i><bdi dir="ltr">'+d.size+"</bdi></span>"+state(d)+"</span></button></li>"}
   function norm(t){return String(t||"").toLowerCase().replace(/[أإآ]/g,"ا").replace(/ة/g,"ه").replace(/ى/g,"ي")}
   console.assert(norm("الإجازات").indexOf(norm("اجازات"))>=0);
@@ -67,17 +69,23 @@
       wait=ds.filter(waiting).sort(function(a,b){return (a.due||"9")<(b.due||"9")?-1:(a.due||"9")>(b.due||"9")?1:0}),rest=ds.filter(function(d){return !waiting(d)});
     if(!DOCS.length)return '<div class="v2l-nil">'+IC.doc+"<b>لا توجد مستندات متاحة</b><p>المستندات التي تنشرها الإدارة لك تظهر هنا.</p></div>";
     if(!ds.length)return '<div class="v2l-nil">'+IC.search+"<b>لا توجد مستندات بهذه الشروط</b><p>جرّب تغيير البحث أو التصنيف.</p></div>";
-    return (wait.length?'<h3 class="v2l-h">بانتظار إقرارك <small>'+wait.length+'</small></h3><ul class="v2l-grid">'+wait.map(card).join("")+"</ul>":"")+
-      (rest.length?(wait.length?'<h3 class="v2l-h">باقي المستندات <small>'+rest.length+"</small></h3>":"")+'<ul class="v2l-grid">'+rest.map(card).join("")+"</ul>":"")}
+    return '<ul class="v2l-grid">'+wait.concat(rest).map(card).join("")+"</ul>"}
   /* the categories filter what is listed (pressed buttons, not tabs); their numbers follow the search */
   function chips(){var w=S.qy.trim();return '<div class="v2l-cats" role="group" aria-label="التصنيف">'+[["","كل المستندات"]].concat(CATS.map(function(c){return [c[0],c[0]]})).map(function(c,i){
       var n=DOCS.filter(function(d){return (!c[0]||d.c===c[0])&&matches(d,w)}).length;return '<button type="button" id="v2l-k-'+i+'" data-act="cat" data-c="'+c[0]+'" aria-pressed="'+(S.cat===c[0])+'">'+c[1]+" <small>"+n+"</small></button>"}).join("")+"</div>"}
-  function summary(){var all=DOCS.filter(function(d){return d.ack}),done=all.filter(function(d){return d.done}).length;if(!all.length)return "";
-    return (done===all.length?IC.ok+"أقررت بجميع المستندات المطلوبة ("+all.length+" من "+all.length+").":"أقررت بـ "+done+" من "+all.length+" مستندات مطلوبة.")}
+  function summary(){var all=DOCS.filter(function(d){return d.ack}),done=all.filter(function(d){return d.done}),wait=all.filter(waiting).sort(function(a,b){return (a.due||"9")<(b.due||"9")?-1:1});
+    if(!all.length)return "";
+    var caps=done.map(function(){return '<i class="d"></i>'}).join("")+wait.map(function(d){return '<i class="'+(d.due&&left(d.due)[1]==="late"?"l":"w")+'"></i>'}).join("");
+    return '<section class="v2l-ack" aria-label="إقراراتك"><div class="v2l-ah"><span>إقرارات القراءة</span><b>'+done.length+"</b><em>من "+all.length+" مستندات مطلوبة</em></div>"+
+      '<div class="v2l-caps" role="img" aria-label="أقررت بـ '+done.length+" من "+all.length+'">'+caps+"</div>"+
+      (wait.length?'<ul class="v2l-due">'+wait.map(function(d){var l=d.due?left(d.due):null;
+        return '<li><button type="button" data-act="open" data-id="'+d.id+'" id="v2l-w-'+d.id+'"><span><b>'+esc(d.n)+"</b><small>الإصدار "+d.v+(l?" · "+l[0]:"")+'</small></span><em class="'+(l?l[1]:"ok")+'">اقرأ وأقرّ</em></button></li>'}).join("")+"</ul>":
+        '<p class="v2l-alldone">'+IC.ok+"أقررت بجميع المستندات المطلوبة.</p>")+"</section>"}
 
   function render(){var f=document.activeElement&&document.activeElement.id;
-    sec.innerHTML='<div class="v2l-top"><label class="v2l-search"><span class="v2l-vh">بحث في المكتبة</span>'+IC.search+'<input id="v2l-q" type="search" placeholder="بحث في المكتبة" value="'+esc(S.qy)+'"></label><div id="v2l-cats">'+chips()+"</div></div>"+
-      '<p class="v2l-sum" id="v2l-sum">'+summary()+'</p><div class="v2l-list" id="v2l-list">'+list()+"</div>";
+    sec.innerHTML='<div class="v2l-hero"><div id="v2l-sum">'+summary()+'</div><div class="v2l-find"><h2>ابحث في المكتبة</h2><p>الأدلة واللوائح والنماذج والكتب المعتمدة، بأحدث إصداراتها.</p>'+
+      '<label class="v2l-search"><span class="v2l-vh">بحث في المكتبة</span>'+IC.search+'<input id="v2l-q" type="search" placeholder="اسم المستند أو موضوعه" value="'+esc(S.qy)+'"></label><div id="v2l-cats">'+chips()+"</div></div></div>"+
+      '<div class="v2l-list" id="v2l-list">'+list()+"</div>";
     if(f){var el=document.getElementById(f);if(el)el.focus()}}
   function refresh(){sec.querySelector("#v2l-list").innerHTML=list();sec.querySelector("#v2l-cats").innerHTML=chips();sec.querySelector("#v2l-sum").innerHTML=summary()}
   render();
