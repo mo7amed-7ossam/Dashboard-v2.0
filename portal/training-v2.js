@@ -60,8 +60,13 @@
   function list(){var mine=T.filter(function(t){return t.tab===S.tab});
     if(S.tab==="كتب ومراجع")return books();
     return (S.tab==="تدريب OPPEIN"?platform():"")+(S.tab==="تدريبات السندباد"?program():"")+(mine.length?'<ul class="v2t-grid">'+mine.map(card).join("")+"</ul>":nil(T.length?"لا توجد تدريبات في هذا القسم":"لا توجد تدريبات موجَّهة إليك","التدريبات التي تُوجَّه إليك تظهر هنا مع موعدها ونتيجتك."))}
-  function summary(){if(!T.length)return "";var done=T.filter(function(t){return state(t)==="مكتمل"}).length;
-    return '<p class="v2t-sum">أكملت '+done+" من "+T.length+" تدريبات موجَّهة إليك.</p>"}
+  function summary(){if(!T.length)return "";var done=T.filter(function(t){return state(t)==="مكتمل"}),rest=T.filter(function(t){return state(t)!=="مكتمل"});
+    var caps=done.map(function(){return '<i class="d"></i>'}).join("")+rest.map(function(t){return '<i class="'+(state(t)==="طلب إعادة الاختبار"?"r":"w")+'"></i>'}).join("");
+    var next=rest.map(function(t){var s=state(t),go=s==="طلب إعادة الاختبار"?"إعادة الاختبار":s==="بانتظار المدير المباشر"?"عرض النتيجة":s==="لم يبدأ"?"بدء التدريب":"متابعة التدريب";
+      return '<li><button type="button" data-act="open" data-id="'+t.id+'" id="v2t-n-'+t.id+'"><span><b>'+esc(t.n)+"</b><small>"+s+(s!=="بانتظار المدير المباشر"?" · "+left(t.due)[0]:"")+'</small></span><em class="'+stCls(s)+'">'+go+"</em></button></li>"}).join("");
+    return '<section class="v2t-hero" aria-label="تدريباتك"><div class="v2t-hh"><span>تدريباتك</span><div><b>'+done.length+"</b><em>من "+T.length+' مكتملة</em></div><div class="v2t-caps" role="img" aria-label="أكملت '+done.length+" من "+T.length+'">'+caps+"</div>"+
+      "<p>لا توجد درجة نجاح: يراجع المدير المباشر نتيجتك ويعتمدها أو يطلب إعادة الاختبار.</p></div>"+
+      (next?'<div class="v2t-next"><h3>التالي لك</h3><ul>'+next+"</ul></div>":'<div class="v2t-next"><p class="v2t-alldone">أكملت كل التدريبات الموجَّهة إليك.</p></div>')+"</section>"}
 
   /* one training: sections with their materials, then their questions; the answers are sent together */
   function view(t){var s=state(t),l=last(t),retake=s==="طلب إعادة الاختبار",ask=!l||retake,ans=t.me.ans||(t.me.ans={});
@@ -73,7 +78,7 @@
       return '<section class="v2t-sec"><h3><span>'+LET[g]+"</span>"+esc(c)+'</h3><ol class="v2t-mats">'+mats.map(function(x){var m=x[0],seen=t.me.seen.indexOf(x[1])>=0;
           return '<li><button type="button" class="v2t-mat" data-act="mat" data-i="'+x[1]+'"><img src="'+A+m[3]+'" alt="" loading="lazy"><span class="v2t-k">'+(m[1]==="فيديو"?IC.play:IC.doc)+m[1]+"</span><b>"+esc(m[2])+'</b><small>'+(seen?IC.ok+"شوهدت":m[1]==="فيديو"?"تشغيل الفيديو":"فتح الملف")+"</small></button></li>"}).join("")+"</ol>"+
         (ask&&qs.length?'<div class="v2t-qs"><h4>أسئلة القسم '+LET[g]+"</h4>"+qs.map(function(x){var qq=x[0],i=x[1];
-          return '<fieldset class="v2t-q"><legend>'+esc(qq[1])+"</legend>"+qq[2].map(function(o,k){return '<label><input type="radio" name="q'+i+'" value="'+k+'"'+(ans[i]===k?" checked":"")+"><span>"+esc(o)+"</span></label>"}).join("")+"</fieldset>"}).join("")+"</div>":"")+"</section>"}).join("");
+          return '<fieldset class="v2t-q"><legend>'+esc(qq[1])+'</legend><div class="v2t-opts">'+qq[2].map(function(o,k){return '<label><input type="radio" name="q'+i+'" value="'+k+'"'+(ans[i]===k?" checked":"")+"><span>"+esc(o)+"</span></label>"}).join("")+"</div></fieldset>"}).join("")+"</div>":"")+"</section>"}).join("");
     var n=Object.keys(ans).length;
     var foot=ask?'<div class="v2t-send"><span>'+n+" من "+t.qs.length+" إجابات</span>"+(S.err?'<p class="v2t-err" role="alert">'+S.err+"</p>":"")+'<button type="button" class="v2t-btn" data-act="send">'+(retake?IC.redo+"إرسال الإعادة":"إرسال الإجابات")+"</button></div>":"";
     return '<div class="v2t-one">'+head+res+(retake?'<p class="v2t-note">أعد قراءة المواد عند الحاجة، ثم أجب عن الأسئلة من جديد. تُحفظ محاولتك السابقة.</p>':"")+secs+foot+"</div>"}

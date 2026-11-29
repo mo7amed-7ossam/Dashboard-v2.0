@@ -93,3 +93,43 @@ html:not([data-theme=light]) .v2t-done{color:#86E0A8}html:not([data-theme=light]
 .v2t-prog .v2t-tag{grid-column:1/-1;justify-self:start;color:#0A7F92;background:rgba(10,139,160,.12)}
 .v2t-prog h3{font-family:Alexandria,sans-serif;font-weight:400;font-size:18px}.v2t-prog small{font-size:12.5px;color:rgb(var(--sb-muted))}.v2t-prog p{margin:6px 0 0;font-size:13.5px;line-height:1.8;color:rgb(var(--sb-muted))}
 @media (max-width:760px){.v2t-toast{bottom:calc(84px + env(safe-area-inset-bottom))}.v2t-how>div,.v2t-prog{grid-template-columns:1fr}}
+
+/* ===== redesign (Claude, 2026-11-30 night): the trainings card, in the language of «طلباتي» and «المكتبة» ===== */
+.v2t-hero{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:24px;margin-bottom:22px;padding:24px 26px;border-radius:28px;color:#fff;overflow:hidden;
+  background:radial-gradient(90% 120% at 100% 0%,rgba(112,205,221,.55) 0%,rgba(112,205,221,0) 55%),linear-gradient(150deg,#0C97AD 0%,#0A7F92 45%,#075965 100%);box-shadow:0 24px 48px -28px rgba(10,139,160,.7)}
+.v2t-hero::after{content:"";position:absolute;left:-70px;bottom:-120px;width:280px;height:280px;border-radius:50%;border:1px solid rgba(255,255,255,.14);pointer-events:none}
+.v2t-hh{display:grid;align-content:start;gap:14px}
+.v2t-hh>span{font-size:14px;color:rgba(255,255,255,.8)}
+.v2t-hh>div:first-of-type{display:flex;align-items:flex-end;gap:12px}
+.v2t-hh b{font-family:Alexandria,sans-serif;font-weight:300;font-size:60px;line-height:1}
+.v2t-hh em{padding-bottom:8px;font-style:normal;font-size:15px;color:rgba(255,255,255,.85)}
+.v2t-caps{display:flex;gap:6px}.v2t-caps i{flex:1;max-width:72px;height:28px;border-radius:8px}
+.v2t-caps .d{background:#fff}
+.v2t-caps .w{background:repeating-linear-gradient(135deg,#CFDD28 0 3px,rgba(207,221,40,.45) 3px 6px)}
+.v2t-caps .r{background:repeating-linear-gradient(135deg,#FF9A85 0 3px,rgba(255,154,133,.45) 3px 6px)}
+.v2t-hh p{margin:0;max-width:44ch;font-size:13px;line-height:1.8;color:rgba(255,255,255,.78)}
+.v2t-next{position:relative;z-index:1}
+.v2t-next h3{margin-bottom:10px;font-size:14px;font-weight:500;color:rgba(255,255,255,.85)}
+.v2t-next ul{display:grid;gap:8px;margin:0;padding:0;list-style:none}
+.v2t-next button{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;padding:12px 14px;border-radius:16px;border:0;background:rgba(255,255,255,.12);color:#fff;font:inherit;text-align:start;cursor:pointer;transition:background .2s}
+.v2t-next button:hover{background:rgba(255,255,255,.2)}.v2t-next button:focus{outline:none}.v2t-next button:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.v2t-next span{display:grid;min-width:0}.v2t-next b{font-size:14.5px}.v2t-next small{font-size:12px;color:rgba(255,255,255,.78)}
+.v2t-next em{flex:none;padding:7px 14px;border-radius:99px;font-style:normal;font-size:13px;color:#073A42;background:#fff}
+.v2t-next em.late{background:#FFD3C9;color:#7A2215}
+.v2t-alldone{margin:0;font-size:14px}
+@media (max-width:900px){.v2t-hero{grid-template-columns:minmax(0,1fr);padding:20px}.v2t-hh b{font-size:50px}}
+/* one filled surface per page: the OPPEIN platform card goes quiet (the trainings card above it carries the colour) */
+.v2t-plat{color:rgb(var(--sb-ink));background:rgb(var(--sb-surface));border:1px solid var(--sb-line)}
+.v2t-plat p{color:rgb(var(--sb-muted))}
+.v2t-plat .v2t-ghost{color:rgb(var(--sb-ink));border-color:var(--sb-line2)}
+.v2t-plat .v2t-tag{color:#0A7F92;background:rgba(10,139,160,.12)}
+html:not([data-theme=light]) .v2t-plat .v2t-tag{color:#8ED8E5}
+.v2t-how summary{color:#0A8BA0}.v2t-how b{color:rgb(var(--sb-ink))}.v2t-how ol{color:rgb(var(--sb-muted))}
+/* answers as choice cards with a visible mark, side by side */
+.v2t-q{display:block}
+.v2t-opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px}
+.v2t-q label{margin:0}
+.v2t-q span{position:relative;display:flex;align-items:center;gap:10px;min-height:48px;padding:10px 14px;border-radius:16px;background:rgb(var(--sb-surface2,var(--sb-surface)));transition:border-color .2s,background .2s}
+.v2t-q span::before{content:"";flex:none;width:18px;height:18px;border-radius:50%;border:1.5px solid var(--sb-line2);transition:border-color .2s,box-shadow .2s}
+.v2t-q label:hover span{border-color:rgba(10,139,160,.45)}
+.v2t-q input:checked+span::before{border-color:#0A8BA0;box-shadow:inset 0 0 0 4px rgb(var(--sb-surface)),inset 0 0 0 9px #0A8BA0}
