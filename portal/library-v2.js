@@ -40,10 +40,12 @@
   var ACK_KEY="sb-v2-acked";function acked(){try{return JSON.parse(localStorage.getItem(ACK_KEY)||"{}")}catch(e){return {}}}
   (function(){var a=acked();DOCS.forEach(function(d){var k=d.n+"#"+d.v;if(a[k]&&!d.done)d.done=a[k]})})();
   var doc0=(/(?:^|[?&])doc=(\d+)(?:&|$)/.exec(q)||[])[1];
-  var S={cat:"",qy:""},PDF="static/sample-doc.pdf";
+  var S={cat:"",qy:""};
+  /* «?cat=اللوائح» from the footer's quick links opens on that category (autopilot 2026-11-30) */
+  (function(m){var c=m?decodeURIComponent(m[1]):"";CATS.forEach(function(x){if(x[0]===c)S.cat=c})})(/[?&]cat=([^&]*)/.exec(q)),PDF="static/sample-doc.pdf";
   function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
   function I(d){return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+d+"</svg>"}
-  var IC={search:I('<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>'),x:I('<path d="M6 6l12 12M18 6 6 18"/>'),ok:I('<path d="m5 12 4 4 10-10"/>'),
+  var IC={grid:I('<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/>'),rows:I('<path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1"/><circle cx="4.5" cy="12" r="1"/><circle cx="4.5" cy="18" r="1"/>'),search:I('<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>'),x:I('<path d="M6 6l12 12M18 6 6 18"/>'),ok:I('<path d="m5 12 4 4 10-10"/>'),
     doc:I('<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8Z"/><path d="M14 3v5h5M9 13h6M9 17h4"/>'),out:I('<path d="M14 4h6v6M20 4l-9 9M18 14v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4"/>'),
     clock:I('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'),lock:I('<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>')};
   var MON=["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"];
@@ -61,7 +63,7 @@
       '<em>'+(book?"كتاب":"PDF")+"</em>"+(d.v>1?'<span class="v2l-ver">الإصدار '+d.v+"</span>":"")+"</span>"}
   function card(d){return '<li><button type="button" class="v2l-card" id="v2l-c-'+d.id+'" data-act="open" data-id="'+d.id+'">'+cover(d)+'<span class="v2l-bd"><b>'+esc(d.n)+"</b>"+
     "<small>"+esc(d.desc||(d.form?"نموذج ورقي معتمد. يمكنك تقديم الطلب نفسه من «طلباتي».":"نُشر في "+dmy(d.up)))+"</small>"+
-    '<span class="v2l-meta"><i>'+d.c+'</i><bdi dir="ltr">'+d.size+"</bdi></span>"+state(d)+"</span></button></li>"}
+    '<span class="v2l-meta" style="--c:'+color(d.c)+'"><i>'+d.c+'</i><bdi dir="ltr">'+d.size+"</bdi></span>"+state(d)+"</span></button></li>"}
   function norm(t){return String(t||"").toLowerCase().replace(/[أإآ]/g,"ا").replace(/ة/g,"ه").replace(/ى/g,"ي")}
   console.assert(norm("الإجازات").indexOf(norm("اجازات"))>=0);
   function matches(d,w){return !w||norm(d.n+" "+(d.desc||"")+" "+d.c+" "+(d.nw||"")).indexOf(norm(w))>=0}
@@ -69,10 +71,10 @@
       wait=ds.filter(waiting).sort(function(a,b){return (a.due||"9")<(b.due||"9")?-1:(a.due||"9")>(b.due||"9")?1:0}),rest=ds.filter(function(d){return !waiting(d)});
     if(!DOCS.length)return '<div class="v2l-nil">'+IC.doc+"<b>لا توجد مستندات متاحة</b><p>المستندات التي تنشرها الإدارة لك تظهر هنا.</p></div>";
     if(!ds.length)return '<div class="v2l-nil">'+IC.search+"<b>لا توجد مستندات بهذه الشروط</b><p>جرّب تغيير البحث أو التصنيف.</p></div>";
-    return '<ul class="v2l-grid">'+wait.concat(rest).map(card).join("")+"</ul>"}
+    return '<ul class="v2l-grid'+(S.view==="rows"?" v2l-rows":"")+'">'+wait.concat(rest).map(card).join("")+"</ul>"}
   /* the categories filter what is listed (pressed buttons, not tabs); their numbers follow the search */
   function chips(){var w=S.qy.trim();return '<div class="v2l-cats" role="group" aria-label="التصنيف">'+[["","كل المستندات"]].concat(CATS.map(function(c){return [c[0],c[0]]})).map(function(c,i){
-      var n=DOCS.filter(function(d){return (!c[0]||d.c===c[0])&&matches(d,w)}).length;return '<button type="button" id="v2l-k-'+i+'" data-act="cat" data-c="'+c[0]+'" aria-pressed="'+(S.cat===c[0])+'">'+c[1]+" <small>"+n+"</small></button>"}).join("")+"</div>"}
+      var n=DOCS.filter(function(d){return (!c[0]||d.c===c[0])&&matches(d,w)}).length;return '<button type="button" id="v2l-k-'+i+'" data-act="cat" data-c="'+c[0]+'" aria-pressed="'+(S.cat===c[0])+'"><i style="--c:'+(c[0]?color(c[0]):"#7C9599")+'"></i>'+c[1]+" <small>"+n+"</small></button>"}).join("")+"</div>"}
   function summary(){var all=DOCS.filter(function(d){return d.ack}),done=all.filter(function(d){return d.done}),wait=all.filter(waiting).sort(function(a,b){return (a.due||"9")<(b.due||"9")?-1:1});
     if(!all.length)return "";
     var caps=done.map(function(){return '<i class="d"></i>'}).join("")+wait.map(function(d){return '<i class="'+(d.due&&left(d.due)[1]==="late"?"l":"w")+'"></i>'}).join("");
@@ -83,9 +85,11 @@
         '<p class="v2l-alldone">'+IC.ok+"أقررت بجميع المستندات المطلوبة.</p>")+"</section>"}
 
   function render(){var f=document.activeElement&&document.activeElement.id;
-    sec.innerHTML='<div class="v2l-hero"><div id="v2l-sum">'+summary()+'</div><div class="v2l-find"><h2>ابحث في المكتبة</h2><p>الأدلة واللوائح والنماذج والكتب المعتمدة، بأحدث إصداراتها.</p>'+
-      '<label class="v2l-search"><span class="v2l-vh">بحث في المكتبة</span>'+IC.search+'<input id="v2l-q" type="search" placeholder="اسم المستند أو موضوعه" value="'+esc(S.qy)+'"></label><div id="v2l-cats">'+chips()+"</div></div></div>"+
-      '<div class="v2l-list" id="v2l-list">'+list()+"</div>";
+    /* Live's layout he liked (2026-11-30): categories in a side list beside the documents, search and a grid/list switch above them */
+    sec.innerHTML='<div class="v2l-wrap"><aside class="v2l-side" aria-label="التصنيفات"><h2>التصنيفات</h2><div id="v2l-cats">'+chips()+'</div></aside><div class="v2l-main"><div id="v2l-sum">'+summary()+"</div>"+
+      '<div class="v2l-bar"><label class="v2l-search"><span class="v2l-vh">بحث في المكتبة</span>'+IC.search+'<input id="v2l-q" type="search" placeholder="ابحث باسم المستند أو موضوعه" value="'+esc(S.qy)+'"></label>'+
+      '<div class="v2l-mode" role="group" aria-label="طريقة العرض"><button type="button" id="v2l-v-grid" data-act="view" data-v="grid" aria-pressed="'+(S.view!=="rows")+'" aria-label="شبكة" title="شبكة">'+IC.grid+'</button><button type="button" id="v2l-v-rows" data-act="view" data-v="rows" aria-pressed="'+(S.view==="rows")+'" aria-label="قائمة" title="قائمة">'+IC.rows+"</button></div></div>"+
+      '<div class="v2l-list" id="v2l-list">'+list()+"</div></div></div>";
     if(f){var el=document.getElementById(f);if(el)el.focus()}}
   function refresh(){sec.querySelector("#v2l-list").innerHTML=list();sec.querySelector("#v2l-cats").innerHTML=chips();sec.querySelector("#v2l-sum").innerHTML=summary()}
   render();
@@ -93,6 +97,7 @@
   function toast(m){var t=document.getElementById("v2l-toast")||document.createElement("div");t.id="v2l-toast";t.className="v2l-toast";t.setAttribute("role","status");t.textContent=m;document.body.appendChild(t);clearTimeout(t._h);t._h=setTimeout(function(){t.remove()},5000)}
   sec.addEventListener("input",function(e){if(e.target.id==="v2l-q"){S.qy=e.target.value;refresh()}});
   sec.addEventListener("click",function(e){var b=e.target.closest("[data-act]");if(!b)return;
+    if(b.dataset.act==="view"){S.view=b.dataset.v;render();document.getElementById(b.id).focus();return}
     if(b.dataset.act==="cat"){S.cat=b.dataset.c;var id=b.id;refresh();document.getElementById(id).focus();return}
     if(b.dataset.act==="open")openDoc(+b.dataset.id,b.id)});
 

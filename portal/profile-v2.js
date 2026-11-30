@@ -164,8 +164,10 @@
       (X.act.length>SHOW?'<details class="v2p-fold"><summary><h4>نشاط أقدم</h4><span class="v2p-link">عرض</span></summary><ul class="v2p-al">'+X.act.slice(SHOW).map(day).join("")+"</ul></details>":"")+"</section>"}
 
   /* the side column shows people, not a report (file/ack progress stays in the managers' dashboard) */
-  function team(){if(window.SB_ROLE!=="lead"||!X.team.length)return ""; /* only the direct manager sees his team (role-v2.js) */
-    return '<section class="v2p-card v2p-tm"><h3>فريقي <span class="v2p-sub">'+X.team.length+'</span></h3><ul>'+X.team.map(function(m){return '<li><span class="v2p-av">'+esc(m.n.charAt(0))+"</span><b>"+esc(m.n)+'</b><small>'+esc(m.j)+"</small></li>"}).join("")+"</ul></section>"}
+  function team(e){if(window.SB_ROLE!=="lead")return ""; /* only the direct manager sees his team (role-v2.js) */
+    var t=X.team.filter(function(m){return m.n!==e.name&&m.n!==e.manager}); /* his people: not himself, not his own manager */
+    if(!t.length)return "";
+    return '<section class="v2p-card v2p-tm"><h3>فريقي <span class="v2p-sub">'+t.length+'</span></h3><ul>'+t.map(function(m){return '<li><span class="v2p-av">'+esc(m.n.charAt(0))+"</span><b>"+esc(m.n)+'</b><small>'+esc(m.j)+"</small></li>"}).join("")+"</ul></section>"}
 
   function security(e){var p=X.perms;return card(IC.lock,"الحساب والأمان","",'<div class="v2p-rows">'+kv("آخر تسجيل دخول",e.lastLogin)+kv("تاريخ إنشاء الحساب",X.created)+
       '<details class="v2p-kv v2p-permd"><summary><span>الدور والصلاحيات</span><b>'+esc(p.role)+' <small>· '+p.on.length+" من "+p.total+' صلاحية</small></b><i class="v2p-link">عرض</i></summary><ul class="v2p-perm">'+p.on.map(function(x){return "<li>"+IC.ok+esc(x)+"</li>"}).join("")+"</ul></details>"+
@@ -246,7 +248,7 @@
   function plinks(e){return '<div class="v2p-pl">'+Object.keys(LI).map(function(k){var v=e.links[k],l=LI[k];
     return v?'<a class="v2p-plk" href="https://'+esc(v)+'" target="_blank" rel="noopener" title="'+esc(v)+'">'+l[1]+"<span>"+l[0]+"</span></a>":'<button type="button" class="v2p-plk v2p-pladd" data-act="edit">'+l[1]+"<span>إضافة "+l[0]+"</span></button>"}).join("")+"</div>"}
   function render(){hero(E);var y=scrollY,L=G(E);
-    sec.innerHTML=head(E,L)+'<div class="v2p-body"><aside class="v2p-aside">'+intro(E)+team()+'</aside><div class="v2p2">'+L.map(function(x){return '<div class="v2p-g" id="v2p-g-'+x[0]+'" data-g="'+x[0]+'"'+(x[0]===CUR?"":" hidden")+">"+x[3]+"</div>"}).join("")+"</div></div>";
+    sec.innerHTML=head(E,L)+'<div class="v2p-body"><aside class="v2p-aside">'+intro(E)+team(E)+'</aside><div class="v2p2">'+L.map(function(x){return '<div class="v2p-g" id="v2p-g-'+x[0]+'" data-g="'+x[0]+'"'+(x[0]===CUR?"":" hidden")+">"+x[3]+"</div>"}).join("")+"</div></div>";
     scrollTo(0,y);spy()}
   function spy(){[].forEach.call(sec.querySelectorAll(".v2p-tabs a"),function(a){var on=a.dataset.sec===CUR;a.classList.toggle("v2p-here",on);if(on)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")})}
   sec.addEventListener("click",function(e){var a=e.target.closest(".v2p-tabs a");if(!a)return;e.preventDefault();if(CUR!==a.dataset.sec){CUR=a.dataset.sec;render()}

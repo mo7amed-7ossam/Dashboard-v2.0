@@ -66,3 +66,5 @@ html[data-theme=light] .group\/ng a[role=menuitem]:nth-of-type(5n+5)>span:first-
 .v2nav-feat.v2nav-art::before{background:linear-gradient(0deg,rgba(3,28,33,.94) 0%,rgba(3,28,33,.72) 24%,rgba(3,28,33,0) 50%)!important}
 .v2nav-feat.v2nav-art .v2nav-fi{display:none}
 .v2nav-feat{min-height:280px}
+/* light mode: once the header turns solid (white) on scroll, the white logo vanished; tint it to the header ink */
+html[data-theme=light] #sb-header[data-solid=true] img[src*="logo-white"]:not(.opacity-0){filter:brightness(0);opacity:.86}
