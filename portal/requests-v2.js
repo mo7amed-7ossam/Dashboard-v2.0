@@ -3,8 +3,10 @@
    - three kinds: إجازة (kind, from–to, days against the balance), سلفة (amount, months → monthly instalment), انصراف مبكر (date, time); a reason for all;
    - path: تقديم → المدير المباشر (leader of the employee's department) → الموارد البشرية for advances only;
    - statuses: قيد الإجراء (shown as «بانتظار المدير المباشر» / «بانتظار الموارد البشرية»), معتمد, مرفوض, ملغى; a rejection carries a note;
-   - the direct manager decides in the portal: «طلبات فريقي» appears only to a department leader.
-   Test states: ?reqs=0 (none) · ?reqs=long · ?lead=0 (not a leader: no team tab).
+   - the direct manager decides in the portal: «طلبات فريقي» appears only to a department leader;
+   - HR decides advances in the portal too (Mohamed 2026-11-30: every decision on a request is taken in the portal, the
+     dashboard is for follow-up): «سلف بانتظار الموارد البشرية» appears only to HR. Role = window.SB_ROLE (role-v2.js).
+   Test states: ?reqs=0 (none) · ?reqs=long · ?role=emp|lead|hr|mgmt.
    APEX: a requests table {no, employee, type, details (json), reason, status, created} + one decision row per step {step, ok, note, by, at};
    the leave balance comes from HR (no source in the DB yet). Not in the DB today: nothing here exists on Live (page 10 is «قريبًا»). */
 (function(){
@@ -22,11 +24,16 @@
       {no:"REQ-1054",name:"ريم البلوشي",type:"سلفة",at:"2026-11-29 12:40",st:"قيد الإجراء",d:{amount:300,months:3},why:"مصاريف علاج طارئة."},
       {no:"REQ-1050",name:"ريم البلوشي",type:"انصراف مبكر",at:"2026-11-28 08:10",st:"قيد الإجراء",d:{date:"2026-11-30",time:"14:00"},why:"مراجعة جهة حكومية."},
       {no:"REQ-1045",name:"عمر فاروق",type:"سلفة",at:"2026-11-19 10:00",st:"معتمد",d:{amount:250,months:2},why:"مصاريف طارئة.",lead:{ok:true,at:"2026-11-19 12:30"},hr:{ok:true,at:"2026-11-20 09:00"}}],
-    LEAD=!/[?&]lead=0/.test(q),TODAY="2026-11-30";
-  if(/[?&]reqs=0/.test(q)){MINE=[];TEAM=[]}
+    /* advances the direct managers approved, from the whole company, waiting for HR */
+    HRQ=[
+      {no:"REQ-1047",name:"سالم الريامي",dep:"خدمات ما بعد البيع",type:"سلفة",at:"2026-11-26 10:15",st:"قيد الإجراء",d:{amount:500,months:5},why:"تجديد عقد السكن.",lead:{ok:true,at:"2026-11-26 13:40"}},
+      {no:"REQ-1044",name:"شيماء الهنائية",dep:"مبيعات العذيبة",type:"سلفة",at:"2026-11-22 09:00",st:"قيد الإجراء",d:{amount:200,months:2},why:"تجهيز المنزل قبل انتقال الأسرة.",lead:{ok:true,at:"2026-11-22 11:10"}},
+      {no:"REQ-1040",name:"أحمد الشحي",dep:"مبيعات المعبيلة",type:"سلفة",at:"2026-11-15 08:30",st:"معتمد",d:{amount:300,months:3},why:"إصلاح السيارة.",lead:{ok:true,at:"2026-11-15 10:00"},hr:{ok:true,at:"2026-11-16 09:20"}}],
+    ROLE=window.SB_ROLE||"emp",LEAD=ROLE==="lead",HR=ROLE==="hr",TODAY="2026-11-30";
+  if(/[?&]reqs=0/.test(q)){MINE=[];TEAM=[];HRQ=[]}
   if(/[?&]reqs=long/.test(q))MINE.unshift({no:"REQ-1053",type:"إجازة",at:"2026-11-30 07:50",st:"قيد الإجراء",d:{kind:"سنوية",from:"2026-12-20",to:"2027-01-03",days:15},why:"إجازة سنوية طويلة لزيارة الأهل خارج السلطنة، مع ترتيب تسليم المهام الجارية لزميل من الفريق نفسه قبل السفر بأسبوع كامل."});
   var KINDS=["إجازة","سلفة","انصراف مبكر"],LEAVE=["سنوية","مرضية","طارئة"],NEXT=1055; /* mock numbers only go up: an undone request keeps its number */
-  var S={tab:"mine",open:null,err:{},note:{}};
+  var S={tab:"mine",open:null,err:{},note:{},rej:{}};
   function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
   function I(d){return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+d+"</svg>"}
   var IC={plus:I('<path d="M12 5v14M5 12h14"/>'),x:I('<path d="M6 6l12 12M18 6 6 18"/>'),ok:I('<path d="m5 12 4 4 10-10"/>'),
@@ -45,8 +52,11 @@
   function inst(d){return Math.round(d.amount/d.months)}
   function after(n){return n>0?days(n):"لا يتبقى رصيد"}
   console.assert(days(1)==="يوم واحد"&&days(5)==="5 أيام"&&days(11)==="11 يومًا"&&dmy("2026-12-14")==="14 ديسمبر"&&range("2026-12-20","2027-01-03")==="20 ديسمبر 2026 – 3 يناير 2027"&&ago("2026-11-28 08:10")==="منذ يومين"&&inst({amount:10,months:3})===3);
-  function sum(r){var d=r.d;return r.type==="إجازة"?"إجازة "+d.kind+" · "+range(d.from,d.to)+" · "+days(d.days):
-    r.type==="سلفة"?"سلفة "+omr(d.amount)+" على "+months(d.months)+" · القسط "+omr(inst(d)):"انصراف مبكر · "+dmy(d.date)+" · الساعة "+t12(d.time)}
+  /* a request at a glance (design pass 2026-11-30): what it is, its one figure (days / amount / time), then the details */
+  function head(r){var d=r.d;return r.type==="إجازة"?["إجازة "+d.kind,days(d.days),range(d.from,d.to)]:
+    r.type==="سلفة"?["سلفة",omr(d.amount),"على "+months(d.months)+" · القسط "+omr(inst(d))+" شهريًا"]:["انصراف مبكر",t12(d.time),dmy(d.date)]}
+  /* annual days not yet asked for: the balance minus annual leave still waiting for a decision */
+  function free(){return Math.max(0,BAL-MINE.filter(function(r){return r.type==="إجازة"&&r.st==="قيد الإجراء"&&r.d.kind==="سنوية"}).reduce(function(t,r){return t+r.d.days},0))}
   /* where a request stands: the step that waits, or the outcome */
   function waiting(r){return r.st!=="قيد الإجراء"?"":!r.lead?"بانتظار المدير المباشر":(r.type==="سلفة"&&!r.hr)?"بانتظار الموارد البشرية":""}
   function stLabel(r){return waiting(r)||r.st}
@@ -62,49 +72,61 @@
       prevOk=!!(dec&&dec.ok);return row}));
     if(r.st==="ملغى")rows.push(["off","إلغاء الطلب","ألغاه الموظف",r.cancelAt||"",""]);
     return '<ol class="v2r-path">'+rows.map(function(x){return '<li class="v2r-'+x[0]+'"><i></i><div><b>'+x[1]+"</b>"+(x[4]?'<p class="v2r-note">'+esc(x[4])+"</p>":"")+"</div><span><em>"+x[2]+"</em>"+(x[3]?when(x[3]):"")+"</span></li>"}).join("")+"</ol>"}
-  function card(r,team){var open=S.open===r.no,ws=waiting(r);
+  /* team = "team" (the manager's inbox) or "hr" (HR's advances); each decides only the step that waits for it */
+  function mine4(r,team){var ws=waiting(r);return team==="team"?ws==="بانتظار المدير المباشر":team==="hr"&&ws==="بانتظار الموارد البشرية"}
+  function card(r,team){var open=S.open===r.no,h=head(r);
     return '<li class="v2r-item'+(open?" v2r-open":"")+'"><button type="button" class="v2r-row" id="v2r-o-'+r.no+'" data-act="open" data-no="'+r.no+'" aria-expanded="'+open+'">'+
-      (team?'<span class="v2r-ki v2r-av" aria-hidden="true">'+esc(r.name.charAt(0))+"</span>":'<span class="v2r-ki">'+KI[r.type]+"</span>")+'<span class="v2r-main">'+(team?'<b>'+esc(r.name)+"</b>":"")+'<span class="v2r-t">'+sum(r)+'</span><small><bdi dir="ltr">'+r.no+"</bdi> · "+ago(r.at)+"</small></span>"+
-      '<span class="v2r-end">'+dots(r)+'<span class="v2r-st v2r-st-'+stCls(r)+'">'+stLabel(r)+"</span></span>"+IC.chev+"</button>"+
+      (team?'<span class="v2r-ki v2r-av" aria-hidden="true">'+esc(r.name.charAt(0))+"</span>":'<span class="v2r-ki">'+KI[r.type]+"</span>")+'<span class="v2r-main">'+(team?'<b class="v2r-who">'+esc(r.name)+(r.dep?" <small>"+esc(r.dep)+"</small>":"")+"</b>":"")+
+      '<span class="v2r-tl"><span class="v2r-t">'+h[0]+'</span><span class="v2r-st v2r-st-'+stCls(r)+'">'+stLabel(r)+"</span>"+dots(r)+"</span>"+
+      '<span class="v2r-sub">'+h[2]+'</span><small><bdi dir="ltr">'+r.no+"</bdi> · قُدّم "+dmy(r.at)+" ("+ago(r.at)+")</small></span>"+
+      '<span class="v2r-fig">'+h[1]+"</span>"+IC.chev+"</button>"+
       (open?'<div class="v2r-det"><p class="v2r-why"><span>السبب</span>'+esc(r.why)+"</p>"+(team&&r.d.bal!=null?'<p class="v2r-why"><span>رصيده من الإجازة السنوية</span>'+days(r.d.bal)+(r.d.kind==="سنوية"?" · بعد الطلب: "+(r.d.bal>=r.d.days?after(r.d.bal-r.d.days):"الرصيد لا يكفي"):"")+"</p>":"")+path(r)+
-        (team&&ws==="بانتظار المدير المباشر"?decide(r):!team&&r.st==="قيد الإجراء"&&!r.lead?'<div class="v2r-acts"><button type="button" class="v2r-ghost" id="v2r-c-'+r.no+'" data-act="cancel" data-no="'+r.no+'">إلغاء الطلب</button></div>':"")+"</div>":"")+"</li>"}
+        (mine4(r,team)?decide(r):!team&&r.st==="قيد الإجراء"&&!r.lead?'<div class="v2r-acts"><button type="button" class="v2r-ghost" id="v2r-c-'+r.no+'" data-act="cancel" data-no="'+r.no+'">إلغاء الطلب</button></div>':"")+"</div>":"")+"</li>"}
   /* the path in one glance: one dot per step (قُدّم, المدير المباشر, and الموارد البشرية for an advance) */
   function dots(r){var st=[["قُدّم",{ok:true}],["المدير المباشر",r.lead]];if(r.type==="سلفة")st.push(["الموارد البشرية",r.hr]);
     var prev=true,ended=r.st!=="قيد الإجراء";
     return '<span class="v2r-dots" aria-hidden="true">'+st.map(function(x,i){var d=x[1],c=d?(d.ok?"ok":"no"):(prev&&!ended?"now":"");prev=!!(d&&d.ok);
       return (i?"<i class=\"v2r-ln"+(c==="ok"||c==="no"?" v2r-ln-on":"")+"\"></i>":"")+'<i class="v2r-dt '+c+'" title="'+x[0]+'"></i>'}).join("")+"</span>"}
-  function decide(r){var e=S.err[r.no];
-    return '<div class="v2r-dec"><label for="v2r-n-'+r.no+'">ملاحظة <small>مطلوبة عند الرفض، وتظهر للموظف</small></label><textarea id="v2r-n-'+r.no+'" rows="2" data-note="'+r.no+'"'+(e?' aria-invalid="true" aria-describedby="v2r-ne-'+r.no+'"':"")+">"+esc(S.note[r.no]||"")+"</textarea>"+
-      (e?'<p class="v2r-err" id="v2r-ne-'+r.no+'" role="alert">'+e+"</p>":"")+'<div class="v2r-acts"><button type="button" class="v2r-btn" data-act="approve" data-no="'+r.no+'">'+IC.ok+'موافقة</button><button type="button" class="v2r-ghost v2r-danger" data-act="reject" data-no="'+r.no+'">رفض</button></div></div>'}
-  function group(title,list,team){return list.length?'<h3 class="v2r-h">'+title+" <small>"+list.length+'</small></h3><ul class="v2r-list">'+list.map(function(r){return card(r,team)}).join("")+"</ul>":""}
+  /* the reason is asked only after «رفض» (Mohamed 2026-11-30: «ملاحظة الرفض تنطلب بعد الرفض مش قبله»); approving needs no note */
+  function decide(r){var e=S.err[r.no],no=r.no;
+    if(!S.rej[no])return '<div class="v2r-dec"><div class="v2r-acts"><button type="button" class="v2r-btn" data-act="approve" data-no="'+no+'">'+IC.ok+'موافقة</button><button type="button" class="v2r-ghost v2r-danger" id="v2r-rj-'+no+'" data-act="rejask" data-no="'+no+'">رفض</button></div></div>';
+    return '<div class="v2r-dec"><label for="v2r-n-'+no+'">سبب الرفض <small>يظهر للموظف مع القرار</small></label><textarea id="v2r-n-'+no+'" rows="2" data-note="'+no+'"'+(e?' aria-invalid="true" aria-describedby="v2r-ne-'+no+'"':"")+">"+esc(S.note[no]||"")+"</textarea>"+
+      (e?'<p class="v2r-err" id="v2r-ne-'+no+'" role="alert">'+e+"</p>":"")+'<div class="v2r-acts"><button type="button" class="v2r-btn v2r-danger-btn" data-act="reject" data-no="'+no+'">تأكيد الرفض</button><button type="button" class="v2r-ghost" data-act="rejback" data-no="'+no+'">رجوع</button></div></div>'}
+  function group(title,list,team,past){return list.length?'<h3 class="v2r-h">'+title+" <small>"+list.length+'</small></h3><ul class="v2r-list'+(past?" v2r-past":"")+'">'+list.map(function(r){return card(r,team)}).join("")+"</ul>":""}
   function nil(t,s){return '<div class="v2r-nil"><span>'+IC.leave+"</span><b>"+t+"</b><p>"+s+"</p></div>"}
   function mine(){var open=MINE.filter(function(r){return r.st==="قيد الإجراء"}),past=MINE.filter(function(r){return r.st!=="قيد الإجراء"});
-    return MINE.length?group("قيد الإجراء",open)+group("الطلبات السابقة",past):nil("لا توجد طلبات بعد","الطلبات التي تقدّمها تظهر هنا مع حالتها ومسار اعتمادها.")}
-  function team(){var open=TEAM.filter(function(r){return waiting(r)==="بانتظار المدير المباشر"}),rest=TEAM.filter(function(r){return waiting(r)!=="بانتظار المدير المباشر"});
-    return TEAM.length?group("بانتظار قرارك",open,1)+group("قرارات سابقة",rest,1):nil("لا توجد طلبات من فريقك","طلبات أعضاء فريقك تصل إليك هنا لتوافق عليها أو ترفضها.")}
+    return MINE.length?group("قيد الإجراء",open)+group("الطلبات السابقة",past,0,1):nil("لا توجد طلبات بعد","الطلبات التي تقدّمها تظهر هنا مع حالتها ومسار اعتمادها.")}
+  function inbox(list,mode,none,noneTxt){var open=list.filter(function(r){return mine4(r,mode)}),rest=list.filter(function(r){return !mine4(r,mode)});
+    return list.length?group("بانتظار قرارك",open,mode)+group("قرارات سابقة",rest,mode,1):nil(none,noneTxt)}
+  function team(){return inbox(TEAM,"team","لا توجد طلبات من فريقك","طلبات أعضاء فريقك تصل إليك هنا لتوافق عليها أو ترفضها.")}
+  function hrq(){return inbox(HRQ,"hr","لا توجد سلف بانتظار الموارد البشرية","السلف التي وافق عليها المدير المباشر تصل إليك هنا للقرار النهائي.")}
+  var TABS=[["mine","طلباتي"]].concat(LEAD?[["team","طلبات فريقي"]]:[],HR?[["hr","سلف الموظفين"]]:[]);
+  function pend(t){return t==="team"?TEAM.filter(function(r){return mine4(r,"team")}).length:t==="hr"?HRQ.filter(function(r){return mine4(r,"hr")}).length:0}
 
   /* the annual entitlement as one capsule per day: taken, waiting for a decision, still free (sample: 30 a year) */
-  var YEAR=30,TIP=["رصيدك "+after(BAL),"حتى 12 شهرًا بأقساط","في اليوم نفسه"];
-  function year(){var wait=MINE.filter(function(r){return r.type==="إجازة"&&r.st==="قيد الإجراء"&&r.d.kind==="سنوية"}).reduce(function(t,r){return t+r.d.days},0),
-      taken=YEAR-BAL,free=Math.max(0,BAL-wait),cells="";
-    for(var i=0;i<YEAR;i++)cells+='<i class="'+(i<taken?"t":i<taken+Math.min(wait,BAL)?"w":"f")+'"></i>';
-    return '<section class="v2r-year" aria-label="رصيد الإجازة السنوية"><div class="v2r-yh"><span>رصيد الإجازة السنوية</span><b>'+BAL+"</b><em>"+(BAL===1?"يوم":BAL===2?"يومان":BAL<=10?"أيام":"يومًا")+" من "+YEAR+"</em></div>"+
-      '<div class="v2r-days" role="img" aria-label="استخدمت '+taken+'، وبانتظار الاعتماد '+wait+'، ومتاح '+free+'">'+cells+"</div>"+
-      '<ul class="v2r-key"><li><i class="t"></i>استخدمت '+taken+'</li><li><i class="w"></i>بانتظار الاعتماد '+wait+'</li><li><i class="f"></i>متاح '+free+"</li></ul></section>"}
+  /* the big figure is what can still be asked for (Mohamed 2026-11-30: 12 beside «متاح 7» read as a contradiction) */
+  var YEAR=30;
+  function freeWord(n){return n===1?"يوم متاح":n===2?"يومان متاحان":n>=3&&n<=10?"أيام متاحة":"يومًا متاحًا"}
+  function tip(i){return i===0?(free()?"متاح لك "+days(free()):"لا يتبقى رصيد سنوي"):i===1?"حتى 12 شهرًا بأقساط":"في اليوم نفسه"}
+  function year(){var fr=free(),wait=BAL-fr,taken=YEAR-BAL,cells="";
+    for(var i=0;i<YEAR;i++)cells+='<i class="'+(i<fr?"f":i<fr+wait?"w":"t")+'"></i>';
+    return '<section class="v2r-year" aria-label="رصيد الإجازة السنوية"><div class="v2r-yh"><span>رصيد الإجازة السنوية</span><b>'+fr+"</b><em>"+freeWord(fr)+"</em></div>"+
+      '<div class="v2r-days" role="img" aria-label="استخدمت '+taken+'، وبانتظار الاعتماد '+wait+'، ومتاح '+fr+'">'+cells+"</div>"+
+      '<ul class="v2r-key"><li><i class="f"></i>متاح '+fr+'</li><li><i class="w"></i>بانتظار الاعتماد '+wait+'</li><li><i class="t"></i>استخدمت '+taken+"</li><li class=\"v2r-of\">من "+YEAR+" يومًا</li></ul></section>"}
   function render(){var y=scrollY,f=document.activeElement&&document.activeElement.id;
-    var open=MINE.filter(function(r){return r.st==="قيد الإجراء"}).length,tw=TEAM.filter(function(r){return waiting(r)==="بانتظار المدير المباشر"}).length;
+    var tabs=TABS.length>1;
     sec.innerHTML='<div class="v2r-hero">'+year()+'<div class="v2r-tiles" role="group" aria-label="طلب جديد">'+KINDS.map(function(k,i){
-        return '<button type="button" class="v2r-tile v2r-tile-'+i+'" id="v2r-new-'+i+'" data-act="new" data-k="'+k+'"><span class="v2r-tic">'+KI[k]+"</span><b>"+(k==="إجازة"?"طلب إجازة":k==="سلفة"?"طلب سلفة":"انصراف مبكر")+"</b><small>"+TIP[i]+"</small></button>"}).join("")+"</div></div>"+
-      (LEAD?'<div class="v2r-tabs" role="tablist" aria-label="الطلبات">'+[["mine","طلباتي",0],["team","طلبات فريقي",tw]].map(function(t){var on=S.tab===t[0];
-        return '<button type="button" role="tab" id="v2r-t-'+t[0]+'" aria-controls="v2r-panel" aria-selected="'+on+'" tabindex="'+(on?0:-1)+'" data-act="tab" data-t="'+t[0]+'">'+t[1]+(t[2]?" <i>"+t[2]+"</i>":"")+"</button>"}).join("")+"</div>":"")+
-      '<div class="v2r-body" id="v2r-panel"'+(LEAD?' role="tabpanel" aria-labelledby="v2r-t-'+S.tab+'"':"")+">"+(S.tab==="team"&&LEAD?team():mine())+"</div>";
+        return '<button type="button" class="v2r-tile v2r-tile-'+i+'" id="v2r-new-'+i+'" data-act="new" data-k="'+k+'"><span class="v2r-tic">'+KI[k]+"</span><b>"+(k==="إجازة"?"طلب إجازة":k==="سلفة"?"طلب سلفة":"انصراف مبكر")+"</b><small>"+tip(i)+'</small><span class="v2r-go" aria-hidden="true">'+IC.plus+"</span></button>"}).join("")+"</div></div>"+
+      (tabs?'<div class="v2r-tabs" role="tablist" aria-label="الطلبات">'+TABS.map(function(t){var on=S.tab===t[0],n=pend(t[0]);
+        return '<button type="button" role="tab" id="v2r-t-'+t[0]+'" aria-controls="v2r-panel" aria-selected="'+on+'" tabindex="'+(on?0:-1)+'" data-act="tab" data-t="'+t[0]+'">'+t[1]+(n?" <i>"+n+"</i>":"")+"</button>"}).join("")+"</div>":"")+
+      '<div class="v2r-body" id="v2r-panel"'+(tabs?' role="tabpanel" aria-labelledby="v2r-t-'+S.tab+'"':"")+">"+(S.tab==="team"&&LEAD?team():S.tab==="hr"&&HR?hrq():mine())+"</div>";
     scrollTo(0,y);if(f){var el=document.getElementById(f);if(el)el.focus()}}
   render();
 
   function toast(m,undo){var t=document.getElementById("v2r-toast")||document.createElement("div");t.id="v2r-toast";t.className="v2r-toast";t.setAttribute("role","status");
     t.innerHTML="<span>"+m+"</span>"+(undo?'<button type="button">تراجع</button>':"");document.body.appendChild(t);
     if(undo)t.querySelector("button").onclick=function(){undo();render();t.remove()};clearTimeout(t._h);t._h=setTimeout(function(){t.remove()},6000)}
-  function find(no){return MINE.concat(TEAM).filter(function(r){return r.no===no})[0]}
+  function find(no){return MINE.concat(TEAM,HRQ).filter(function(r){return r.no===no})[0]}
   function span(a,b){return Math.round((Date.parse(b)-Date.parse(a))/864e5)+1}
   function nowAt(){return TODAY+" "+new Date().toTimeString().slice(0,5)}
 
@@ -128,14 +150,14 @@
       '<p class="v2r-hint" id="v2r-hint"></p><div class="v2r-leave" id="v2r-leave" hidden><span>لم يُقدَّم الطلب بعد. هل تريد إغلاقه دون تقديمه؟</span><button type="button" class="v2r-ghost" data-act="discard">إغلاق دون تقديم</button><button type="button" class="v2r-btn" data-act="stay">متابعة الطلب</button></div>'+
       '<footer><button type="button" class="v2r-btn" data-act="submit">تقديم الطلب</button><button type="button" class="v2r-ghost" data-act="close">إلغاء</button></footer>'}
   function calc(){var f=F,el=dlg.querySelector("#v2r-calc"),t="",short=false;
-    if(f.type==="إجازة"&&f.from&&f.to&&f.to>=f.from){f.days=span(f.from,f.to);short=f.kind==="سنوية"&&f.days>BAL;
-      t=days(f.days)+(f.kind==="سنوية"?" · "+(short?"الرصيد لا يكفي (المتاح "+after(BAL)+")":"الرصيد بعد الطلب: "+after(BAL-f.days)):"")}
+    if(f.type==="إجازة"&&f.from&&f.to&&f.to>=f.from){f.days=span(f.from,f.to);short=f.kind==="سنوية"&&f.days>free();
+      t=days(f.days)+(f.kind==="سنوية"?" · "+(short?"الرصيد لا يكفي (المتاح "+after(free())+")":"الرصيد بعد الطلب: "+after(free()-f.days)):"")}
     else if(f.type==="إجازة")f.days=0;
     if(f.type==="سلفة"&&f.amount>0&&f.months>0&&f.months<=12&&f.months%1===0)t="القسط الشهري: "+omr(inst(f))+" لمدة "+months(f.months);
     if(el){el.innerHTML=t;el.classList.toggle("v2r-short",short)}
     dlg.querySelector("#v2r-hint").textContent=(f.type==="سلفة"?"يمرّ الطلب على المدير المباشر ثم الموارد البشرية.":"يمرّ الطلب على المدير المباشر.")+" ستصلك رسالة واتساب عند القرار."}
   function check(f){var e={};
-    if(f.type==="إجازة"){if(!f.from||!f.to)e.dates="اختر تاريخ البداية والنهاية.";else if(f.from<TODAY)e.dates="لا يمكن طلب إجازة بتاريخ مضى.";else if(f.to<f.from)e.dates="تاريخ النهاية قبل تاريخ البداية.";else if(f.kind==="سنوية"&&f.days>BAL)e.dates="الرصيد لا يكفي لهذه المدة."}
+    if(f.type==="إجازة"){if(!f.from||!f.to)e.dates="اختر تاريخ البداية والنهاية.";else if(f.from<TODAY)e.dates="لا يمكن طلب إجازة بتاريخ مضى.";else if(f.to<f.from)e.dates="تاريخ النهاية قبل تاريخ البداية.";else if(f.kind==="سنوية"&&f.days>free())e.dates="الرصيد لا يكفي لهذه المدة."}
     else if(f.type==="سلفة"){if(!(f.amount>=1)||f.amount%1)e.amount="أدخل المبلغ بالريال دون كسور.";else if(!(f.months>=1&&f.months<=12)||f.months%1)e.amount="عدد الأشهر من 1 إلى 12."}
     else if(!f.date||!f.time)e.when="اختر التاريخ ووقت الانصراف.";else if(f.date<TODAY)e.when="لا يمكن طلب انصراف بتاريخ مضى.";
     if(!f.why||f.why.trim().length<5)e.why="اكتب سبب الطلب.";return e}
@@ -166,18 +188,22 @@
 
   sec.addEventListener("input",function(e){var t=e.target;if(t.dataset.note)S.note[t.dataset.note]=t.value});
   sec.addEventListener("keydown",function(e){var t=e.target;if(t.getAttribute("role")!=="tab"||(e.key!=="ArrowLeft"&&e.key!=="ArrowRight"))return;
-    e.preventDefault();S.tab=S.tab==="mine"?"team":"mine";S.open=null;render();document.getElementById("v2r-t-"+S.tab).focus()});
+    e.preventDefault();var ids=TABS.map(function(x){return x[0]}),i=ids.indexOf(S.tab),step=e.key==="ArrowLeft"?1:-1; /* RTL: left = next */
+    S.tab=ids[(i+step+ids.length)%ids.length];S.open=null;render();document.getElementById("v2r-t-"+S.tab).focus()});
   sec.addEventListener("click",function(e){var b=e.target.closest("[data-act]");if(!b)return;var a=b.dataset.act,no=b.dataset.no,r;
     if(a==="tab"){S.tab=b.dataset.t;S.open=null;return render()}
     if(a==="open"){S.open=S.open===no?null:no;return render()}
     if(a==="new")return openForm(b.dataset.k,b.id);
     if(a==="cancel"){r=find(no);r.st="ملغى";r.cancelAt=nowAt();render();document.getElementById("v2r-o-"+no).focus();
       return toast("أُلغي الطلب "+no+".",function(){r.st="قيد الإجراء";delete r.cancelAt})}
-    if(a==="approve"||a==="reject"){r=find(no);var note=(S.note[no]||"").trim();
+    if(a==="rejask"){S.rej[no]=1;render();return document.getElementById("v2r-n-"+no).focus()}
+    if(a==="rejback"){delete S.rej[no];delete S.err[no];render();return document.getElementById("v2r-rj-"+no).focus()}
+    if(a==="approve"||a==="reject"){r=find(no);var note=a==="reject"?(S.note[no]||"").trim():"";
       if(a==="reject"&&!note){S.err[no]="اكتب سبب الرفض؛ يظهر للموظف.";render();var n=document.getElementById("v2r-n-"+no);if(n)n.focus();return}
-      delete S.err[no];r.lead={ok:a==="approve",at:nowAt(),note:note||undefined};
-      if(a==="reject")r.st="مرفوض";else if(r.type!=="سلفة")r.st="معتمد";
-      S.open=null;render();var nx=TEAM.filter(function(x){return waiting(x)==="بانتظار المدير المباشر"})[0],fe=document.getElementById("v2r-o-"+(nx?nx.no:no));if(fe)fe.focus();
-      return toast(a==="approve"?(r.type==="سلفة"?"وافقت على طلب "+r.name+"، وانتقل إلى الموارد البشرية.":"وافقت على طلب "+r.name+". سيصله إشعار بالقرار."):"رفضت طلب "+r.name+". سيصله السبب مع القرار.",
-        function(){delete r.lead;r.st="قيد الإجراء"})}});
+      delete S.err[no];delete S.rej[no];var hr=S.tab==="hr",dec={ok:a==="approve",at:nowAt(),note:note||undefined},mode=hr?"hr":"team";
+      if(hr){r.hr=dec;r.st=dec.ok?"معتمد":"مرفوض"}
+      else{r.lead=dec;if(a==="reject")r.st="مرفوض";else if(r.type!=="سلفة")r.st="معتمد"}
+      S.open=null;render();var nx=(hr?HRQ:TEAM).filter(function(x){return mine4(x,mode)})[0],fe=document.getElementById("v2r-o-"+(nx?nx.no:no));if(fe)fe.focus();
+      return toast(a==="approve"?(hr?"اعتمدت سلفة "+r.name+". سيصله إشعار بالقرار.":r.type==="سلفة"?"وافقت على طلب "+r.name+"، وانتقل إلى الموارد البشرية.":"وافقت على طلب "+r.name+". سيصله إشعار بالقرار."):"رفضت طلب "+r.name+". سيصله السبب مع القرار.",
+        function(){if(hr)delete r.hr;else delete r.lead;r.st="قيد الإجراء"})}});
 })();

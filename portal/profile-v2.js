@@ -164,7 +164,7 @@
       (X.act.length>SHOW?'<details class="v2p-fold"><summary><h4>نشاط أقدم</h4><span class="v2p-link">عرض</span></summary><ul class="v2p-al">'+X.act.slice(SHOW).map(day).join("")+"</ul></details>":"")+"</section>"}
 
   /* the side column shows people, not a report (file/ack progress stays in the managers' dashboard) */
-  function team(){if(!X.team.length)return "";
+  function team(){if(window.SB_ROLE!=="lead"||!X.team.length)return ""; /* only the direct manager sees his team (role-v2.js) */
     return '<section class="v2p-card v2p-tm"><h3>فريقي <span class="v2p-sub">'+X.team.length+'</span></h3><ul>'+X.team.map(function(m){return '<li><span class="v2p-av">'+esc(m.n.charAt(0))+"</span><b>"+esc(m.n)+'</b><small>'+esc(m.j)+"</small></li>"}).join("")+"</ul></section>"}
 
   function security(e){var p=X.perms;return card(IC.lock,"الحساب والأمان","",'<div class="v2p-rows">'+kv("آخر تسجيل دخول",e.lastLogin)+kv("تاريخ إنشاء الحساب",X.created)+

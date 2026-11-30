@@ -1,0 +1,35 @@
+/* Demo role switcher (Mohamed 2026-11-30: «اسويتشر لكل نوع موظف عشان نشوف كل شاشه على حسب نوعية كل موظف»).
+   Loaded in <head> before the page scripts, so they read window.SB_ROLE when they render.
+   Roles (agreed 2026-11-30): emp موظف · lead مدير مباشر · hr الموارد البشرية · mgmt الإدارة العليا · pending حساب قيد الموافقة.
+   Rule: every decision on someone's request is taken in the portal (manager, then HR for advances); the dashboard link
+   shows only to HR and management. ?role=<code> sets it (and is remembered); the choice lives in localStorage.
+   APEX: the role comes from the session (department leader = DEPARTMENTS.TEAM_LEADER_ID; hr/management = USER_ACCOUNTS.ROLE_ID;
+   pending = APPROVAL 0); this bar is the demo only. */
+(function(){
+  var ROLES=[["emp","موظف"],["lead","مدير مباشر"],["hr","الموارد البشرية"],["mgmt","الإدارة العليا"],["pending","حساب قيد الموافقة"]],K="sb-v2-role";
+  function ok(r){return ROLES.some(function(x){return x[0]===r})}
+  var m=/[?&]role=(\w+)/.exec(location.search),r=m&&ok(m[1])?m[1]:null;
+  try{if(r)localStorage.setItem(K,r);else r=localStorage.getItem(K)}catch(e){}
+  if(!ok(r))r="emp";
+  window.SB_ROLE=r;document.documentElement.setAttribute("data-role",r);
+  console.assert(ok("hr")&&!ok("boss"));
+  var css='html:not([data-role=hr]):not([data-role=mgmt]) [data-sb-dashboard]{display:none!important}'+
+    '.v2role{position:fixed;inset-inline-end:16px;bottom:16px;z-index:2147483001;display:flex;align-items:center;gap:8px;padding:6px 6px 6px 14px;padding-inline:14px 6px;border-radius:99px;background:rgba(14,34,38,.92);color:#E7F1F2;font:13px/1.2 inherit;box-shadow:0 6px 24px rgba(0,0,0,.25);backdrop-filter:blur(8px)}'+
+    '.v2role label{white-space:nowrap;opacity:.8}.v2role select{min-height:36px;padding:0 12px;border-radius:99px;border:1px solid rgba(255,255,255,.2);background:#0A7F92;color:#fff;font:inherit;cursor:pointer}'+
+    '.v2role select:focus-visible{outline:2px solid #70CDDD;outline-offset:2px}'+
+    '.v2wait{position:fixed;inset:0;z-index:2147483000;display:grid;place-items:center;padding:24px;background:#07161A;color:#E7F1F2}'+
+    '.v2wait div{max-width:440px;text-align:center}.v2wait span{display:grid;place-items:center;width:72px;height:72px;margin:0 auto 18px;border-radius:24px;background:rgba(10,139,160,.16);color:#70CDDD}'+
+    '.v2wait svg{width:34px;height:34px}.v2wait h1{font-family:Alexandria,sans-serif;font-weight:400;font-size:26px;margin-bottom:10px}.v2wait p{opacity:.75;line-height:1.8}'+
+    'html[data-role=pending] body{overflow:hidden}';
+  var st=document.createElement("style");st.textContent=css;document.head.appendChild(st);
+  document.addEventListener("DOMContentLoaded",function(){
+    if(r==="pending"){var w=document.createElement("div");w.className="v2wait";w.setAttribute("role","main");
+      w.innerHTML='<div><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>'+
+        "<h1>حسابك قيد المراجعة</h1><p>استلمت الموارد البشرية طلب تسجيلك، وستصلك رسالة عند تفعيل الحساب. بعدها تفتح البوابة بكل أقسامها.</p></div>";
+      document.body.appendChild(w)}
+    var b=document.createElement("div");b.className="v2role";
+    b.innerHTML='<label for="v2role-s">عرض البوابة كـ</label><select id="v2role-s">'+ROLES.map(function(x){return '<option value="'+x[0]+'"'+(x[0]===r?" selected":"")+">"+x[1]+"</option>"}).join("")+"</select>";
+    document.body.appendChild(b);
+    b.querySelector("select").addEventListener("change",function(e){try{localStorage.setItem(K,e.target.value)}catch(_){}
+      location.href=location.pathname+location.search.replace(/([?&])role=\w+&?/,"$1").replace(/[?&]$/,"")+location.hash})});
+})();
