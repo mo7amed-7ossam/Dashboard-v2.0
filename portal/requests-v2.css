@@ -280,3 +280,8 @@ html[data-theme=light] .v2r-kc::after{border-color:rgba(8,52,59,.08);box-shadow:
 @media (max-width:900px){.v2r-h3{display:flex;grid-template-columns:none;overflow-x:auto;contain:inline-size;scroll-snap-type:x mandatory;gap:12px;margin-inline:-16px;padding:4px 16px 14px;scrollbar-width:none}
   .v2r-h3::-webkit-scrollbar{display:none}.v2r-kc{flex:0 0 min(84%,360px);scroll-snap-align:start}}
 @media (max-width:600px){.v2r-kfig{font-size:36px}.v2r-kc{gap:12px;padding:18px}}
+/* no native spin arrows; digits start from the right like the label above */
+.v2r-f input[type=number]{-moz-appearance:textfield;appearance:textfield;text-align:right}
+.v2r-f input[type=number]::-webkit-inner-spin-button,.v2r-f input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+/* inline-flex dropped the spaces around the figure («القسط الشهري:25ر.ع») */
+.v2r-calc{display:inline-block}

@@ -179,7 +179,7 @@
     if(f.type==="إجازة"&&f.from&&f.to&&f.to>=f.from){f.days=span(f.from,f.to);short=f.kind==="سنوية"&&f.days>free();
       t=days(f.days)+(f.kind==="سنوية"?" · "+(short?"الرصيد لا يكفي (المتاح "+after(free())+")":"الرصيد بعد الطلب: "+after(free()-f.days)):"")}
     else if(f.type==="إجازة")f.days=0;
-    if(f.type==="سلفة"&&f.amount>0&&f.months>0&&f.months<=12&&f.months%1===0)t="القسط الشهري: "+omr(inst(f))+" لمدة "+months(f.months);
+    if(f.type==="سلفة"&&f.amount>0&&f.months>0&&f.months<=12&&f.months%1===0)t="القسط الشهري: "+omr(inst(f))+" لمدة "+(f.months===2?"شهرين":months(f.months));
     if(el){el.innerHTML=t;el.classList.toggle("v2r-short",short)}
     dlg.querySelector("#v2r-hint").textContent=(f.type==="سلفة"?"يمرّ الطلب على المدير المباشر ثم الموارد البشرية.":"يمرّ الطلب على المدير المباشر.")+" ستصلك رسالة واتساب عند القرار."}
   function check(f){var e={};

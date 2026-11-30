@@ -72,3 +72,12 @@ html[data-theme=light] #sb-header[data-solid=true] img[src*="logo-white"]:not(.o
 /* autopilot 2026-11-30: a sideways scroller (Live's tab bars, tables) must not widen APEX's grid <main> on a phone
    (policies was 636px wide on a 375 screen); block-level scrollers take the container's width instead */
 main .overflow-x-auto{contain:inline-size}
+/* form fields, every page (Mohamed 2026-11-30: «اهتم بالخانات عموما») */
+input[type=number]{-moz-appearance:textfield;appearance:textfield}
+input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+.v2-pk{position:relative;display:flex!important;align-items:center;gap:10px;cursor:pointer}
+.v2-pk>svg{width:18px;height:18px;flex:none;color:#0A8BA0}
+.v2-pk>input{position:absolute;inset:0;width:100%;height:100%;opacity:0;pointer-events:none;border:0;padding:0}
+.v2-pk .v2-pv.ph{opacity:.55}
+.v2-pk:hover{border-color:rgba(10,139,160,.55)}
+.v2-pk:focus-within{outline:2px solid rgba(112,205,221,.6);border-color:transparent}

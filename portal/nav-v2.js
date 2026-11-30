@@ -33,3 +33,27 @@
       show(p.querySelector("a[aria-current=page]")||items[0]);
       [].forEach.call(items,function(a){a.addEventListener("mouseenter",function(){show(a)});a.addEventListener("focus",function(){show(a)})})})});
 })();
+
+/* Date and time fields on every page (Mohamed 2026-11-30: «اهتم بالخانات عموما»): the browser's «mm/dd/yyyy» becomes the
+   Arabic value («14 ديسمبر 2026», «2:00 م») like the request window; the native picker stays and a press anywhere opens it. */
+(function(){
+  var MON=["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"];
+  var CAL='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>';
+  var CLK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>';
+  function txt(i){
+    if(!i.value)return i.type==="time"?"اختر الوقت":"اختر التاريخ";
+    if(i.type==="time"){var p=i.value.split(":"),h=+p[0];return '<bdi dir="ltr">'+((h+11)%12+1)+":"+p[1]+"</bdi>"+(h<12?" ص":" م")}
+    var d=i.value.split("-");return +d[2]+" "+MON[d[1]-1]+" "+d[0]}
+  function show(i){var v=i.parentNode.querySelector(".v2-pv");v.innerHTML=txt(i);v.classList.toggle("ph",!i.value)}
+  function wrap(){
+    document.querySelectorAll('input[type=date],input[type=time]').forEach(function(i){
+      if(i.closest(".v2r-pick,.v2-pk"))return;
+      var w=document.createElement("span");w.className=i.className+" v2-pk";i.className="";
+      i.parentNode.insertBefore(w,i);w.innerHTML=(i.type==="time"?CLK:CAL)+'<span class="v2-pv" aria-hidden="true"></span>';w.appendChild(i);
+      show(i);["input","change"].forEach(function(e){i.addEventListener(e,function(){show(i)})});
+      w.addEventListener("click",function(){i.focus();try{i.showPicker()}catch(_){}});
+    })}
+  /* some fields arrive later (Live region scripts, tabs, dialogs), so new ones are wrapped as they appear */
+  function start(){wrap();var t;new MutationObserver(function(){clearTimeout(t);t=setTimeout(wrap,50)}).observe(document.body,{childList:true,subtree:true})}
+  document.readyState==="loading"?document.addEventListener("DOMContentLoaded",start):start();
+})();
