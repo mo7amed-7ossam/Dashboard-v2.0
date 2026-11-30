@@ -38,7 +38,7 @@
   function I(d){return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+d+"</svg>"}
   var IC={plus:I('<path d="M12 5v14M5 12h14"/>'),x:I('<path d="M6 6l12 12M18 6 6 18"/>'),ok:I('<path d="m5 12 4 4 10-10"/>'),
     leave:I('<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/>'),cash:I('<rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M7 9v.01M17 15v.01"/>'),
-    exit:I('<path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l5-5-5-5M15 12H4"/>'),chev:I('<path d="m6 9 6 6 6-6"/>')};
+    exit:I('<path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l5-5-5-5M15 12H4"/>'),clock:I('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'),chev:I('<path d="m6 9 6 6 6-6"/>')};
   var KI={"إجازة":IC.leave,"سلفة":IC.cash,"انصراف مبكر":IC.exit};
   var MON=["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"];
   function dmy(s,yr){var p=String(s).slice(0,10).split("-");return +p[2]+" "+MON[+p[1]-1]+(yr||p[0]!==TODAY.slice(0,4)?" "+p[0]:"")}
@@ -107,16 +107,27 @@
   /* the big figure is what can still be asked for (Mohamed 2026-11-30: 12 beside «متاح 7» read as a contradiction) */
   var YEAR=30;
   function freeWord(n){return n===1?"يوم متاح":n===2?"يومان متاحان":n>=3&&n<=10?"أيام متاحة":"يومًا متاحًا"}
-  function tip(i){return i===0?(free()?"متاح لك "+days(free()):"لا يتبقى رصيد سنوي"):i===1?"حتى 12 شهرًا بأقساط":"في اليوم نفسه"}
-  function year(){var fr=free(),wait=BAL-fr,taken=YEAR-BAL,cells="";
-    for(var i=0;i<YEAR;i++)cells+='<i class="'+(i<fr?"f":i<fr+wait?"w":"t")+'"></i>';
-    return '<section class="v2r-year" aria-label="رصيد الإجازة السنوية"><div class="v2r-yh"><span>رصيد الإجازة السنوية</span><b>'+fr+"</b><em>"+freeWord(fr)+"</em></div>"+
-      '<div class="v2r-days" role="img" aria-label="استخدمت '+taken+'، وبانتظار الاعتماد '+wait+'، ومتاح '+fr+'">'+cells+"</div>"+
-      '<ul class="v2r-key"><li><i class="f"></i>متاح '+fr+'</li><li><i class="w"></i>بانتظار الاعتماد '+wait+'</li><li><i class="t"></i>استخدمت '+taken+"</li><li class=\"v2r-of\">من "+YEAR+" يومًا</li></ul></section>"}
+  /* hero, second pass (Mohamed 2026-11-30: «السكشن دا يجى منه تصميم افضل»): one filled card holds the balance and the three
+     actions, so asking sits beside what can be asked. The 30 capsules became one proportional bar (free · waiting · used),
+     the legend carries the numbers, and the next leave is named under it. */
+  function nextLeave(){var up=MINE.filter(function(r){return r.type==="إجازة"&&(r.st==="قيد الإجراء"||r.st==="معتمد")&&r.d.from>=TODAY}).sort(function(a,b){return a.d.from<b.d.from?-1:1})[0];
+    return up?'<p class="v2r-next">'+IC.leave+"<span>إجازتك القادمة <b>"+range(up.d.from,up.d.to)+"</b> · "+stLabel(up)+"</span></p>":""}
+  /* hero: one card per kind, each answering «where do I stand with this?» before asking (Mohamed picked it from three, 2026-11-30) */
+  var NAMES=["طلب إجازة","طلب سلفة","انصراف مبكر"];
+  /* 3: one card per kind, each answering «where do I stand with this?» before asking */
+  function hero3(){var fr=free(),wait=BAL-fr,taken=YEAR-BAL,adv=MINE.filter(function(r){return r.type==="سلفة"&&r.st==="قيد الإجراء"})[0],
+      early=MINE.filter(function(r){return r.type==="انصراف مبكر"&&r.st==="معتمد"&&r.d.date.slice(0,7)===TODAY.slice(0,7)});
+    function seg(c,n){return n?'<i class="'+c+'" style="flex:'+n+'"></i>':""}
+    var ctx=[
+      '<b class="v2r-kfig">'+fr+"</b><span>"+freeWord(fr)+" من "+YEAR+'</span><div class="v2r-bar v2r-bar-s" aria-hidden="true">'+seg("f",fr)+seg("w",wait)+seg("t",taken)+"</div>"+(wait?"<small>"+days(wait)+" بانتظار الاعتماد</small>":""),
+      adv?'<b class="v2r-kfig">'+omr(adv.d.amount)+"</b><span>سلفة "+stLabel(adv)+"</span><small>القسط "+omr(inst(adv.d))+" لمدة "+months(adv.d.months)+"</small>":'<b class="v2r-kfig">12</b><span>شهرًا حدًا أقصى للأقساط</span><small>لا توجد سلفة قائمة</small>',
+      '<b class="v2r-kfig">'+early.length+"</b><span>"+(early.length===1?"مرة واحدة هذا الشهر":early.length===2?"مرتان هذا الشهر":"مرات هذا الشهر")+"</span>"+(early.length?"<small>آخرها "+dmy(early[0].d.date)+"</small>":"")];
+    return '<div class="v2r-h3" role="group" aria-label="طلب جديد">'+KINDS.map(function(k,i){
+      return '<div class="v2r-kc v2r-kc-'+i+'"><div class="v2r-kt"><span class="v2r-tic">'+KI[k]+"</span><b>"+(k==="إجازة"?"الإجازة السنوية":k)+'</b></div><div class="v2r-kx">'+ctx[i]+"</div>"+
+        '<button type="button" class="v2r-kb" id="v2r-new-'+i+'" data-act="new" data-k="'+k+'">'+IC.plus+NAMES[i]+"</button></div>"}).join("")+"</div>"+(nextLeave()?'<div class="v2r-h3n">'+nextLeave()+"</div>":"")}
   function render(){var y=scrollY,f=document.activeElement&&document.activeElement.id;
     var tabs=TABS.length>1;
-    sec.innerHTML='<div class="v2r-hero">'+year()+'<div class="v2r-tiles" role="group" aria-label="طلب جديد">'+KINDS.map(function(k,i){
-        return '<button type="button" class="v2r-tile v2r-tile-'+i+'" id="v2r-new-'+i+'" data-act="new" data-k="'+k+'"><span class="v2r-tic">'+KI[k]+"</span><b>"+(k==="إجازة"?"طلب إجازة":k==="سلفة"?"طلب سلفة":"انصراف مبكر")+"</b><small>"+tip(i)+'</small><span class="v2r-go" aria-hidden="true">'+IC.plus+"</span></button>"}).join("")+"</div></div>"+
+    sec.innerHTML=hero3()+
       (tabs?'<div class="v2r-tabs" role="tablist" aria-label="الطلبات">'+TABS.map(function(t){var on=S.tab===t[0],n=pend(t[0]);
         return '<button type="button" role="tab" id="v2r-t-'+t[0]+'" aria-controls="v2r-panel" aria-selected="'+on+'" tabindex="'+(on?0:-1)+'" data-act="tab" data-t="'+t[0]+'">'+t[1]+(n?" <i>"+n+"</i>":"")+"</button>"}).join("")+"</div>":"")+
       '<div class="v2r-body" id="v2r-panel"'+(tabs?' role="tabpanel" aria-labelledby="v2r-t-'+S.tab+'"':"")+">"+(S.tab==="team"&&LEAD?team():S.tab==="hr"&&HR?hrq():mine())+"</div>";
@@ -133,15 +144,22 @@
   /* «طلب جديد»: a native modal <dialog> (focus stays inside, Esc and the backdrop close it, the page behind is inert).
      Typing never rebuilds it: only the figure under the fields and the error lines change. */
   var F=null,dlg=null,dirty=false;
+  /* date and time fields (design pass 2026-11-30, «التصميم سيء»): the native picker stays (keyboard, mobile wheels), but the
+     field shows the value in Arabic («14 ديسمبر», «2:00 م») instead of the browser's mm/dd/yyyy, and a press anywhere opens it */
+  function pick(id,name,label,type,desc,min){
+    return '<div class="v2r-f"><label class="v2r-lb" for="'+id+'">'+label+'</label><div class="v2r-pick" data-pick="'+id+'">'+(type==="date"?IC.leave:IC.clock)+
+      '<span class="v2r-pv v2r-ph" id="'+id+'-v">'+(type==="date"?"اختر التاريخ":"اختر الوقت")+'</span><input type="'+type+'" id="'+id+'" name="'+name+'"'+(min?' min="'+min+'"':"")+' aria-describedby="'+desc+'"></div></div>'}
+  function shown(i){var v=dlg.querySelector("#"+i.id+"-v");if(!v)return;v.classList.toggle("v2r-ph",!i.value);
+    v.innerHTML=i.value?(i.type==="date"?dmy(i.value):t12(i.value)):(i.type==="date"?"اختر التاريخ":"اختر الوقت")}
   function fields(){var f=F;
     return f.type==="إجازة"?
       '<fieldset class="v2r-f"><legend class="v2r-lb">نوع الإجازة</legend><div class="v2r-chips">'+LEAVE.map(function(k){return '<label><input type="radio" name="kind" value="'+k+'"'+(f.kind===k?" checked":"")+"><span>"+k+"</span></label>"}).join("")+"</div></fieldset>"+
-      '<div class="v2r-two"><div class="v2r-f"><label class="v2r-lb" for="v2r-from">من</label><input type="date" id="v2r-from" name="from" min="'+TODAY+'" aria-describedby="v2r-e-dates"></div><div class="v2r-f"><label class="v2r-lb" for="v2r-to">إلى</label><input type="date" id="v2r-to" name="to" min="'+TODAY+'" aria-describedby="v2r-e-dates"></div></div>'+
+      '<div class="v2r-two">'+pick("v2r-from","from","من","date","v2r-e-dates",TODAY)+pick("v2r-to","to","إلى","date","v2r-e-dates",TODAY)+"</div>"+
       '<p class="v2r-calc" id="v2r-calc" aria-live="polite"></p><p class="v2r-err" id="v2r-e-dates" role="alert"></p>':
       f.type==="سلفة"?
       '<div class="v2r-two"><div class="v2r-f"><label class="v2r-lb" for="v2r-amt">المبلغ (ر.ع)</label><input type="number" id="v2r-amt" name="amount" dir="ltr" inputmode="numeric" min="1" step="1" aria-describedby="v2r-e-amount"></div><div class="v2r-f"><label class="v2r-lb" for="v2r-mon">عدد الأشهر</label><input type="number" id="v2r-mon" name="months" dir="ltr" inputmode="numeric" min="1" max="12" step="1" aria-describedby="v2r-e-amount"></div></div>'+
       '<p class="v2r-calc" id="v2r-calc" aria-live="polite"></p><p class="v2r-err" id="v2r-e-amount" role="alert"></p>':
-      '<div class="v2r-two"><div class="v2r-f"><label class="v2r-lb" for="v2r-date">التاريخ</label><input type="date" id="v2r-date" name="date" min="'+TODAY+'" aria-describedby="v2r-e-when"></div><div class="v2r-f"><label class="v2r-lb" for="v2r-time">وقت الانصراف</label><input type="time" id="v2r-time" name="time" aria-describedby="v2r-e-when"></div></div>'+
+      '<div class="v2r-two">'+pick("v2r-date","date","التاريخ","date","v2r-e-when",TODAY)+pick("v2r-time","time","وقت الانصراف","time","v2r-e-when")+"</div>"+
       '<p class="v2r-err" id="v2r-e-when" role="alert"></p>'}
   function body(){return '<header><h2 id="v2r-dt">طلب جديد</h2><button type="button" class="v2r-x" data-act="close" aria-label="إغلاق">'+IC.x+"</button></header>"+
       '<fieldset class="v2r-seg"><legend class="v2r-vh">نوع الطلب</legend>'+KINDS.map(function(k){return '<label><input type="radio" name="type" value="'+k+'"'+(F.type===k?" checked":"")+"><span>"+KI[k]+k+"</span></label>"}).join("")+"</fieldset>"+
@@ -171,10 +189,13 @@
     dlg.addEventListener("input",function(e){var t=e.target;if(!t.name)return;dirty=true;
       if(t.name==="type"){F={type:t.value,kind:"سنوية",why:F.why};dlg.querySelector("#v2r-fields").innerHTML=fields();showErr({});calc();return}
       F[t.name]=t.type==="number"?(t.value===""?NaN:+t.value):t.value;
+      if(t.type==="date"||t.type==="time")shown(t);
       if(t.name==="from"){var to=dlg.querySelector("#v2r-to");if(to)to.min=t.value||TODAY}
       calc()});
     dlg.addEventListener("cancel",function(e){e.preventDefault();ask()});
-    dlg.addEventListener("click",function(e){if(e.target===dlg)return ask();var b=e.target.closest("[data-act]");if(!b)return;var a=b.dataset.act;
+    dlg.addEventListener("click",function(e){if(e.target===dlg)return ask();
+      var p=e.target.closest("[data-pick]");if(p){var pi=p.querySelector("input");pi.focus();try{pi.showPicker()}catch(_){}return}
+      var b=e.target.closest("[data-act]");if(!b)return;var a=b.dataset.act;
       if(a==="close")return ask();if(a==="discard")return closeForm();if(a==="stay"){dlg.querySelector("#v2r-leave").hidden=true;return dlg.querySelector("#v2r-why").focus()}
       if(a==="submit")submit()})}
   function ask(){if(!dirty)return closeForm();var l=dlg.querySelector("#v2r-leave");l.hidden=false;l.querySelector('[data-act="stay"]').focus()}

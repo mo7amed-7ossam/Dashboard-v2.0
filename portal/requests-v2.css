@@ -192,3 +192,80 @@ html:not([data-theme=light]) .v2r-tile-0 .v2r-tic{color:#70CDDD}html:not([data-t
 @media (max-width:600px){.v2r-row{grid-template-columns:36px minmax(0,1fr) 16px;gap:12px;padding:14px}
   .v2r-fig{grid-column:2;grid-row:2;justify-self:start;font-size:16px}.v2r-row>svg{grid-column:3;grid-row:1}
   .v2r-go{display:none}}
+
+/* ===== new-request dialog, design pass (Claude, 2026-11-30: «التصميم سيء»): kind as tiles, Arabic date fields, a clear primary ===== */
+.v2r-dlg{width:min(580px,calc(100vw - 32px));padding:26px 28px;overflow-x:hidden;border-radius:28px}
+.v2r-dlg h2{font-size:22px}
+.v2r-seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:0;background:none;margin-bottom:22px}
+.v2r-seg span{flex-direction:column;gap:8px;min-height:84px;padding:12px 8px;border-radius:18px;border:1px solid var(--sb-line2);font-size:14px;color:rgb(var(--sb-muted));transition:border-color .2s,background .2s,color .2s}
+.v2r-seg span svg{width:22px;height:22px}
+.v2r-seg label:nth-child(2) svg{color:#70CDDD}.v2r-seg label:nth-child(3) svg{color:#D09A68}.v2r-seg label:nth-child(4) svg{color:#CFDD28}
+html[data-theme=light] .v2r-seg label:nth-child(2) svg{color:#0A8BA0}html[data-theme=light] .v2r-seg label:nth-child(3) svg{color:#B07A4A}html[data-theme=light] .v2r-seg label:nth-child(4) svg{color:#8A9A14}
+.v2r-seg span:hover{background:var(--sb-soft)}
+.v2r-seg input:checked+span{border-color:#0A8BA0;background:rgba(10,139,160,.14);box-shadow:none;color:rgb(var(--sb-ink));font-weight:500}
+.v2r-chips span{min-height:40px}
+/* a date / time field shows its value in Arabic; the native input underneath keeps the picker and the keyboard */
+.v2r-pick{position:relative;display:flex;align-items:center;gap:10px;min-height:50px;padding:0 14px;border-radius:14px;border:1px solid var(--sb-line2);background:rgb(var(--sb-surface2,var(--sb-surface)));cursor:pointer;transition:border-color .2s}
+.v2r-pick:hover{border-color:rgba(10,139,160,.55)}
+.v2r-pick:focus-within{outline:2px solid rgba(112,205,221,.6);border-color:transparent}
+.v2r-pick>svg{width:18px;height:18px;flex:none;color:#0A8BA0}
+.v2r-pv{font-size:15px}.v2r-ph{color:rgb(var(--sb-muted))}
+.v2r-pick input{position:absolute;inset:0;width:100%;height:100%;opacity:0;pointer-events:none;border:0;padding:0}
+.v2r-pick:has([aria-invalid=true]){border-color:#E06C5A}
+.v2r-f input[type=number]{min-height:50px}
+/* the computed figure as a soft chip under the fields */
+.v2r-calc{display:inline-flex;margin:2px 0 16px;padding:8px 14px;border-radius:12px;font-size:13.5px;background:rgba(10,139,160,.12);color:#0A7F92}
+html:not([data-theme=light]) .v2r-calc{color:#8ED8E5}
+.v2r-calc.v2r-short{background:rgba(224,108,90,.12);color:#E06C5A}
+.v2r-dlg textarea{min-height:92px;resize:vertical}
+.v2r-dlg footer{flex-wrap:nowrap;margin-top:4px}
+.v2r-dlg footer .v2r-btn{flex:1;min-height:50px;font-size:15px;background:#0A8BA0}.v2r-dlg footer .v2r-btn:hover{background:#08788B}
+.v2r-dlg footer .v2r-ghost{min-height:50px}
+@media (max-width:600px){.v2r-dlg{padding:22px 18px}.v2r-seg span{min-height:72px;font-size:13px}}
+.v2r-seg label,.v2r-chips label{position:relative}.v2r-seg input,.v2r-chips input{inset:0;width:1px;height:1px;margin:0}
+
+/* ===== hero: one card per kind (Claude, 2026-11-30; Mohamed picked it from three) ===== */
+.v2r-bar{display:flex;gap:4px;height:14px}
+.v2r-bar i{min-width:10px;border-radius:99px}
+.v2r-bar .f{background:#fff}
+.v2r-bar .w{background:repeating-linear-gradient(135deg,#CFDD28 0 4px,rgba(207,221,40,.5) 4px 8px)}
+.v2r-bar .t{background:rgba(255,255,255,.2)}
+.v2r-next{display:flex;align-items:center;gap:10px;margin:0;padding:10px 14px;border-radius:14px;font-size:13.5px;justify-self:start}
+.v2r-next svg{width:17px;height:17px;flex:none}
+.v2r-next b{font-weight:500}
+/* 3 · one card per kind; the leave card is the page's one filled surface */
+.v2r-h3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.v2r-kc{display:grid;grid-template-rows:auto 1fr auto;gap:16px;padding:20px;border-radius:26px;border:1px solid var(--sb-line);background:rgb(var(--sb-surface))}
+.v2r-kt{display:flex;align-items:center;gap:12px}.v2r-kt b{font-size:15.5px}
+.v2r-kt .v2r-tic{width:42px;height:42px;border-radius:13px}
+.v2r-kc-1 .v2r-tic{color:#D09A68;background:rgba(176,122,74,.16)}.v2r-kc-2 .v2r-tic{color:#CFDD28;background:rgba(207,221,40,.16)}
+html[data-theme=light] .v2r-kc-1 .v2r-tic{color:#B07A4A}html[data-theme=light] .v2r-kc-2 .v2r-tic{color:#8A9A14}
+.v2r-kx{display:grid;align-content:start;gap:4px}
+.v2r-kfig{font-family:Alexandria,sans-serif;font-weight:300;font-size:44px;line-height:1.05}
+.v2r-kfig bdi{font-size:inherit}
+.v2r-kx span{font-size:14px}.v2r-kx small{font-size:12.5px;color:rgb(var(--sb-muted))}
+.v2r-bar-s{height:10px;margin:8px 0 2px}
+.v2r-kb{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;border-radius:99px;border:1px solid var(--sb-line2);background:none;color:inherit;font:inherit;font-size:14.5px;font-weight:500;cursor:pointer;transition:background .2s}
+.v2r-kb svg{width:17px;height:17px}.v2r-kb:hover{background:var(--sb-soft)}
+.v2r-kb:focus{outline:none}.v2r-kb:focus-visible{outline:2px solid #70CDDD;outline-offset:2px}
+.v2r-kc-0{color:#fff;border:0;background:radial-gradient(90% 120% at 100% 0%,rgba(112,205,221,.55) 0%,rgba(112,205,221,0) 55%),linear-gradient(150deg,#0C97AD 0%,#0A7F92 45%,#075965 100%);box-shadow:0 24px 48px -28px rgba(10,139,160,.7)}
+.v2r-kc-0 .v2r-tic{color:#fff;background:rgba(255,255,255,.16)}
+.v2r-kc-0 .v2r-kx small{color:rgba(255,255,255,.8)}
+.v2r-kc-0 .v2r-kb{background:#fff;border-color:#fff;color:#07505B}.v2r-kc-0 .v2r-kb:hover{background:#EAF7F9}
+.v2r-h3n{margin-top:12px}.v2r-h3n .v2r-next{background:var(--sb-soft);color:rgb(var(--sb-ink))}.v2r-h3n .v2r-next b{color:inherit}.v2r-h3n .v2r-next svg{color:#0A8BA0}
+@media (max-width:900px){.v2r-h3{grid-template-columns:minmax(0,1fr)}.v2r-kc{grid-template-rows:auto}}
+/* option 3, background (Mohamed 2026-11-30: «تدريجة لون او باترن فى الخلفيه»): each kind card carries a soft wash of its own
+   hue from the corner, a dot grid fading out, and the same thin rings as the leave card */
+.v2r-kc{position:relative;overflow:hidden;isolation:isolate}
+.v2r-kc::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+  background-image:radial-gradient(rgba(255,255,255,.13) 1px,transparent 1.2px);background-size:14px 14px;
+  -webkit-mask-image:radial-gradient(120% 90% at 0% 100%,#000 0%,transparent 60%);mask-image:radial-gradient(120% 90% at 0% 100%,#000 0%,transparent 60%)}
+.v2r-kc::after{content:"";position:absolute;left:-60px;bottom:-110px;width:240px;height:240px;border-radius:50%;z-index:-1;pointer-events:none;border:1px solid rgba(255,255,255,.08);box-shadow:0 0 0 40px rgba(255,255,255,.02)}
+.v2r-kc-1{background:radial-gradient(110% 90% at 100% 0%,rgba(208,154,104,.34) 0%,rgba(208,154,104,0) 60%),linear-gradient(160deg,rgb(var(--sb-surface)) 40%,rgba(176,122,74,.10) 100%),rgb(var(--sb-surface))}
+.v2r-kc-2{background:radial-gradient(110% 90% at 100% 0%,rgba(207,221,40,.26) 0%,rgba(207,221,40,0) 60%),linear-gradient(160deg,rgb(var(--sb-surface)) 40%,rgba(207,221,40,.07) 100%),rgb(var(--sb-surface))}
+.v2r-kc-1{border-color:rgba(208,154,104,.28)}.v2r-kc-2{border-color:rgba(207,221,40,.22)}
+.v2r-kc-0::before{background-image:radial-gradient(rgba(255,255,255,.16) 1px,transparent 1.2px)}
+.v2r-kc-0::after{border-color:rgba(255,255,255,.16)}
+html[data-theme=light] .v2r-kc::before{background-image:radial-gradient(rgba(8,52,59,.10) 1px,transparent 1.2px)}
+html[data-theme=light] .v2r-kc-0::before{background-image:radial-gradient(rgba(255,255,255,.2) 1px,transparent 1.2px)}
+html[data-theme=light] .v2r-kc::after{border-color:rgba(8,52,59,.08);box-shadow:none}
