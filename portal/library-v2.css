@@ -191,23 +191,15 @@ html.v2l-lock{overflow:hidden}
   /* most rows are already acknowledged: on a phone that is a check at the end, the text stays for screen readers */
   .v2l-rows .v2l-bd:has(>.v2l-done){grid-template-columns:minmax(0,1fr) auto}
   .v2l-rows .v2l-bd>.v2l-done{grid-column:2;grid-row:1/span 2;justify-self:end;margin:0;padding:7px;font-size:0}}
-/* read-acknowledgement card, redesign 2026-11-30, kept quiet («مبالغ فيه اوى»): headline + thin line beside the waiting rows */
-.v2l-ack{grid-template-columns:minmax(0,280px) minmax(0,1fr);align-items:center;gap:16px 32px;height:auto;padding:22px 24px}
-.v2l-ack.v2l-ack-ok{grid-template-columns:1fr}
-.v2l-ack .v2l-ah{position:relative;z-index:1;display:block}
-.v2l-ack .v2l-ah span{display:block;font-size:13px;color:rgba(255,255,255,.78)}
-.v2l-ack .v2l-ah h2{margin:4px 0 2px;font-family:Alexandria,sans-serif;font-weight:400;font-size:18px;line-height:1.5;color:#fff}
-.v2l-ack .v2l-ah p{margin:0;font-size:13px;color:rgba(255,255,255,.8)}
-.v2l-bar2{height:4px;margin-top:12px;border-radius:4px;background:rgba(255,255,255,.2);overflow:hidden}
-.v2l-bar2 i{display:block;height:100%;border-radius:4px;background:#fff}
-.v2l-due{gap:6px}
-.v2l-due button{justify-content:flex-start;gap:10px;padding:10px 14px;background:rgba(255,255,255,.1)}
-.v2l-due span{flex:1}
-.v2l-due b{font-weight:500;font-size:14px}
-.v2l-due small{color:rgba(255,255,255,.72)}
-.v2l-due em,.v2l-due em.late{padding:0;font-size:12.5px;font-weight:400;background:none;color:rgba(255,255,255,.8)}
-.v2l-due em.late{color:#FFD3C9}
-.v2l-go{flex:none;width:16px;height:16px;opacity:.6;transition:transform .2s}
-.v2l-due button:hover .v2l-go{transform:translateX(-3px);opacity:1}
-@media (max-width:900px){.v2l-ack{grid-template-columns:1fr}}
-@media (prefers-reduced-motion:reduce){.v2l-go{transition:none}}
+/* read-acknowledgement card, fourth pass 2026-11-30 («عايزه ابسطططططط»): plain surface card, title + count, a bar, one line */
+.v2l-ack{display:block;height:auto;padding:18px 20px;border-radius:20px;border:1px solid var(--sb-line2);background:rgb(var(--sb-surface));color:rgb(var(--sb-ink))}
+.v2l-ack::before,.v2l-ack::after{display:none}
+.v2l-ack .v2l-ah{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+.v2l-ack .v2l-ah h2{margin:0;font-family:inherit;font-weight:500;font-size:15px;color:inherit}
+.v2l-ack .v2l-ah p{margin:0;font-size:14px;opacity:.75}
+.v2l-ack .v2l-ah p b{font-weight:500;font-size:15px;opacity:1}
+.v2l-pb{height:8px;margin-top:10px;border-radius:8px;background:rgba(10,139,160,.15);overflow:hidden}
+.v2l-pb i{display:block;height:100%;border-radius:8px;background:#0A8BA0}
+.v2l-dh{margin:12px 0 0;font-size:13.5px;line-height:1.8;opacity:.85}
+.v2l-dh button{padding:0;border:0;background:none;font:inherit;color:#0A8BA0;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+html:not([data-theme=light]) .v2l-dh button{color:#70CDDD}
