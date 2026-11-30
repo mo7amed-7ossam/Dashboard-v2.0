@@ -20,7 +20,8 @@
     '.v2wait{position:fixed;inset:0;z-index:2147483000;display:grid;place-items:center;padding:24px;background:#07161A;color:#E7F1F2}'+
     '.v2wait div{max-width:440px;text-align:center}.v2wait span{display:grid;place-items:center;width:72px;height:72px;margin:0 auto 18px;border-radius:24px;background:rgba(10,139,160,.16);color:#70CDDD}'+
     '.v2wait svg{width:34px;height:34px}.v2wait h1{font-family:Alexandria,sans-serif;font-weight:400;font-size:26px;margin-bottom:10px}.v2wait p{opacity:.75;line-height:1.8}'+
-    'html[data-role=pending] body{overflow:hidden}';
+    'html[data-role=pending] body{overflow:hidden}'+
+    '@media (max-width:1023px){.v2role{bottom:84px}}'; /* above the mobile bottom bar */
   var st=document.createElement("style");st.textContent=css;document.head.appendChild(st);
   document.addEventListener("DOMContentLoaded",function(){
     if(r==="pending"){var w=document.createElement("div");w.className="v2wait";w.setAttribute("role","main");

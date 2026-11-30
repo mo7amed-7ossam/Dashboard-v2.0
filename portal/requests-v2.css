@@ -271,3 +271,8 @@ html[data-theme=light] .v2r-kc-0::before{background-image:radial-gradient(rgba(2
 html[data-theme=light] .v2r-kc::after{border-color:rgba(8,52,59,.08);box-shadow:none}
 .v2r-klb{font-style:normal;font-size:12.5px;color:rgb(var(--sb-muted));margin-bottom:2px}.v2r-kc-0 .v2r-klb{color:rgba(255,255,255,.8)}
 .v2r-knext{margin-top:2px}.v2r-knext b{font-weight:500;color:#fff}
+/* phones and tablets (autopilot 2026-11-30): the three kind cards stacked took a whole screen before any request;
+   they become one swipeable row, the next card peeking so it reads as more */
+@media (max-width:900px){.v2r-h3{display:flex;grid-template-columns:none;overflow-x:auto;scroll-snap-type:x mandatory;gap:12px;margin-inline:-16px;padding:4px 16px 14px;scrollbar-width:none}
+  .v2r-h3::-webkit-scrollbar{display:none}.v2r-kc{flex:0 0 min(84%,360px);scroll-snap-align:start}}
+@media (max-width:600px){.v2r-kfig{font-size:36px}.v2r-kc{gap:12px;padding:18px}}
