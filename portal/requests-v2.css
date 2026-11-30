@@ -174,11 +174,11 @@ html:not([data-theme=light]) .v2r-tile-0 .v2r-tic{color:#70CDDD}html:not([data-t
 .v2r-tl .v2r-t{font-size:15.5px;font-weight:500;line-height:1.4}
 .v2r-tl .v2r-st{padding:3px 10px;font-size:12px}
 .v2r-sub{font-size:13.5px;color:rgb(var(--sb-ink));opacity:.78}
-.v2r-fig{font-family:Alexandria,sans-serif;font-weight:300;font-size:24px;line-height:1;white-space:nowrap;color:rgb(var(--sb-ink))}
+.v2r-fig{font-family:Alexandria,sans-serif;font-weight:400;font-size:17px;line-height:1;white-space:nowrap;color:rgb(var(--sb-ink))}
 .v2r-fig bdi{font-size:inherit}
 /* past requests: no card fill, lighter figure, so the open ones lead the eye */
 .v2r-past .v2r-item{background:transparent}
-.v2r-past .v2r-fig{font-size:19px;color:rgb(var(--sb-muted))}
+.v2r-past .v2r-fig{font-size:15px;color:rgb(var(--sb-muted))}
 .v2r-past .v2r-tl .v2r-t{font-weight:400}
 .v2r-past .v2r-ki{opacity:.75}
 /* balance card: the free days lead; «من 30 يومًا» closes the key quietly */
@@ -190,5 +190,5 @@ html:not([data-theme=light]) .v2r-tile-0 .v2r-tic{color:#70CDDD}html:not([data-t
 .v2r-tile:hover .v2r-go,.v2r-tile:focus-visible .v2r-go{background:#0A8BA0;border-color:#0A8BA0;color:#fff}
 @media (max-width:980px){.v2r-tile{grid-template-columns:1fr;position:relative}.v2r-go{position:absolute;top:12px;inset-inline-end:12px;width:28px;height:28px}}
 @media (max-width:600px){.v2r-row{grid-template-columns:36px minmax(0,1fr) 16px;gap:12px;padding:14px}
-  .v2r-fig{grid-column:2;grid-row:2;justify-self:start;font-size:20px}.v2r-row>svg{grid-column:3;grid-row:1}
+  .v2r-fig{grid-column:2;grid-row:2;justify-self:start;font-size:16px}.v2r-row>svg{grid-column:3;grid-row:1}
   .v2r-go{display:none}}
