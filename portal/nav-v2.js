@@ -3,10 +3,9 @@
    tinted with the item's hue so the text stays readable; with no photo the card keeps the hue gradient alone.
    The card is decoration (aria-hidden): the links themselves stay the menu for keyboard and screen readers. */
 (function(){
-  var A="assets/images/",S="static/";
-  var PH={"حسابي":A+"workspace.webp","طلباتي":A+"onboarding.webp","الشكاوى والمقترحات":A+"team.webp",
-    "الأخبار":A+"leadership.webp","لحظات من السندباد":S+"album3_1.jpg","الزملاء":S+"hero_slide_2.jpg","عن الشركة":A+"kitchen.jpg","الهوية البصرية":A+"design.webp",
-    "المكتبة":A+"shelves.jpg","التدريب":A+"demo.webp","مركز التدريب":A+"demo.webp","اللوائح":A+"living.jpg","السياسات":A+"living.jpg"};
+  var PH={"حسابي":"assets/images/workspace.webp","طلباتي":"assets/images/onboarding.webp","الشكاوى والمقترحات":"assets/images/team.webp",
+    "الأخبار":"assets/images/leadership.webp","لحظات من السندباد":"static/album3_1.jpg","الزملاء":"static/hero_slide_2.jpg","عن الشركة":"assets/images/kitchen.jpg","الهوية البصرية":"assets/images/design.webp",
+    "المكتبة":"assets/images/shelves.jpg","التدريب":"assets/images/demo.webp","مركز التدريب":"assets/images/demo.webp","اللوائح":"assets/images/living.jpg","السياسات":"assets/images/living.jpg"};
   console.assert(PH["طلباتي"].indexOf("onboarding")>0);
   document.addEventListener("DOMContentLoaded",function(){
     [].forEach.call(document.querySelectorAll(".group\\/ng>div.absolute"),function(p){var items=p.querySelectorAll("a[role=menuitem]");if(!items.length)return;
