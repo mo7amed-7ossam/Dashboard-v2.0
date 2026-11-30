@@ -26,7 +26,7 @@
     "ليس لديك حساب؟":"No account yet?","أنشئ حسابك":"Create one",
     "© 2026 نافذة صحار للتجارة – السندباد · للاستخدام الداخلي فقط":"© 2026 Sohar Window Trading – Sindbad · Internal use only",
     "إنشاء حساب":"Create account","سجّل ببريدك الرسمي، ويُفعَّل حسابك بعد اعتماد الموارد البشرية.":"Register with your official e-mail. HR activates the account after approval.",
-    "الاسم الكامل بالعربية":"Full name in Arabic","الاسم الكامل بالإنجليزية":"Full name in English","مثال: ناصر بن حمد البلوشي":"e.g. ناصر بن حمد البلوشي",
+    "الاسم الكامل بالعربية":"Full name in Arabic","الاسم الكامل بالإنجليزية":"Full name in English","أحمد سالم البلوشي":"أحمد سالم البلوشي",
     "رقم الهاتف الشخصي":"Personal phone number","سيصلك رمز التحقق على هذا الرقم عبر واتساب.":"We send the verification code to this number on WhatsApp.",
     "أدخل رقم هاتف عُمانيًّا صحيحًا: 8 أرقام تبدأ بـ 9 أو 7.":"Enter a valid Omani number: 8 digits starting with 9 or 7.",
     "رقم الهاتف الشخصي، ثمانية أرقام بعد 968+":"Personal phone number, eight digits after +968",
@@ -96,6 +96,8 @@
     var p1=$("P9999_PASSWORD_SIGN_UP"),p2=$("P9999_PASSWORD_COM_SIGN_UP");
     if(p1){p1.placeholder="أدخل كلمة المرور";hint(p1,"8 أحرف على الأقل.")}
     if(p2)p2.placeholder="أعد كتابة كلمة المرور";
+    /* the English name is typed left to right, so its example starts at the left edge instead of being cut there */
+    var en=$("P9999_NAME_EN");if(en)en.dir="ltr";
     /* APEX: the show-password text says «كلمة المرور» like the rest of the page (text message of the Password item) */
     function eyes(){[].forEach.call(document.querySelectorAll(".t-Button--passwordVisibility"),function(b){
       ["aria-label","title"].forEach(function(a){var v=b.getAttribute(a);if(v)b.setAttribute(a,v.replace("كلمة السر","كلمة المرور"))})});translate()}
