@@ -81,3 +81,6 @@ input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-
 .v2-pk .v2-pv.ph{opacity:.55}
 .v2-pk:hover{border-color:rgba(10,139,160,.55)}
 .v2-pk:focus-within{outline:2px solid rgba(112,205,221,.6);border-color:transparent}
+/* the list column was 1fr of a fixed 620px, so short labels left a wide gap before the photo (Mohamed 2026-11-30:
+   «المسافه بين اللنكات و الصوره كبيره اوى»): the menu now takes the width its longest label needs */
+.group\/ng>div.absolute{width:auto;grid-template-columns:minmax(220px,max-content) 270px}
