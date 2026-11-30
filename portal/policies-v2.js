@@ -13,7 +13,6 @@
   sec.innerHTML='<div class="v2p-card"><div class="v2p-doc"><span class="v2p-k">المرجع المعتمد</span><h2>'+DOC.n+'</h2>'+
     '<p>الإصدار '+DOC.v+' · نُشر في '+DOC.up+' · <bdi dir="ltr">'+DOC.size+'</bdi></p>'+
     (DOC.done?'<span class="v2p-st">'+ok+'قرأته وأقررت به</span>':'<span class="v2p-st v2p-wait">بانتظار إقرارك</span>')+
-    '<p class="v2p-note">هذه الصفحة ملخص للدليل. عند أي اختلاف، نص الدليل هو المرجع.</p>'+
     '<a class="v2p-open" href="library.html?doc='+DOC.id+'">افتح الدليل كاملًا</a></div>'+
     '<nav class="v2p-parts" aria-label="أبواب اللوائح"><ol>'+PARTS.map(function(p,i){return '<li><button type="button" data-tab="'+p[0]+'"><i>'+(i+1)+'</i><span><b>'+p[1]+'</b><small>'+p[2]+'</small></span>'+go+'</button></li>'}).join("")+'</ol></nav></div>';
   sec.addEventListener("click",function(e){var b=e.target.closest("button[data-tab]");if(!b)return;

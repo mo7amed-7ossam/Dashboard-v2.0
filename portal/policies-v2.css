@@ -23,4 +23,4 @@
 .v2p-parts svg{width:16px;height:16px;opacity:.7}
 @media (max-width:900px){.v2p-card{grid-template-columns:minmax(0,1fr);gap:20px;padding:22px}.v2p-doc h2{font-size:28px}}
 /* phones: the six jumps would make the card a screen tall, and Live's swipeable tab bar sits right under it doing the same */
-@media (max-width:600px){.v2p-parts{display:none}[data-sb=policies]{padding-top:24px}}
+@media (max-width:600px){.v2p-parts{display:none}section.sb[data-sb=policies]{padding-top:0}}
