@@ -113,7 +113,8 @@
      actions, so asking sits beside what can be asked. The 30 capsules became one proportional bar (free · waiting · used),
      the legend carries the numbers, and the next leave is named under it. */
   function nextLeave(){var up=MINE.filter(function(r){return r.type==="إجازة"&&(r.st==="قيد الإجراء"||r.st==="معتمد")&&r.d.from>=TODAY}).sort(function(a,b){return a.d.from<b.d.from?-1:1})[0];
-    return up?'<p class="v2r-next">'+IC.leave+"<span>إجازتك القادمة <b>"+range(up.d.from,up.d.to)+"</b> · "+stLabel(up)+"</span></p>":""}
+    /* inside the leave card, as its last line (Mohamed 2026-11-30: the chip under the cards «تصميمها غير مناسب داخل الصفحه») */
+    return up?'<small class="v2r-knext">القادمة <b>'+range(up.d.from,up.d.to)+"</b> · "+stLabel(up)+"</small>":""}
   /* hero: one card per kind, each answering «where do I stand with this?» before asking (Mohamed picked it from three, 2026-11-30) */
   var NAMES=["طلب إجازة","طلب سلفة","طلب انصراف مبكر"],TITLES=["الإجازة السنوية","السلفة","الانصراف المبكر"];
   /* each card says what its big number means first (Mohamed 2026-11-30: «الكلام المكتوب مش مدى المعنى الصح»):
@@ -125,13 +126,13 @@
     function lb(t){return '<em class="v2r-klb">'+t+"</em>"}
     var ctx=[
       lb("المتبقي لك هذا العام")+'<b class="v2r-kfig">'+fr+"</b><span>"+(fr===1?"يوم":fr===2?"يومان":fr<=10?"أيام":"يومًا")+" من أصل "+YEAR+' يومًا</span><div class="v2r-bar v2r-bar-s" aria-hidden="true">'+seg("f",fr)+seg("w",wait)+seg("t",taken)+"</div>"+
-        (wait?"<small>"+days(wait)+" محجوزة في طلب بانتظار الاعتماد</small>":""),
+        (nextLeave()||(wait?"<small>"+days(wait)+" محجوزة في طلب بانتظار الاعتماد</small>":"")),
       adv?lb("طلبك الحالي")+'<b class="v2r-kfig">'+omr(adv.d.amount)+"</b><span>"+stLabel(adv)+"</span><small>"+(adv.d.months===1?"تُخصم من راتب "+next:plan(adv.d))+"</small>":
         lb("لا توجد سلفة قائمة")+"<span>يمكنك طلب سلفة تُخصم من راتبك.</span>",
       lb("استخدمته في "+mon)+'<b class="v2r-kfig">'+n+"</b><span>"+(n===0?"لم تستخدمه هذا الشهر":n===1?"مرة واحدة":n===2?"مرتان":n+" مرات")+"</span>"+(n?"<small>آخرها يوم "+dmy(early[0].d.date)+"</small>":"")];
     return '<div class="v2r-h3" role="group" aria-label="طلب جديد">'+KINDS.map(function(k,i){
       return '<div class="v2r-kc v2r-kc-'+i+'"><div class="v2r-kt"><span class="v2r-tic">'+KI[k]+"</span><b>"+TITLES[i]+'</b></div><div class="v2r-kx">'+ctx[i]+"</div>"+
-        '<button type="button" class="v2r-kb" id="v2r-new-'+i+'" data-act="new" data-k="'+k+'">'+IC.plus+NAMES[i]+"</button></div>"}).join("")+"</div>"+(nextLeave()?'<div class="v2r-h3n">'+nextLeave()+"</div>":"")}
+        '<button type="button" class="v2r-kb" id="v2r-new-'+i+'" data-act="new" data-k="'+k+'">'+IC.plus+NAMES[i]+"</button></div>"}).join("")+"</div>"}
   function render(){var y=scrollY,f=document.activeElement&&document.activeElement.id;
     var tabs=TABS.length>1;
     sec.innerHTML=hero3()+
