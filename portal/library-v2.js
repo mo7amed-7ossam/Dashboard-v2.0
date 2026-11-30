@@ -77,12 +77,15 @@
       var n=DOCS.filter(function(d){return (!c[0]||d.c===c[0])&&matches(d,w)}).length;return '<button type="button" id="v2l-k-'+i+'" data-act="cat" data-c="'+c[0]+'" aria-pressed="'+(S.cat===c[0])+'"><i style="--c:'+(c[0]?color(c[0]):"#7C9599")+'"></i>'+c[1]+" <small>"+n+"</small></button>"}).join("")+"</div>"}
   function summary(){var all=DOCS.filter(function(d){return d.ack}),done=all.filter(function(d){return d.done}),wait=all.filter(waiting).sort(function(a,b){return (a.due||"9")<(b.due||"9")?-1:1});
     if(!all.length)return "";
-    var caps=done.map(function(){return '<i class="d"></i>'}).join("")+wait.map(function(d){return '<i class="'+(d.due&&left(d.due)[1]==="late"?"l":"w")+'"></i>'}).join("");
-    return '<section class="v2l-ack" aria-label="إقراراتك"><div class="v2l-ah"><span>إقرارات القراءة</span><b>'+done.length+"</b><em>من "+all.length+" مستندات مطلوبة</em></div>"+
-      '<div class="v2l-caps" role="img" aria-label="أقررت بـ '+done.length+" من "+all.length+'">'+caps+"</div>"+
-      (wait.length?'<ul class="v2l-due">'+wait.map(function(d){var l=d.due?left(d.due):null;
-        return '<li><button type="button" data-act="open" data-id="'+d.id+'" id="v2l-w-'+d.id+'"><span><b>'+esc(d.n)+"</b><small>الإصدار "+d.v+(l?" · "+l[0]:"")+'</small></span><em class="'+(l?l[1]:"ok")+'">اقرأ وأقرّ</em></button></li>'}).join("")+"</ul>":
-        '<p class="v2l-alldone">'+IC.ok+"أقررت بجميع المستندات المطلوبة.</p>")+"</section>"}
+    /* redesign 2026-11-30 (Mohamed: «مش عجبانى» on the white/striped bars): the headline says what is still asked of him,
+       a thin line shows how far he is (his word on the first try: «مبالغ فيه اوى», so no ring, big figures or filled chips), and the waiting documents sit beside it as rows with their deadline, so the card has no empty half */
+    var n=wait.length,cnt=n===1?"مستند واحد":n===2?"مستندان":n<=10?n+" مستندات":n+" مستندًا";
+    var ring='<div class="v2l-bar2" role="img" aria-label="أقررت بـ '+done.length+" من "+all.length+'"><i style="width:'+Math.round(done.length/all.length*100)+'%"></i></div>';
+    return '<section class="v2l-ack'+(n?"":" v2l-ack-ok")+'" aria-label="إقراراتك"><div class="v2l-ah"><div><span>إقرارات القراءة</span><h2>'+(n?cnt+" بانتظار إقرارك":"أقررت بجميع المستندات المطلوبة")+
+      "</h2><p>أقررت بـ "+done.length+" من "+all.length+"</p>"+ring+"</div></div>"+
+      (n?'<ul class="v2l-due">'+wait.map(function(d){var l=d.due?left(d.due):null;
+        return '<li><button type="button" data-act="open" data-id="'+d.id+'" id="v2l-w-'+d.id+'"><span><b>'+esc(d.n)+"</b><small>الإصدار "+d.v+" · اقرأ وأقرّ</small></span>"+
+          (l?'<em class="'+l[1]+'">'+l[0]+"</em>":"")+'<svg class="v2l-go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button></li>'}).join("")+"</ul>":"")+"</section>"}
 
   function render(){var f=document.activeElement&&document.activeElement.id;
     /* Live's layout he liked (2026-11-30): categories in a side list beside the documents, search and a grid/list switch above them */
