@@ -269,3 +269,4 @@ html[data-theme=light] .v2r-kc-1 .v2r-tic{color:#B07A4A}html[data-theme=light] .
 html[data-theme=light] .v2r-kc::before{background-image:radial-gradient(rgba(8,52,59,.10) 1px,transparent 1.2px)}
 html[data-theme=light] .v2r-kc-0::before{background-image:radial-gradient(rgba(255,255,255,.2) 1px,transparent 1.2px)}
 html[data-theme=light] .v2r-kc::after{border-color:rgba(8,52,59,.08);box-shadow:none}
+.v2r-klb{font-style:normal;font-size:12.5px;color:rgb(var(--sb-muted));margin-bottom:2px}.v2r-kc-0 .v2r-klb{color:rgba(255,255,255,.8)}

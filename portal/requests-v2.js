@@ -14,21 +14,21 @@
   var q=location.search,BAL=12, /* = the dashboard's REQ-1043 (14 before its 2 approved days) */
     MINE=[
       {no:"REQ-1052",type:"إجازة",at:"2026-11-29 09:40",st:"قيد الإجراء",d:{kind:"سنوية",from:"2026-12-14",to:"2026-12-18",days:5},why:"سفر عائلي إلى صلالة."},
-      {no:"REQ-1049",type:"سلفة",at:"2026-11-24 11:05",st:"قيد الإجراء",d:{amount:400,months:4},why:"رسوم دراسية للأبناء.",lead:{ok:true,at:"2026-11-24 15:20"}},
+      {no:"REQ-1049",type:"سلفة",at:"2026-11-24 11:05",st:"قيد الإجراء",d:{amount:50,months:1},why:"رسوم دراسية للأبناء.",lead:{ok:true,at:"2026-11-24 15:20"}},
       {no:"REQ-1043",type:"إجازة",at:"2026-11-16 11:20",st:"معتمد",d:{kind:"سنوية",from:"2026-11-26",to:"2026-11-27",days:2},why:"ظرف شخصي.",lead:{ok:true,at:"2026-11-16 14:02"}},
       {no:"REQ-1038",type:"انصراف مبكر",at:"2026-11-09 08:30",st:"معتمد",d:{date:"2026-11-09",time:"13:00"},why:"موعد في المستشفى.",lead:{ok:true,at:"2026-11-09 08:55"}},
-      {no:"REQ-1031",type:"سلفة",at:"2026-10-28 10:10",st:"مرفوض",d:{amount:900,months:3},why:"صيانة السيارة.",lead:{ok:true,at:"2026-10-28 13:00"},hr:{ok:false,at:"2026-10-29 09:15",note:"المبلغ يتجاوز الحد المسموح به، ويمكن تقديم طلب بمبلغ أقل."}},
+      {no:"REQ-1031",type:"سلفة",at:"2026-10-28 10:10",st:"مرفوض",d:{amount:150,months:2},why:"صيانة السيارة.",lead:{ok:true,at:"2026-10-28 13:00"},hr:{ok:false,at:"2026-10-29 09:15",note:"المبلغ يتجاوز الحد المسموح به، ويمكن تقديم طلب بمبلغ أقل."}},
       {no:"REQ-1027",type:"إجازة",at:"2026-10-20 16:00",cancelAt:"2026-10-20 18:30",st:"ملغى",d:{kind:"طارئة",from:"2026-10-21",to:"2026-10-21",days:1},why:"ظرف عائلي."}],
     TEAM=[
       {no:"REQ-1051",name:"عمر فاروق",type:"إجازة",at:"2026-11-28 13:25",st:"قيد الإجراء",d:{kind:"سنوية",from:"2026-12-07",to:"2026-12-09",days:3,bal:11},why:"حضور زفاف أحد الأقارب."},
-      {no:"REQ-1054",name:"ريم البلوشي",type:"سلفة",at:"2026-11-29 12:40",st:"قيد الإجراء",d:{amount:300,months:3},why:"مصاريف علاج طارئة."},
+      {no:"REQ-1054",name:"ريم البلوشي",type:"سلفة",at:"2026-11-29 12:40",st:"قيد الإجراء",d:{amount:50,months:1},why:"مصاريف علاج طارئة."},
       {no:"REQ-1050",name:"ريم البلوشي",type:"انصراف مبكر",at:"2026-11-28 08:10",st:"قيد الإجراء",d:{date:"2026-11-30",time:"14:00"},why:"مراجعة جهة حكومية."},
-      {no:"REQ-1045",name:"عمر فاروق",type:"سلفة",at:"2026-11-19 10:00",st:"معتمد",d:{amount:250,months:2},why:"مصاريف طارئة.",lead:{ok:true,at:"2026-11-19 12:30"},hr:{ok:true,at:"2026-11-20 09:00"}}],
+      {no:"REQ-1045",name:"عمر فاروق",type:"سلفة",at:"2026-11-19 10:00",st:"معتمد",d:{amount:60,months:1},why:"مصاريف طارئة.",lead:{ok:true,at:"2026-11-19 12:30"},hr:{ok:true,at:"2026-11-20 09:00"}}],
     /* advances the direct managers approved, from the whole company, waiting for HR */
     HRQ=[
-      {no:"REQ-1047",name:"سالم الريامي",dep:"خدمات ما بعد البيع",type:"سلفة",at:"2026-11-26 10:15",st:"قيد الإجراء",d:{amount:500,months:5},why:"تجديد عقد السكن.",lead:{ok:true,at:"2026-11-26 13:40"}},
-      {no:"REQ-1044",name:"شيماء الهنائية",dep:"مبيعات العذيبة",type:"سلفة",at:"2026-11-22 09:00",st:"قيد الإجراء",d:{amount:200,months:2},why:"تجهيز المنزل قبل انتقال الأسرة.",lead:{ok:true,at:"2026-11-22 11:10"}},
-      {no:"REQ-1040",name:"أحمد الشحي",dep:"مبيعات المعبيلة",type:"سلفة",at:"2026-11-15 08:30",st:"معتمد",d:{amount:300,months:3},why:"إصلاح السيارة.",lead:{ok:true,at:"2026-11-15 10:00"},hr:{ok:true,at:"2026-11-16 09:20"}}],
+      {no:"REQ-1047",name:"سالم الريامي",dep:"خدمات ما بعد البيع",type:"سلفة",at:"2026-11-26 10:15",st:"قيد الإجراء",d:{amount:80,months:2},why:"تجديد عقد السكن.",lead:{ok:true,at:"2026-11-26 13:40"}},
+      {no:"REQ-1044",name:"شيماء الهنائية",dep:"مبيعات العذيبة",type:"سلفة",at:"2026-11-22 09:00",st:"قيد الإجراء",d:{amount:50,months:1},why:"تجهيز المنزل قبل انتقال الأسرة.",lead:{ok:true,at:"2026-11-22 11:10"}},
+      {no:"REQ-1040",name:"أحمد الشحي",dep:"مبيعات المعبيلة",type:"سلفة",at:"2026-11-15 08:30",st:"معتمد",d:{amount:50,months:1},why:"إصلاح السيارة.",lead:{ok:true,at:"2026-11-15 10:00"},hr:{ok:true,at:"2026-11-16 09:20"}}],
     ROLE=window.SB_ROLE||"emp",LEAD=ROLE==="lead",HR=ROLE==="hr",TODAY="2026-11-30";
   if(/[?&]reqs=0/.test(q)){MINE=[];TEAM=[];HRQ=[]}
   if(/[?&]reqs=long/.test(q))MINE.unshift({no:"REQ-1053",type:"إجازة",at:"2026-11-30 07:50",st:"قيد الإجراء",d:{kind:"سنوية",from:"2026-12-20",to:"2027-01-03",days:15},why:"إجازة سنوية طويلة لزيارة الأهل خارج السلطنة، مع ترتيب تسليم المهام الجارية لزميل من الفريق نفسه قبل السفر بأسبوع كامل."});
@@ -54,7 +54,9 @@
   console.assert(days(1)==="يوم واحد"&&days(5)==="5 أيام"&&days(11)==="11 يومًا"&&dmy("2026-12-14")==="14 ديسمبر"&&range("2026-12-20","2027-01-03")==="20 ديسمبر 2026 – 3 يناير 2027"&&ago("2026-11-28 08:10")==="منذ يومين"&&inst({amount:10,months:3})===3);
   /* a request at a glance (design pass 2026-11-30): what it is, its one figure (days / amount / time), then the details */
   function head(r){var d=r.d;return r.type==="إجازة"?["إجازة "+d.kind,days(d.days),range(d.from,d.to)]:
-    r.type==="سلفة"?["سلفة",omr(d.amount),"على "+months(d.months)+" · القسط "+omr(inst(d))+" شهريًا"]:["انصراف مبكر",t12(d.time),dmy(d.date)]}
+    r.type==="سلفة"?["سلفة",omr(d.amount),plan(d)]:["انصراف مبكر",t12(d.time),dmy(d.date)]}
+  /* how it is paid back: one deduction or monthly instalments (a typical advance is 50 OMR, one month; Mohamed 2026-11-30: 400 is a loan) */
+  function plan(d){return d.months===1?"تُخصم مرة واحدة من الراتب":"على "+(d.months===2?"شهرين":months(d.months))+" · القسط "+omr(inst(d))+" شهريًا"}
   /* annual days not yet asked for: the balance minus annual leave still waiting for a decision */
   function free(){return Math.max(0,BAL-MINE.filter(function(r){return r.type==="إجازة"&&r.st==="قيد الإجراء"&&r.d.kind==="سنوية"}).reduce(function(t,r){return t+r.d.days},0))}
   /* where a request stands: the step that waits, or the outcome */
@@ -113,17 +115,22 @@
   function nextLeave(){var up=MINE.filter(function(r){return r.type==="إجازة"&&(r.st==="قيد الإجراء"||r.st==="معتمد")&&r.d.from>=TODAY}).sort(function(a,b){return a.d.from<b.d.from?-1:1})[0];
     return up?'<p class="v2r-next">'+IC.leave+"<span>إجازتك القادمة <b>"+range(up.d.from,up.d.to)+"</b> · "+stLabel(up)+"</span></p>":""}
   /* hero: one card per kind, each answering «where do I stand with this?» before asking (Mohamed picked it from three, 2026-11-30) */
-  var NAMES=["طلب إجازة","طلب سلفة","انصراف مبكر"];
-  /* 3: one card per kind, each answering «where do I stand with this?» before asking */
+  var NAMES=["طلب إجازة","طلب سلفة","طلب انصراف مبكر"],TITLES=["الإجازة السنوية","السلفة","الانصراف المبكر"];
+  /* each card says what its big number means first (Mohamed 2026-11-30: «الكلام المكتوب مش مدى المعنى الصح»):
+     leave = days left this year, advance = the request in progress and the salary it comes off, early leave = uses this month */
   function hero3(){var fr=free(),wait=BAL-fr,taken=YEAR-BAL,adv=MINE.filter(function(r){return r.type==="سلفة"&&r.st==="قيد الإجراء"})[0],
-      early=MINE.filter(function(r){return r.type==="انصراف مبكر"&&r.st==="معتمد"&&r.d.date.slice(0,7)===TODAY.slice(0,7)});
-    function seg(c,n){return n?'<i class="'+c+'" style="flex:'+n+'"></i>':""}
+      mon=MON[+TODAY.slice(5,7)-1],next=MON[(+TODAY.slice(5,7))%12],
+      early=MINE.filter(function(r){return r.type==="انصراف مبكر"&&r.st==="معتمد"&&r.d.date.slice(0,7)===TODAY.slice(0,7)}),n=early.length;
+    function seg(c,x){return x?'<i class="'+c+'" style="flex:'+x+'"></i>':""}
+    function lb(t){return '<em class="v2r-klb">'+t+"</em>"}
     var ctx=[
-      '<b class="v2r-kfig">'+fr+"</b><span>"+freeWord(fr)+" من "+YEAR+'</span><div class="v2r-bar v2r-bar-s" aria-hidden="true">'+seg("f",fr)+seg("w",wait)+seg("t",taken)+"</div>"+(wait?"<small>"+days(wait)+" بانتظار الاعتماد</small>":""),
-      adv?'<b class="v2r-kfig">'+omr(adv.d.amount)+"</b><span>سلفة "+stLabel(adv)+"</span><small>القسط "+omr(inst(adv.d))+" لمدة "+months(adv.d.months)+"</small>":'<b class="v2r-kfig">12</b><span>شهرًا حدًا أقصى للأقساط</span><small>لا توجد سلفة قائمة</small>',
-      '<b class="v2r-kfig">'+early.length+"</b><span>"+(early.length===1?"مرة واحدة هذا الشهر":early.length===2?"مرتان هذا الشهر":"مرات هذا الشهر")+"</span>"+(early.length?"<small>آخرها "+dmy(early[0].d.date)+"</small>":"")];
+      lb("المتبقي لك هذا العام")+'<b class="v2r-kfig">'+fr+"</b><span>"+(fr===1?"يوم":fr===2?"يومان":fr<=10?"أيام":"يومًا")+" من أصل "+YEAR+' يومًا</span><div class="v2r-bar v2r-bar-s" aria-hidden="true">'+seg("f",fr)+seg("w",wait)+seg("t",taken)+"</div>"+
+        (wait?"<small>"+days(wait)+" محجوزة في طلب بانتظار الاعتماد</small>":""),
+      adv?lb("طلبك الحالي")+'<b class="v2r-kfig">'+omr(adv.d.amount)+"</b><span>"+stLabel(adv)+"</span><small>"+(adv.d.months===1?"تُخصم من راتب "+next:plan(adv.d))+"</small>":
+        lb("لا توجد سلفة قائمة")+"<span>يمكنك طلب سلفة تُخصم من راتبك.</span>",
+      lb("استخدمته في "+mon)+'<b class="v2r-kfig">'+n+"</b><span>"+(n===0?"لم تستخدمه هذا الشهر":n===1?"مرة واحدة":n===2?"مرتان":n+" مرات")+"</span>"+(n?"<small>آخرها يوم "+dmy(early[0].d.date)+"</small>":"")];
     return '<div class="v2r-h3" role="group" aria-label="طلب جديد">'+KINDS.map(function(k,i){
-      return '<div class="v2r-kc v2r-kc-'+i+'"><div class="v2r-kt"><span class="v2r-tic">'+KI[k]+"</span><b>"+(k==="إجازة"?"الإجازة السنوية":k)+'</b></div><div class="v2r-kx">'+ctx[i]+"</div>"+
+      return '<div class="v2r-kc v2r-kc-'+i+'"><div class="v2r-kt"><span class="v2r-tic">'+KI[k]+"</span><b>"+TITLES[i]+'</b></div><div class="v2r-kx">'+ctx[i]+"</div>"+
         '<button type="button" class="v2r-kb" id="v2r-new-'+i+'" data-act="new" data-k="'+k+'">'+IC.plus+NAMES[i]+"</button></div>"}).join("")+"</div>"+(nextLeave()?'<div class="v2r-h3n">'+nextLeave()+"</div>":"")}
   function render(){var y=scrollY,f=document.activeElement&&document.activeElement.id;
     var tabs=TABS.length>1;
