@@ -316,3 +316,8 @@ html:not([data-theme=light]) .v2r-ti{color:#70CDDD}
 .v2r-seen:hover{background:color-mix(in srgb,#0A8BA0 22%,transparent)}
 html:not([data-theme=light]) .v2r-seen{color:#8ED8E5;background:rgba(112,205,221,.12)}
 html:not([data-theme=light]) .v2r-seen:hover{background:rgba(112,205,221,.2)}
+/* third pass (Mohamed: «هل انت راضى»): one column set for every row, so names, details, statuses and actions line up */
+.v2r-all li{grid-template-columns:36px minmax(0,230px) minmax(0,1fr) 190px 150px;gap:18px}
+.v2r-all li>.v2r-st{justify-self:start}
+.v2r-all li>.v2r-seen,.v2r-all li>.v2r-aa{justify-self:end}
+@media (max-width:900px){.v2r-all li{grid-template-columns:36px minmax(0,1fr) auto}.v2r-all li>.v2r-seen,.v2r-all li>.v2r-aa{grid-column:2/-1;justify-self:start}.v2r-all li>span:empty{display:none}}

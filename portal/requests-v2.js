@@ -127,9 +127,9 @@
       '<div class="v2r-kf" role="group" aria-label="نوع الطلب">'+[["","الكل"]].concat(KINDS.map(function(k){return [k,k]})).map(function(k){
         var n=list.filter(function(r){return !k[0]||r.type===k[0]}).length;return '<button type="button" data-act="kind" data-v="'+k[0]+'" aria-pressed="'+(f===k[0])+'">'+k[1]+" <small>"+n+"</small></button>"}).join("")+"</div>"+
       (shown.length?'<ul class="v2r-all">'+shown.map(function(r){var h=head(r);
-        return '<li><span class="v2r-ai">'+KI[r.type]+'</span><span class="v2r-aw"><b>'+esc(r.name)+"</b><small>"+esc(r.dep||"")+'</small></span><span class="v2r-ad"><b>'+h[0]+" · "+h[1]+"</b><small>"+h[2]+'</small></span><span class="v2r-st v2r-st-'+stCls(r)+'">'+stLabel(r)+'</span>'+
+        return '<li><span class="v2r-ai">'+KI[r.type]+'</span><span class="v2r-aw"><b>'+esc(r.name)+"</b><small>"+esc(r.dep||"")+" · قُدّم "+dmy(r.at)+'</small></span><span class="v2r-ad"><b>'+h[0]+" · "+h[1]+"</b><small>"+h[2]+'</small></span><span class="v2r-st v2r-st-'+stCls(r)+'">'+stLabel(r)+'</span>'+
           (toSee(r)?'<button type="button" class="v2r-seen" data-act="seen" data-no="'+r.no+'" id="v2r-s-'+r.no+'">'+IC.eye+"تأكيد الاطلاع</button>":
-           r.seen?'<small class="v2r-aa">'+IC.ok+"اطّلعت · "+dmy(r.seen)+"</small>":'<small class="v2r-aa">'+dmy(r.at)+"</small>")+"</li>"}).join("")+"</ul>":
+           r.seen?'<small class="v2r-aa">'+IC.ok+"اطّلعت · "+dmy(r.seen)+"</small>":"<span></span>")+"</li>"} /* the date sits under the name; the last column is HR's action */).join("")+"</ul>":
         '<p class="v2r-none">لا توجد طلبات من هذا النوع.</p>')}
   var TABS=[["mine","طلباتي"]].concat(LEAD?[["team","طلبات فريقي"]]:[],HR?[["hr","سلف الموظفين"],["all","طلبات الموظفين"]]:[]);
   function pend(t){return t==="team"?TEAM.filter(function(r){return mine4(r,"team")}).length:t==="hr"?HRQ.filter(function(r){return mine4(r,"hr")}).length:t==="all"?everyone().filter(toSee).length:0}
