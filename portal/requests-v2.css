@@ -321,3 +321,10 @@ html:not([data-theme=light]) .v2r-seen:hover{background:rgba(112,205,221,.2)}
 .v2r-all li>.v2r-st{justify-self:start}
 .v2r-all li>.v2r-seen,.v2r-all li>.v2r-aa{justify-self:end}
 @media (max-width:900px){.v2r-all li{grid-template-columns:36px minmax(0,1fr) auto}.v2r-all li>.v2r-seen,.v2r-all li>.v2r-aa{grid-column:2/-1;justify-self:start}.v2r-all li>span:empty{display:none}}
+/* logic pass 2026-12-01: the advance button rests while one advance waits; cancelled requests fold away */
+.v2r-kb[disabled]{opacity:.45;cursor:not-allowed}
+.v2r-off{margin-top:18px}
+.v2r-off summary{cursor:pointer;width:max-content;padding:6px 2px;font-size:14px;color:rgb(var(--sb-muted))}
+.v2r-off summary small{margin-inline-start:4px}
+.v2r-off[open] summary{margin-bottom:10px}
+.v2r-off summary:focus-visible{outline:2px solid #70CDDD;outline-offset:2px;border-radius:6px}

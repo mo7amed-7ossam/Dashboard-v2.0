@@ -90,16 +90,11 @@
   function card(r,team){var open=S.open===r.no,h=head(r);
     return '<li class="v2r-item'+(open?" v2r-open":"")+'"><button type="button" class="v2r-row" id="v2r-o-'+r.no+'" data-act="open" data-no="'+r.no+'" aria-expanded="'+open+'">'+
       (team?'<span class="v2r-ki v2r-av" aria-hidden="true">'+esc(r.name.charAt(0))+"</span>":'<span class="v2r-ki">'+KI[r.type]+"</span>")+'<span class="v2r-main">'+(team?'<b class="v2r-who">'+esc(r.name)+(r.dep?" <small>"+esc(r.dep)+"</small>":"")+"</b>":"")+
-      '<span class="v2r-tl"><span class="v2r-t">'+h[0]+'</span><span class="v2r-st v2r-st-'+stCls(r)+'">'+stLabel(r)+"</span>"+dots(r)+"</span>"+
+      '<span class="v2r-tl"><span class="v2r-t">'+h[0]+'</span><span class="v2r-st v2r-st-'+stCls(r)+'">'+stLabel(r)+"</span></span>"+
       '<span class="v2r-sub">'+h[2]+'</span><small><bdi dir="ltr">'+r.no+"</bdi> · قُدّم "+dmy(r.at)+" ("+ago(r.at)+")</small></span>"+
       '<span class="v2r-fig">'+h[1]+"</span>"+IC.chev+"</button>"+
       (open?'<div class="v2r-det"><p class="v2r-why"><span>السبب</span>'+esc(r.why)+"</p>"+(team&&r.d.bal!=null?'<p class="v2r-why"><span>رصيده من الإجازة السنوية</span>'+days(r.d.bal)+(r.d.kind==="سنوية"?" · بعد الطلب: "+(r.d.bal>=r.d.days?after(r.d.bal-r.d.days):"الرصيد لا يكفي"):"")+"</p>":"")+path(r)+
         (mine4(r,team)?(team==="see"?'<div class="v2r-acts"><button type="button" class="v2r-btn" data-act="seen" data-no="'+r.no+'" id="v2r-s-'+r.no+'">'+IC.eye+"تأكيد الاطلاع</button></div>":decide(r)):!team&&r.st==="قيد الإجراء"&&!step(r)[1]?'<div class="v2r-acts"><button type="button" class="v2r-ghost" id="v2r-c-'+r.no+'" data-act="cancel" data-no="'+r.no+'">إلغاء الطلب</button></div>':"")+"</div>":"")+"</li>"}
-  /* the path in one glance: قُدّم, then the one decision */
-  function dots(r){var st=[["قُدّم",{ok:true}],step(r)];
-    var prev=true,ended=r.st!=="قيد الإجراء";
-    return '<span class="v2r-dots" aria-hidden="true">'+st.map(function(x,i){var d=x[1],c=d?(d.ok?"ok":"no"):(prev&&!ended?"now":"");prev=!!(d&&d.ok);
-      return (i?"<i class=\"v2r-ln"+(c==="ok"||c==="no"?" v2r-ln-on":"")+"\"></i>":"")+'<i class="v2r-dt '+c+'" title="'+x[0]+'"></i>'}).join("")+"</span>"}
   /* the reason is asked only after «رفض» (Mohamed 2026-11-30: «ملاحظة الرفض تنطلب بعد الرفض مش قبله»); approving needs no note */
   function decide(r){var e=S.err[r.no],no=r.no;
     if(!S.rej[no])return '<div class="v2r-dec"><div class="v2r-acts"><button type="button" class="v2r-btn" data-act="approve" data-no="'+no+'">'+IC.ok+'موافقة</button><button type="button" class="v2r-ghost v2r-danger" id="v2r-rj-'+no+'" data-act="rejask" data-no="'+no+'">رفض</button></div></div>';
@@ -107,8 +102,10 @@
       (e?'<p class="v2r-err" id="v2r-ne-'+no+'" role="alert">'+e+"</p>":"")+'<div class="v2r-acts"><button type="button" class="v2r-btn v2r-danger-btn" data-act="reject" data-no="'+no+'">تأكيد الرفض</button><button type="button" class="v2r-ghost" data-act="rejback" data-no="'+no+'">رجوع</button></div></div>'}
   function group(title,list,team,past){return list.length?'<h3 class="v2r-h">'+title+" <small>"+list.length+'</small></h3><ul class="v2r-list'+(past?" v2r-past":"")+'">'+list.map(function(r){return card(r,team)}).join("")+"</ul>":""}
   function nil(t,s){return '<div class="v2r-nil"><span>'+IC.leave+"</span><b>"+t+"</b><p>"+s+"</p></div>"}
-  function mine(){var open=MINE.filter(function(r){return r.st==="قيد الإجراء"}),past=MINE.filter(function(r){return r.st!=="قيد الإجراء"});
-    return MINE.length?group("قيد الإجراء",open)+group("الطلبات السابقة",past,0,1):nil("لا توجد طلبات بعد","الطلبات التي تقدّمها تظهر هنا مع حالتها ومسار اعتمادها.")}
+  function mine(){var open=MINE.filter(function(r){return r.st==="قيد الإجراء"}),past=MINE.filter(function(r){return r.st!=="قيد الإجراء"&&r.st!=="ملغى"}),
+      off=MINE.filter(function(r){return r.st==="ملغى"});
+    return MINE.length?group("قيد الإجراء",open)+group("الطلبات السابقة",past,0,1)+
+      (off.length?'<details class="v2r-off"><summary>طلبات ألغيتها <small>'+off.length+'</small></summary><ul class="v2r-list v2r-past">'+off.map(function(r){return card(r)}).join("")+"</ul></details>":""):nil("لا توجد طلبات بعد","الطلبات التي تقدّمها تظهر هنا مع حالتها ومسار اعتمادها.")}
   function inbox(list,mode,none,noneTxt){var open=list.filter(function(r){return mine4(r,mode)}),rest=list.filter(function(r){return !mine4(r,mode)});
     return list.length?group("بانتظار قرارك",open,mode)+group("قرارات سابقة",rest,mode,1):nil(none,noneTxt)}
   function team(){return inbox(TEAM,"team","لا توجد طلبات من فريقك","طلبات أعضاء فريقك تصل إليك هنا لتوافق عليها أو ترفضها.")}
@@ -151,7 +148,7 @@
   /* hero, second pass (Mohamed 2026-11-30: «السكشن دا يجى منه تصميم افضل»): one filled card holds the balance and the three
      actions, so asking sits beside what can be asked. The 30 capsules became one proportional bar (free · waiting · used),
      the legend carries the numbers, and the next leave is named under it. */
-  function nextLeave(){var up=MINE.filter(function(r){return r.type==="إجازة"&&(r.st==="قيد الإجراء"||r.st==="معتمد")&&r.d.from>=TODAY}).sort(function(a,b){return a.d.from<b.d.from?-1:1})[0];
+  function nextLeave(){var up=MINE.filter(function(r){return r.type==="إجازة"&&r.st==="معتمد"&&r.d.from>=TODAY}).sort(function(a,b){return a.d.from<b.d.from?-1:1})[0];
     /* inside the leave card, as its last line (Mohamed 2026-11-30: the chip under the cards «تصميمها غير مناسب داخل الصفحه») */
     return up?'<small class="v2r-knext">القادمة <b>'+range(up.d.from,up.d.to)+"</b> · "+stLabel(up)+"</small>":""}
   /* hero: one card per kind, each answering «where do I stand with this?» before asking (Mohamed picked it from three, 2026-11-30) */
@@ -164,20 +161,24 @@
     function seg(c,x){return x?'<i class="'+c+'" style="flex:'+x+'"></i>':""}
     function lb(t){return '<em class="v2r-klb">'+t+"</em>"}
     var ctx=[
-      lb("المتبقي لك هذا العام")+'<b class="v2r-kfig">'+fr+"</b><span>"+(fr===1?"يوم":fr===2?"يومان":fr<=10?"أيام":"يومًا")+" من أصل "+YEAR+' يومًا</span><div class="v2r-bar v2r-bar-s" aria-hidden="true">'+seg("f",fr)+seg("w",wait)+seg("t",taken)+"</div>"+
-        (nextLeave()||(wait?"<small>"+days(wait)+" محجوزة في طلب بانتظار الاعتماد</small>":"")),
-      adv?lb("طلبك الحالي")+'<b class="v2r-kfig">'+omr(adv.d.amount)+"</b><span>"+stLabel(adv)+"</span><small>"+(adv.d.months===1?"تُخصم من راتب "+next:plan(adv.d))+"</small>":
+      /* Mohamed 2026-12-01 (logic pass): the big figure is what can be asked for now; the balance and the days held by a pending
+         request are said under it, and the pending request itself lives only in «قيد الإجراء» below */
+      lb("المتاح لك الآن")+'<b class="v2r-kfig">'+fr+"</b><span>"+(fr===1?"يوم":fr===2?"يومان":fr<=10?"أيام":"يومًا")+' تقدر تطلبها</span><div class="v2r-bar v2r-bar-s" aria-hidden="true">'+seg("f",fr)+seg("w",wait)+seg("t",taken)+"</div>"+
+        "<small>رصيدك "+days(BAL)+" من "+YEAR+(wait?"، منها "+days(wait)+" في طلب بانتظار القرار":"")+"</small>"+(nextLeave()||""),
+      adv?lb("لديك سلفة قيد المراجعة")+'<b class="v2r-kfig">'+omr(adv.d.amount)+"</b><span>"+stLabel(adv)+"</span><small>تقدر تطلب سلفة جديدة بعد قرار طلبك الحالي.</small>":
         lb("لا توجد سلفة قائمة")+"<span>يمكنك طلب سلفة تُخصم من راتبك.</span>",
       lb("استخدمته في "+mon)+'<b class="v2r-kfig">'+n+"</b><span>"+(n===0?"لم تستخدمه هذا الشهر":n===1?"مرة واحدة":n===2?"مرتان":n+" مرات")+"</span>"+(n?"<small>آخرها يوم "+dmy(early[0].d.date)+"</small>":"")];
     return '<div class="v2r-h3" role="group" aria-label="طلب جديد">'+KINDS.map(function(k,i){
       return '<div class="v2r-kc v2r-kc-'+i+'"><div class="v2r-kt"><span class="v2r-tic">'+KI[k]+"</span><b>"+TITLES[i]+'</b></div><div class="v2r-kx">'+ctx[i]+"</div>"+
-        '<button type="button" class="v2r-kb" id="v2r-new-'+i+'" data-act="new" data-k="'+k+'">'+IC.plus+NAMES[i]+"</button></div>"}).join("")+"</div>"}
+        '<button type="button" class="v2r-kb" id="v2r-new-'+i+'" data-act="new" data-k="'+k+'"'+(i===1&&adv?" disabled":"")+">"+IC.plus+NAMES[i]+"</button></div>"}).join("")+"</div>"}
   function render(){var y=scrollY,f=document.activeElement&&document.activeElement.id;
     var tabs=TABS.length>1;
-    sec.innerHTML=(S.tab==="mine"?hero3():"")+
+    /* the tabs come first and only what is under them changes (Mohamed 2026-12-01: «التوجل بيشقلب شكل الشاشه»):
+       the three kind cards belong to «طلباتي», so they sit inside its panel */
+    sec.innerHTML=
       (tabs?'<div class="v2r-tabs" role="tablist" aria-label="الطلبات">'+TABS.map(function(t){var on=S.tab===t[0],n=pend(t[0]);
         return '<button type="button" role="tab" id="v2r-t-'+t[0]+'" aria-controls="v2r-panel" aria-selected="'+on+'" tabindex="'+(on?0:-1)+'" data-act="tab" data-t="'+t[0]+'">'+t[1]+(n?" <i>"+n+"</i>":"")+"</button>"}).join("")+"</div>":"")+
-      '<div class="v2r-body" id="v2r-panel"'+(tabs?' role="tabpanel" aria-labelledby="v2r-t-'+S.tab+'"':"")+">"+(S.tab==="team"?team():S.tab==="work"?work():S.tab==="all"?all():mine())+"</div>";
+      '<div class="v2r-body" id="v2r-panel"'+(tabs?' role="tabpanel" aria-labelledby="v2r-t-'+S.tab+'"':"")+">"+(S.tab==="team"?team():S.tab==="work"?work():S.tab==="all"?all():hero3()+mine())+"</div>";
     scrollTo(0,y);if(f){var el=document.getElementById(f);if(el)el.focus()}}
   render();
 
