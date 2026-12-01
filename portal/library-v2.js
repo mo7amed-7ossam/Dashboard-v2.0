@@ -80,9 +80,12 @@
     /* fourth pass 2026-11-30 (Mohamed: «عايزه ابسطططططط»): a plain card, no gradient. Title and «7 من 9», one progress bar,
        and one line naming what is still waiting (each name opens it); the grid below already marks them «بانتظار إقرارك» */
     var n=wait.length,pc=Math.round(done.length/all.length*100);
-    return '<section class="v2l-ack" aria-label="إقرارات القراءة"><div class="v2l-ah"><h2>إقرارات القراءة</h2><p><b>'+done.length+"</b> من "+all.length+"</p></div>"+
+    return '<section class="v2l-ack" aria-label="إقرارات القراءة"><div class="v2l-ah"><h2>إقرارات القراءة</h2><p><b>'+done.length+"</b> من "+all.length+(all.length<=10?" مستندات":" مستندًا")+"</p></div>"+
       '<div class="v2l-pb" role="progressbar" aria-label="المستندات التي أقررت بها" aria-valuemin="0" aria-valuemax="'+all.length+'" aria-valuenow="'+done.length+'"><i style="width:'+pc+'%"></i></div>'+
-      '<p class="v2l-dh">'+(n?"بانتظار إقرارك: "+wait.map(function(d){return '<button type="button" data-act="open" data-id="'+d.id+'" id="v2l-w-'+d.id+'">'+esc(d.n)+"</button>"}).join("، "):"أقررت بجميع المستندات المطلوبة.")+"</p></section>"}
+      /* fifth pass (Mohamed: «لسه محتاج»): each waiting document is its own chip with its deadline, late ones in red */
+      (n?'<div class="v2l-dh"><span>بانتظار إقرارك</span><ul>'+wait.map(function(d){var l=d.due?left(d.due):null;
+        return '<li><button type="button" class="v2l-dc v2l-dc-'+(l?l[1]:"ok")+'" data-act="open" data-id="'+d.id+'" id="v2l-w-'+d.id+'"><b>'+esc(d.n)+"</b><small>"+(l?l[0]:"الإصدار "+d.v)+"</small></button></li>"}).join("")+"</ul></div>":
+        '<p class="v2l-dh v2l-alldone">'+IC.ok+"أقررت بجميع المستندات المطلوبة.</p>")+"</section>"}
 
   function render(){var f=document.activeElement&&document.activeElement.id;
     /* Live's layout he liked (2026-11-30): categories in a side list beside the documents, search and a grid/list switch above them */
