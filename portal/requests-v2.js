@@ -119,7 +119,7 @@
   function toSee(r){return r.type!=="سلفة"&&r.st==="معتمد"&&!r.seen}
   function offToday(r){return r.st==="معتمد"&&(r.type==="إجازة"?r.d.from<=TODAY&&TODAY<=r.d.to:r.type==="انصراف مبكر"&&r.d.date===TODAY)}
   /* the page per role (Mohamed 2026-12-01: «راجع الصفحه على كل المستخدمين و خليك منطقى»): each role opens on its own work;
-     the employee's own requests and the three kind cards live in «طلباتي», the last tab for a manager or HR */
+     the employee's own requests and the three kind cards live in «طلباتي», always the first tab */
   function arow(r,act){var h=head(r);
     return '<li><span class="v2r-ai">'+KI[r.type]+'</span><span class="v2r-aw"><b>'+esc(r.name)+"</b><small>"+esc(r.dep||"")+" · قُدّم "+dmy(r.at)+'</small></span><span class="v2r-ad"><b>'+h[0]+" · "+h[1]+"</b><small>"+h[2]+"</small></span>"+
       '<span class="v2r-st v2r-st-'+stCls(r)+'">'+stLabel(r)+"</span>"+
@@ -140,11 +140,9 @@
     return '<div class="v2r-kf" role="group" aria-label="نوع الطلب">'+[["","الكل"]].concat(KINDS.map(function(k){return [k,k]})).map(function(k){
         var n=list.filter(function(r){return !k[0]||r.type===k[0]}).length;return '<button type="button" data-act="kind" data-v="'+k[0]+'" aria-pressed="'+(f===k[0])+'">'+k[1]+" <small>"+n+"</small></button>"}).join("")+"</div>"+
       (shown.length?'<ul class="v2r-all">'+shown.map(function(r){return arow(r,0)}).join("")+"</ul>":'<p class="v2r-none">لا توجد طلبات من هذا النوع.</p>')}
-  var TABS=LEAD?[["team","طلبات فريقي"],["mine","طلباتي"]]:HR?[["work","مطلوب منك"],["all","كل الطلبات"],["mine","طلباتي"]]:[["mine","طلباتي"]];
+  /* the person's own requests first, then what waits for them (Mohamed 2026-12-01: «الفريق اهم من الشخص نفسه ؟») */
+  var TABS=[["mine","طلباتي"]].concat(LEAD?[["team","طلبات فريقي"]]:HR?[["work","مطلوب منك"],["all","كل الطلبات"]]:[]);
   S.tab=TABS[0][0];
-  /* the page heading follows the role: a manager or HR opens on other people's requests, not only their own */
-  (function(){var h=document.querySelector("main h1"),p=h&&h.parentElement.querySelector("p");if(!h||!(LEAD||HR))return;
-    h.textContent="الطلبات";if(p)p.textContent=LEAD?"طلبات فريقك بانتظار قرارك، وطلباتك أنت.":"السلف بانتظار قرارك، والإجازات والانصراف للاطلاع، وطلباتك أنت."})();
   function pend(t){return t==="team"?TEAM.filter(function(r){return mine4(r,"team")}).length:t==="work"?HRQ.filter(function(r){return mine4(r,"hr")}).length+everyone().filter(toSee).length:0}
 
   /* the annual entitlement as one capsule per day: taken, waiting for a decision, still free (sample: 30 a year) */
