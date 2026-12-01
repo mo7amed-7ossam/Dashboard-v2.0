@@ -73,8 +73,8 @@
     /* today's clock-in sits in the title row, apart from the month's numbers (Mohamed 2026-11-28: «غير مكانها») */
     var h='<div class="v2p-head"><h3 class="'+T.h3+'">أداؤك في '+esc(d.month)+'</h3><span class="v2p-in">'+svg(IC.att,"")+
         (d.checkin==="off"?"اليوم عطلة":d.checkin?"بدأت دوامك اليوم "+t12(d.checkin):"لم تسجّل حضورك اليوم بعد")+"</span></div>"+
-      '<div class="'+T.st+'" data-st="'+st+'"><i class="'+T.dot+'"></i><span>'+(rated?grade(d.score):"لم يكتمل تقييمك بعد")+"</span></div>"+
-      '<p class="'+T.p+'">'+(rated?d.score+" من 100 · "+next(d.score)+".":"ستظهر أرقامك هنا بعد أول أسبوع عمل.")+"</p>"+
+      '<div class="'+T.st+'" data-st="'+st+'"><i class="'+T.dot+'"></i><span>'+(rated?grade(d.score):"أهلًا بك")+"</span></div>"+ /* unrated: one short word on one line, as the card's big word (Mohamed 2026-12-01: «محتاجه ظبطه») */
+      '<p class="'+T.p+'">'+(rated?d.score+" من 100 · "+next(d.score)+".":"لم يكتمل تقييمك بعد، ويظهر هنا بعد أول أسبوع عمل.")+"</p>"+
       '<ul class="'+T.ul+'">'+(rated&&d.rank?line(IC.rank,"ترتيبك على مستوى الشركة",place(d.rank)):"")+items.map(function(i){return line(IC[i.k]||IC.file,esc(i.n),val(i))}).join("")+
         "</ul>"+
       /* the button opens the employee's own profile page, so it is named for where it goes (Mohamed 2026-11-28:
