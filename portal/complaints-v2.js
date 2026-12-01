@@ -15,10 +15,10 @@
     "SH-4770":{kind:"شكوى",cat:"بيئة العمل",at:"3 نوفمبر 2026",st:"مغلقة",x:"لا توجد مواقف كافية للموظفين في فرع صلالة.",reply:"تم الاتفاق مع إدارة المبنى على 6 مواقف إضافية تبدأ من 15 نوفمبر."},
     "SH-4812":{kind:"مقترح",cat:"بيئة العمل",at:"19 نوفمبر 2026",st:"جديدة",x:"أقترح تخصيص ساعة أسبوعية لتدريب فريق المبيعات على منتجات OPPEIN الجديدة قبل وصولها للمعارض.",named:1}};
   var STEPS=["جديدة","قيد المراجعة","مغلقة"],STX={"جديدة":"وصلت، ولم تُفتح بعد","قيد المراجعة":"تتابعها الموارد البشرية","مغلقة":"انتهت متابعتها"};
-  var q=location.search,KEY="sb-compl-mine",mine;
+  var q=location.search,NEW=window.SB_ROLE==="new",KEY="sb-compl-mine"+(NEW?"-new":""),mine; /* a newly activated account keeps its own list, empty at first (Mohamed 2026-12-01) */
   /* mockup only: what this device sent stands in for the server's answer to its code */
   try{mine=JSON.parse(localStorage.getItem(KEY)||"null");var own=JSON.parse(localStorage.getItem(KEY+"-db")||"{}");for(var c in own)DB[c]=own[c]}catch(e){}
-  if(!mine)mine=["SH-4812","SH-4796","SH-4770"]; /* sample: three sent from this device */
+  if(!mine)mine=NEW?[]:["SH-4812","SH-4796","SH-4770"]; /* sample: three sent from this device */
   if(/[?&]mine=0/.test(q))mine=[];
   function save(code){try{localStorage.setItem(KEY,JSON.stringify(mine));var own=JSON.parse(localStorage.getItem(KEY+"-db")||"{}");own[code]=DB[code];localStorage.setItem(KEY+"-db",JSON.stringify(own))}catch(e){}}
   function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
