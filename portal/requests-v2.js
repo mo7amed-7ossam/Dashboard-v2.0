@@ -138,9 +138,21 @@
         var n=list.filter(function(r){return !k[0]||r.type===k[0]}).length;return '<button type="button" data-act="kind" data-v="'+k[0]+'" aria-pressed="'+(f===k[0])+'">'+k[1]+" <small>"+n+"</small></button>"}).join("")+"</div>"+
       (shown.length?'<ul class="v2r-all">'+shown.map(function(r){return arow(r,0)}).join("")+"</ul>":'<p class="v2r-none">لا توجد طلبات من هذا النوع.</p>')}
   /* the person's own requests first, then what waits for them (Mohamed 2026-12-01: «الفريق اهم من الشخص نفسه ؟») */
-  var TABS=[["mine","طلباتي"]].concat(LEAD?[["team","طلبات فريقي"]]:HR?[["work","مطلوب منك"],["all","كل الطلبات"]]:[]);
-  S.tab=TABS[0][0];
-  function pend(t){return t==="team"?TEAM.filter(function(r){return mine4(r,"team")}).length:t==="work"?HRQ.filter(function(r){return mine4(r,"hr")}).length+everyone().filter(toSee).length:0}
+  /* no tabs (Mohamed 2026-12-01: «التصميم مبقاش لذيذ… اتخلى عن موضوع التابس»): the page is the person's own requests;
+     a manager or HR gets one line above the cards — what waits for them — that opens their work in a side sheet */
+  var WORK=LEAD||HR;S.sheet=null;
+  function waitingFor(){var a=LEAD?TEAM.filter(function(r){return mine4(r,"team")}):HRQ.filter(function(r){return mine4(r,"hr")}),
+      b=HR?everyone().filter(toSee):[];return {dec:a,see:b,all:a.concat(b)}}
+  function workBar(){var w=waitingFor(),n=w.all.length,names=w.all.slice(0,3).map(function(r){return '<i aria-hidden="true">'+esc(r.name.charAt(0))+"</i>"}).join("");
+    var sub=LEAD?(n?w.dec.length+" من فريقك بانتظار قرارك":"لا شيء من فريقك بانتظارك"):
+      (n?[w.dec.length?(w.dec.length===1?"سلفة واحدة":w.dec.length===2?"سلفتان":w.dec.length+" سلف")+" بانتظار قرارك":"",w.see.length?w.see.length+" للاطلاع":""].filter(Boolean).join(" · "):"لا شيء بانتظارك");
+    return '<section class="v2r-wb'+(n?"":" v2r-wb-0")+'" aria-label="طلبات بانتظارك"><span class="v2r-wbi">'+(n?'<span class="v2r-wbn">'+names+"</span>":IC.ok)+'</span>'+
+      '<div><b>'+(LEAD?"طلبات فريقك":"طلبات الموظفين")+(n?" <em>"+n+"</em>":"")+"</b><small>"+sub+"</small></div>"+
+      '<button type="button" class="v2r-btn" id="v2r-wb" data-act="sheet" data-v="'+(LEAD?"team":"work")+'">'+(n?"راجعها":"عرض")+"</button></section>"}
+  function sheet(){if(!S.sheet)return "";var t=S.sheet==="team"?["طلبات فريقك",team()]:S.sheet==="all"?["كل طلبات الموظفين",all()]:["طلبات الموظفين",work()];
+    return '<dialog class="v2r-sheet" id="v2r-sheet" aria-labelledby="v2r-sh-t"><header>'+(S.sheet==="all"?'<button type="button" class="v2r-x" data-act="sheet" data-v="work" aria-label="رجوع">'+IC.chev+"</button>":"")+
+      '<h2 id="v2r-sh-t">'+t[0]+'</h2><button type="button" class="v2r-x" data-act="unsheet" aria-label="إغلاق">'+IC.x+'</button></header><div class="v2r-shb">'+t[1]+
+      (S.sheet==="work"?'<button type="button" class="v2r-ghost v2r-allbtn" data-act="sheet" data-v="all">كل طلبات الموظفين</button>':"")+"</div></dialog>"}
 
   /* the annual entitlement as one capsule per day: taken, waiting for a decision, still free (sample: 30 a year) */
   /* the big figure is what can still be asked for (Mohamed 2026-11-30: 12 beside «متاح 7» read as a contradiction) */
@@ -171,14 +183,9 @@
     return '<div class="v2r-h3" role="group" aria-label="طلب جديد">'+KINDS.map(function(k,i){
       return '<div class="v2r-kc v2r-kc-'+i+'"><div class="v2r-kt"><span class="v2r-tic">'+KI[k]+"</span><b>"+TITLES[i]+'</b></div><div class="v2r-kx">'+ctx[i]+"</div>"+
         '<button type="button" class="v2r-kb" id="v2r-new-'+i+'" data-act="new" data-k="'+k+'"'+(i===1&&adv?" disabled":"")+">"+IC.plus+NAMES[i]+"</button></div>"}).join("")+"</div>"}
-  function render(){var y=scrollY,f=document.activeElement&&document.activeElement.id;
-    var tabs=TABS.length>1;
-    /* the tabs come first and only what is under them changes (Mohamed 2026-12-01: «التوجل بيشقلب شكل الشاشه»):
-       the three kind cards belong to «طلباتي», so they sit inside its panel */
-    sec.innerHTML=
-      (tabs?'<div class="v2r-tabs" role="tablist" aria-label="الطلبات">'+TABS.map(function(t){var on=S.tab===t[0],n=pend(t[0]);
-        return '<button type="button" role="tab" id="v2r-t-'+t[0]+'" aria-controls="v2r-panel" aria-selected="'+on+'" tabindex="'+(on?0:-1)+'" data-act="tab" data-t="'+t[0]+'">'+t[1]+(n?" <i>"+n+"</i>":"")+"</button>"}).join("")+"</div>":"")+
-      '<div class="v2r-body" id="v2r-panel"'+(tabs?' role="tabpanel" aria-labelledby="v2r-t-'+S.tab+'"':"")+">"+(S.tab==="team"?team():S.tab==="work"?work():S.tab==="all"?all():hero3()+mine())+"</div>";
+  function render(){var y=scrollY,f=document.activeElement&&document.activeElement.id,old=sec.querySelector(".v2r-shb"),sy=old?old.scrollTop:0;
+    sec.innerHTML=(WORK?workBar():"")+'<div class="v2r-body">'+hero3()+mine()+"</div>"+sheet();
+    var d=sec.querySelector("#v2r-sheet");if(d){d.showModal();d.addEventListener("close",function(){if(S.sheet){S.sheet=null;render();var b=document.getElementById("v2r-wb");if(b)b.focus()}});d.querySelector(".v2r-shb").scrollTop=sy}
     scrollTo(0,y);if(f){var el=document.getElementById(f);if(el)el.focus()}}
   render();
 
@@ -252,17 +259,15 @@
     if(k){var i=dlg.querySelector('[aria-describedby="v2r-e-'+k+'"]');if(i)i.focus();return}
     var f=F,nr={no:"REQ-"+(NEXT++),type:f.type,at:nowAt(),st:"قيد الإجراء",why:f.why.trim(),
       d:f.type==="إجازة"?{kind:f.kind,from:f.from,to:f.to,days:f.days}:f.type==="سلفة"?{amount:f.amount,months:f.months}:{date:f.date,time:f.time}};
-    MINE.unshift(nr);S.tab="mine";S.open=nr.no;render();closeForm("v2r-o-"+nr.no);
+    MINE.unshift(nr);S.open=nr.no;render();closeForm("v2r-o-"+nr.no);
     toast("قُدّم طلبك "+nr.no+"، وهو الآن بانتظار المدير المباشر.",function(){MINE=MINE.filter(function(x){return x!==nr});S.open=null})}
 
   sec.addEventListener("input",function(e){var t=e.target;if(t.dataset.note)S.note[t.dataset.note]=t.value});
-  sec.addEventListener("keydown",function(e){var t=e.target;if(t.getAttribute("role")!=="tab"||(e.key!=="ArrowLeft"&&e.key!=="ArrowRight"))return;
-    e.preventDefault();var ids=TABS.map(function(x){return x[0]}),i=ids.indexOf(S.tab),step=e.key==="ArrowLeft"?1:-1; /* RTL: left = next */
-    S.tab=ids[(i+step+ids.length)%ids.length];S.open=null;render();document.getElementById("v2r-t-"+S.tab).focus()});
   sec.addEventListener("click",function(e){var b=e.target.closest("[data-act]");if(!b)return;var a=b.dataset.act,no=b.dataset.no,r;
-    if(a==="tab"){S.tab=b.dataset.t;S.open=null;return render()}
+    if(a==="sheet"){S.sheet=b.dataset.v;S.open=null;render();var h=document.getElementById("v2r-sh-t");if(h){h.tabIndex=-1;h.focus()}return}
+    if(a==="unsheet"){S.sheet=null;render();var wb=document.getElementById("v2r-wb");if(wb)wb.focus();return}
     if(a==="seen"){var x=OTHERS.concat(TEAM,HRQ).filter(function(r){return r.no===b.dataset.no})[0];if(x)x.seen=nowAt();render();
-      if(!e.detail){var n=document.querySelector(".v2r-seen")||document.getElementById("v2r-t-work");if(n)n.focus()}return} /* keyboard only: a mouse click leaves no outline behind */
+      if(!e.detail){var n=document.querySelector(".v2r-seen,[data-act=seen]")||document.getElementById("v2r-sh-t");if(n)n.focus()}return} /* keyboard only: a mouse click leaves no outline behind */
     if(a==="kind"){S.kind=b.dataset.v;render();var k=document.querySelector('[data-act=kind][data-v="'+S.kind+'"]');if(k)k.focus();return}
     if(a==="open"){S.open=S.open===no?null:no;return render()}
     if(a==="new")return openForm(b.dataset.k,b.id);
