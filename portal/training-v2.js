@@ -25,6 +25,7 @@
      me:{seen:[0,1,2],tries:[{id:"a31",score:3,of:3,at:"2026-11-15",dec:"ok"}]}}];
   var TEAM=[{id:"r1",name:"عمر فاروق",t:1,score:2,of:2,tries:1,at:"2026-11-28"},{id:"r2",name:"ريم البلوشي",t:1,score:1,of:2,tries:2,at:"2026-11-29"}];
   if(/[?&]trn=0/.test(q)){T=[];TEAM=[]}
+  if(window.SB_ROLE==="new")T.forEach(function(t){t.me={seen:[],tries:[]};if(t.due)t.due="2026-12-14"}); /* a newly activated account: directed, nothing opened yet */
   var S={tab:TABS[0][0],open:+((/[?&]t=(\d+)/.exec(q)||[])[1]||0),err:"",team:false};
   (function(){var t=T.filter(function(x){return x.id===S.open})[0];if(t)S.tab=t.tab})();
   function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}

@@ -40,6 +40,8 @@
   var ACK_KEY="sb-v2-acked";function acked(){try{return JSON.parse(localStorage.getItem(ACK_KEY)||"{}")}catch(e){return {}}}
   (function(){var a=acked();DOCS.forEach(function(d){var k=d.n+"#"+d.v;if(a[k]&&!d.done)d.done=a[k]})})();
   var doc0=(/(?:^|[?&])doc=(\d+)(?:&|$)/.exec(q)||[])[1];
+  /* a newly activated account (role-v2.js «new»): nothing acknowledged yet, a week to read what is required */
+  if(window.SB_ROLE==="new")DOCS.forEach(function(d){if(d.ack){d.done=null;d.due="2026-12-07"}});
   var S={cat:"",qy:""};
   /* «?cat=اللوائح» from the footer's quick links opens on that category (autopilot 2026-11-30) */
   (function(m){var c=m?decodeURIComponent(m[1]):"";CATS.forEach(function(x){if(x[0]===c)S.cat=c})})(/[?&]cat=([^&]*)/.exec(q)),PDF="static/sample-doc.pdf";
@@ -89,7 +91,7 @@
     if(!k.wait.length)return '<section class="v2l-a2 v2l-a2-ok">'+IC.ok+"<b>أقررت بجميع المستندات المطلوبة"+chip+"</b></section>";
     var f=k.wait[0];
     return '<section class="v2l-a2'+(k.late.length?" v2l-a2-late":"")+'" aria-label="إقرارات القراءة"><span class="v2l-a2i">'+IC.clock+'</span><div><b>'+docsN(k.wait.length)+" بانتظار إقرارك"+chip+"</b><small>"+
-      k.wait.map(function(d){return "«"+esc(d.n)+"» "+(d.due?left(d.due)[0]:"")}).join(" · ")+"</small></div>"+'<button type="button" data-act="open" data-id="'+f.id+'" id="v2l-w-'+f.id+'">ابدأ بـ«'+esc(f.n)+"»</button></section>"}
+      k.wait.slice(0,2).map(function(d){return "«"+esc(d.n)+"» "+(d.due?left(d.due)[0]:"")}).join(" · ")+(k.wait.length>2?" · و"+(k.wait.length===3?"مستند واحد آخر":docsN(k.wait.length-2)+" أخرى"):"")+"</small></div>"+ /* the two most urgent by name, the rest counted (a new account has nine) */'<button type="button" data-act="open" data-id="'+f.id+'" id="v2l-w-'+f.id+'">ابدأ بـ«'+esc(f.n)+"»</button></section>"}
 
   function render(){var f=document.activeElement&&document.activeElement.id;
     /* Live's layout he liked (2026-11-30): categories in a side list beside the documents, search and a grid/list switch above them */

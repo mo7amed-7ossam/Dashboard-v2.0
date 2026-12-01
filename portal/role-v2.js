@@ -1,12 +1,12 @@
 /* Demo role switcher (Mohamed 2026-11-30: «اسويتشر لكل نوع موظف عشان نشوف كل شاشه على حسب نوعية كل موظف»).
    Loaded in <head> before the page scripts, so they read window.SB_ROLE when they render.
-   Roles (agreed 2026-11-30): emp موظف · lead مدير مباشر · hr الموارد البشرية · mgmt الإدارة العليا · pending حساب قيد الموافقة.
+   Roles (agreed 2026-11-30): emp موظف · lead مدير مباشر · hr الموارد البشرية · mgmt الإدارة العليا · pending حساب قيد الموافقة · new حساب جديد التفعيل (Mohamed 2026-12-01: an employee on his first day after HR activates him — employee rights, nothing done yet).
    Rule: every decision on someone's request is taken in the portal (manager, then HR for advances); the dashboard link
    shows only to HR and management. ?role=<code> sets it (and is remembered); the choice lives in localStorage.
    APEX: the role comes from the session (department leader = DEPARTMENTS.TEAM_LEADER_ID; hr/management = USER_ACCOUNTS.ROLE_ID;
    pending = APPROVAL 0); this bar is the demo only. */
 (function(){
-  var ROLES=[["emp","موظف"],["lead","مدير مباشر"],["hr","الموارد البشرية"],["mgmt","الإدارة العليا"],["pending","حساب قيد الموافقة"]],K="sb-v2-role";
+  var ROLES=[["emp","موظف"],["lead","مدير مباشر"],["hr","الموارد البشرية"],["mgmt","الإدارة العليا"],["pending","حساب قيد الموافقة"],["new","حساب جديد التفعيل"]],K="sb-v2-role";
   function ok(r){return ROLES.some(function(x){return x[0]===r})}
   var m=/[?&]role=(\w+)/.exec(location.search),r=m&&ok(m[1])?m[1]:null;
   try{if(r)localStorage.setItem(K,r);else r=localStorage.getItem(K)}catch(e){}

@@ -31,6 +31,7 @@
       {no:"REQ-1040",name:"أحمد الشحي",dep:"مبيعات المعبيلة",type:"سلفة",at:"2026-11-15 08:30",st:"معتمد",d:{amount:50,months:1},why:"إصلاح السيارة.",lead:{ok:true,at:"2026-11-15 10:00"},hr:{ok:true,at:"2026-11-16 09:20"}}],
     ROLE=window.SB_ROLE||"emp",LEAD=ROLE==="lead",HR=ROLE==="hr",TODAY="2026-11-30";
   if(/[?&]reqs=0/.test(q)){MINE=[];TEAM=[];HRQ=[]}
+  if(ROLE==="new"){MINE=[];TEAM=[];HRQ=[];BAL=30} /* a newly activated account: nothing asked yet, the full year ahead */
   if(/[?&]reqs=long/.test(q))MINE.unshift({no:"REQ-1053",type:"إجازة",at:"2026-11-30 07:50",st:"قيد الإجراء",d:{kind:"سنوية",from:"2026-12-20",to:"2027-01-03",days:15},why:"إجازة سنوية طويلة لزيارة الأهل خارج السلطنة، مع ترتيب تسليم المهام الجارية لزميل من الفريق نفسه قبل السفر بأسبوع كامل."});
   var KINDS=["إجازة","سلفة","انصراف مبكر"],LEAVE=["سنوية","مرضية","طارئة"],NEXT=1055; /* mock numbers only go up: an undone request keeps its number */
   var S={tab:"mine",open:null,err:{},note:{},rej:{}};

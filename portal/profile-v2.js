@@ -28,7 +28,7 @@
     nophoto:but({photo:""}),
     long:but({name:"سيف بن راشد بن حمد البلوشي",nameEn:"Saif Bin Rashid Bin Hamad Al Balushi",job:"مسؤول أول متابعة التركيبات والصيانات وخدمة العملاء",
       email:"saif.albalushi@example.com",manager:"حمد بن علي الكندي"})};
-  var q=/[?&]p=(\w+)/.exec(location.search),E=q&&TEST[q[1]]||BASE;
+  var q=/[?&]p=(\w+)/.exec(location.search)||(window.SB_ROLE==="new"?["","new"]:null),E=q&&TEST[q[1]]||BASE; /* role «new» = the «new» file state */
 
   function esc(t){return String(t==null?"":t).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
   var I=function(d){return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+d+"</svg>"};
@@ -98,7 +98,8 @@
     /* Mohamed 2026-11-29 approved six badge types only (log/DECISIONS.md). [type, name, when · why]. APEX: badge types + earned badges tables (not in Dev yet) */
     badges:{now:[["eom","موظف الشهر","نوفمبر 2026 · المرة الثانية هذا العام"],["att","ملتزم بالحضور","نوفمبر 2026 · حضور 96%"]],
       before:[["yrs","سنتان في السندباد","مارس 2026"],["att","ملتزم بالحضور","أكتوبر 2026"],["att","ملتزم بالحضور","سبتمبر 2026"],["eom","موظف الشهر","يونيو 2026"],["att","ملتزم بالحضور","مايو 2026"],["yrs","سنة في السندباد","مارس 2025"]]}};
-  if(q&&q[1]==="new"){X.perf.score=null;X.hist=[];X.badges={now:[],before:[]};X.since="أسبوع";X.acks=X.acks.map(function(a){return {n:a.n,v:a.v,st:"wait",due:a.due}});X.ackDone=0;X.team=[]}
+  if(q&&q[1]==="new"){X.perf.score=null;X.hist=[];X.badges={now:[],before:[]};X.acks=X.acks.map(function(a){return {n:a.n,v:a.v,st:"wait",due:a.due}});X.ackDone=0;X.team=[];
+    X.act=[["اليوم",[["ok","فعّلت حسابك وسجّلت دخولك لأول مرة","8:40 ص"]]]];X.perms={role:"موظف",on:["تقديم الطلبات","الاطلاع على المكتبة والتدريب"],total:16};X.created="1 ديسمبر 2026";X.since="أقل من شهر"}
   /* an acknowledgement made in «المكتبة» (mockup: this browser's «sb-v2-acked», name#version) shows here too */
   (function(){var k={};try{k=JSON.parse(localStorage.getItem("sb-v2-acked")||"{}")}catch(e){}
     X.acks.forEach(function(a){var at=k[a.n+"#"+String(a.v).replace(/\D/g,"")];if(at&&a.st!=="done"){a.st="done";a.at=at.split("-").reverse().map(Number).join(" ").replace(/ (\d+) /,function(m,mo){return " "+["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"][mo-1]+" "});X.ackDone++}})})();
