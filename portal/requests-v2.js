@@ -46,7 +46,7 @@
   function I(d){return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+d+"</svg>"}
   var IC={plus:I('<path d="M12 5v14M5 12h14"/>'),x:I('<path d="M6 6l12 12M18 6 6 18"/>'),ok:I('<path d="m5 12 4 4 10-10"/>'),
     leave:I('<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/>'),cash:I('<rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M7 9v.01M17 15v.01"/>'),
-    exit:I('<path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l5-5-5-5M15 12H4"/>'),clock:I('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'),chev:I('<path d="m6 9 6 6 6-6"/>')};
+    exit:I('<path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l5-5-5-5M15 12H4"/>'),clock:I('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'),chev:I('<path d="m6 9 6 6 6-6"/>'),eye:I('<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/>')};
   var KI={"إجازة":IC.leave,"سلفة":IC.cash,"انصراف مبكر":IC.exit};
   var MON=["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"];
   function dmy(s,yr){var p=String(s).slice(0,10).split("-");return +p[2]+" "+MON[+p[1]-1]+(yr||p[0]!==TODAY.slice(0,4)?" "+p[0]:"")}
@@ -128,7 +128,7 @@
         var n=list.filter(function(r){return !k[0]||r.type===k[0]}).length;return '<button type="button" data-act="kind" data-v="'+k[0]+'" aria-pressed="'+(f===k[0])+'">'+k[1]+" <small>"+n+"</small></button>"}).join("")+"</div>"+
       (shown.length?'<ul class="v2r-all">'+shown.map(function(r){var h=head(r);
         return '<li><span class="v2r-ai">'+KI[r.type]+'</span><span class="v2r-aw"><b>'+esc(r.name)+"</b><small>"+esc(r.dep||"")+'</small></span><span class="v2r-ad"><b>'+h[0]+" · "+h[1]+"</b><small>"+h[2]+'</small></span><span class="v2r-st v2r-st-'+stCls(r)+'">'+stLabel(r)+'</span>'+
-          (toSee(r)?'<button type="button" class="v2r-seen" data-act="seen" data-no="'+r.no+'" id="v2r-s-'+r.no+'">'+IC.ok+"تأكيد الاطلاع</button>":
+          (toSee(r)?'<button type="button" class="v2r-seen" data-act="seen" data-no="'+r.no+'" id="v2r-s-'+r.no+'">'+IC.eye+"تأكيد الاطلاع</button>":
            r.seen?'<small class="v2r-aa">'+IC.ok+"اطّلعت · "+dmy(r.seen)+"</small>":'<small class="v2r-aa">'+dmy(r.at)+"</small>")+"</li>"}).join("")+"</ul>":
         '<p class="v2r-none">لا توجد طلبات من هذا النوع.</p>')}
   var TABS=[["mine","طلباتي"]].concat(LEAD?[["team","طلبات فريقي"]]:[],HR?[["hr","سلف الموظفين"],["all","طلبات الموظفين"]]:[]);
@@ -249,7 +249,8 @@
     S.tab=ids[(i+step+ids.length)%ids.length];S.open=null;render();document.getElementById("v2r-t-"+S.tab).focus()});
   sec.addEventListener("click",function(e){var b=e.target.closest("[data-act]");if(!b)return;var a=b.dataset.act,no=b.dataset.no,r;
     if(a==="tab"){S.tab=b.dataset.t;S.open=null;return render()}
-    if(a==="seen"){var x=OTHERS.concat(TEAM,HRQ).filter(function(r){return r.no===b.dataset.no})[0];if(x)x.seen=nowAt();render();var n=document.getElementById("v2r-t-all");if(n)n.focus();return}
+    if(a==="seen"){var x=OTHERS.concat(TEAM,HRQ).filter(function(r){return r.no===b.dataset.no})[0];if(x)x.seen=nowAt();render();
+      if(!e.detail){var n=document.querySelector(".v2r-seen")||document.getElementById("v2r-t-all");if(n)n.focus()}return} /* keyboard only: a mouse click leaves no outline behind */
     if(a==="kind"){S.kind=b.dataset.v;render();var k=document.querySelector('[data-act=kind][data-v="'+S.kind+'"]');if(k)k.focus();return}
     if(a==="open"){S.open=S.open===no?null:no;return render()}
     if(a==="new")return openForm(b.dataset.k,b.id);

@@ -310,3 +310,9 @@ html:not([data-theme=light]) .v2r-ti{color:#70CDDD}
 .v2r-seen:hover{background:color-mix(in srgb,#0A8BA0 12%,transparent)}.v2r-seen:focus-visible{outline:2px solid #70CDDD;outline-offset:2px}
 .v2r-all li{grid-template-columns:auto minmax(0,1fr) minmax(0,1.4fr) auto 150px}
 @media (max-width:900px){.v2r-all li{grid-template-columns:auto minmax(0,1fr) auto}.v2r-seen{grid-column:2/-1;justify-self:start}}
+/* «تأكيد الاطلاع», second pass (Mohamed: «الزر شكله مش حلو»): a soft filled chip with an eye, no outline */
+.v2r-seen{gap:7px;min-height:32px;padding:0 12px;border:0;border-radius:10px;font-weight:500;color:#0A7F92;background:color-mix(in srgb,#0A8BA0 13%,transparent)}
+.v2r-seen svg{width:15px;height:15px}
+.v2r-seen:hover{background:color-mix(in srgb,#0A8BA0 22%,transparent)}
+html:not([data-theme=light]) .v2r-seen{color:#8ED8E5;background:rgba(112,205,221,.12)}
+html:not([data-theme=light]) .v2r-seen:hover{background:rgba(112,205,221,.2)}
