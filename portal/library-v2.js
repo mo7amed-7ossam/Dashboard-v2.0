@@ -75,17 +75,28 @@
   /* the categories filter what is listed (pressed buttons, not tabs); their numbers follow the search */
   function chips(){var w=S.qy.trim();return '<div class="v2l-cats" role="group" aria-label="التصنيف">'+[["","كل المستندات"]].concat(CATS.map(function(c){return [c[0],c[0]]})).map(function(c,i){
       var n=DOCS.filter(function(d){return (!c[0]||d.c===c[0])&&matches(d,w)}).length;return '<button type="button" id="v2l-k-'+i+'" data-act="cat" data-c="'+c[0]+'" aria-pressed="'+(S.cat===c[0])+'"><i style="--c:'+(c[0]?color(c[0]):"#7C9599")+'"></i>'+c[1]+" <small>"+n+"</small></button>"}).join("")+"</div>"}
-  function summary(){var all=DOCS.filter(function(d){return d.ack}),done=all.filter(function(d){return d.done}),wait=all.filter(waiting).sort(function(a,b){return (a.due||"9")<(b.due||"9")?-1:1});
-    if(!all.length)return "";
-    /* fourth pass 2026-11-30 (Mohamed: «عايزه ابسطططططط»): a plain card, no gradient. Title and «7 من 9», one progress bar,
-       and one line naming what is still waiting (each name opens it); the grid below already marks them «بانتظار إقرارك» */
-    var n=wait.length,pc=Math.round(done.length/all.length*100);
-    return '<section class="v2l-ack" aria-label="إقرارات القراءة"><div class="v2l-ah"><h2>إقرارات القراءة</h2><p><b>'+done.length+"</b> من "+all.length+(all.length<=10?" مستندات":" مستندًا")+"</p></div>"+
-      '<div class="v2l-pb" role="progressbar" aria-label="المستندات التي أقررت بها" aria-valuemin="0" aria-valuemax="'+all.length+'" aria-valuenow="'+done.length+'"><i style="width:'+pc+'%"></i></div>'+
-      /* fifth pass (Mohamed: «لسه محتاج»): each waiting document is its own chip with its deadline, late ones in red */
-      (n?'<div class="v2l-dh"><span>بانتظار إقرارك</span><ul>'+wait.map(function(d){var l=d.due?left(d.due):null;
-        return '<li><button type="button" class="v2l-dc v2l-dc-'+(l?l[1]:"ok")+'" data-act="open" data-id="'+d.id+'" id="v2l-w-'+d.id+'"><b>'+esc(d.n)+"</b><small>"+(l?l[0]:"الإصدار "+d.v)+"</small></button></li>"}).join("")+"</ul></div>":
-        '<p class="v2l-dh v2l-alldone">'+IC.ok+"أقررت بجميع المستندات المطلوبة.</p>")+"</section>"}
+  /* Mohamed 2026-12-01 picked idea 2 of three («فكرة مختلفة خالص» after five passes) and asked «و نسبة اكتمال»:
+     one banner saying what is waiting, one button starting with the most urgent, and the completion ratio beside it */
+  function docsN(n){return n===1?"مستند واحد":n===2?"مستندان":n<=10?n+" مستندات":n+" مستندًا"}
+  console.assert(docsN(2)==="مستندان"&&docsN(5)==="5 مستندات"&&docsN(11)==="11 مستندًا");
+  function ackData(){var all=DOCS.filter(function(d){return d.ack}),done=all.filter(function(d){return d.done}),
+      wait=all.filter(waiting).sort(function(a,b){return (a.due||"9")<(b.due||"9")?-1:1});
+    return {all:all,done:done,wait:wait,late:wait.filter(function(d){return d.due&&left(d.due)[1]==="late"})}}
+  function summary(){var k=ackData();if(!k.all.length)return "";return pcBarOf(k)+banner(k)}
+  function pcBarOf(){var mode=S.pc||"1";return '<div class="v2l-pcs" role="group" aria-label="بدائل نسبة الاكتمال">'+["خط تحت الكارت","شريحة نص","خانات"].map(function(x,i){return '<button type="button" data-act="pc" data-v="'+(i+1)+'" aria-pressed="'+(mode===String(i+1))+'">'+(i+1)+" · "+x+"</button>"}).join("")+"</div>"}
+  function banner(k){
+    var pc=Math.round(k.done.length/k.all.length*100),
+      ratio=""; /* Mohamed 2026-12-01: big number + bar, then a ring, both «مش مناسب» → three ways to pick from (strip above, ?pc=1|2|3) */
+    var mode=S.pc||"1",n=k.done.length,t=k.all.length,
+      _x='<div class="v2l-pcs" role="group" aria-label="بدائل نسبة الاكتمال">'+["خط تحت الكارت","شريحة نص","خانات"].map(function(x,i){return '<button type="button" data-act="pc" data-v="'+(i+1)+'" aria-pressed="'+(mode===String(i+1))+'">'+(i+1)+" · "+x+"</button>"}).join("")+"</div>",
+      line=mode==="1"?'<i class="v2l-pc1" role="img" aria-label="نسبة الاكتمال '+pc+'%"><i style="width:'+pc+'%"></i></i>':"",
+      sub=mode==="1"?" · اكتمل "+pc+"%":"",
+      chip=mode==="2"?' <span class="v2l-pc2">'+pc+"% مكتمل</span>":"",
+      segs=mode==="3"?'<span class="v2l-pc3" role="img" aria-label="أقررت بـ '+n+" من "+t+'">'+Array.apply(null,Array(t)).map(function(_,i){return '<i class="'+(i<n?"on":"")+'"></i>'}).join("")+"<small>"+n+" من "+t+"</small></span>":"";
+    if(!k.wait.length)return '<section class="v2l-a2 v2l-a2-ok">'+IC.ok+"<b>أقررت بجميع المستندات المطلوبة</b>"+ratio+"</section>";
+    var f=k.wait[0];
+    return '<section class="v2l-a2'+(k.late.length?" v2l-a2-late":"")+'" aria-label="إقرارات القراءة"><span class="v2l-a2i">'+IC.clock+'</span><div><b>'+docsN(k.wait.length)+" بانتظار إقرارك"+chip+"</b><small>"+
+      k.wait.map(function(d){return "«"+esc(d.n)+"» "+(d.due?left(d.due)[0]:"")}).join(" · ")+sub+"</small>"+segs+"</div>"+ratio+'<button type="button" data-act="open" data-id="'+f.id+'" id="v2l-w-'+f.id+'">ابدأ بـ«'+esc(f.n)+"»</button>"+line+"</section>"}
 
   function render(){var f=document.activeElement&&document.activeElement.id;
     /* Live's layout he liked (2026-11-30): categories in a side list beside the documents, search and a grid/list switch above them */
@@ -100,6 +111,7 @@
   function toast(m){var t=document.getElementById("v2l-toast")||document.createElement("div");t.id="v2l-toast";t.className="v2l-toast";t.setAttribute("role","status");t.textContent=m;document.body.appendChild(t);clearTimeout(t._h);t._h=setTimeout(function(){t.remove()},5000)}
   sec.addEventListener("input",function(e){if(e.target.id==="v2l-q"){S.qy=e.target.value;refresh()}});
   sec.addEventListener("click",function(e){var b=e.target.closest("[data-act]");if(!b)return;
+    if(b.dataset.act==="pc"){S.pc=b.dataset.v;sec.querySelector("#v2l-sum").innerHTML=summary();document.querySelector('[data-act=pc][data-v="'+S.pc+'"]').focus();return}
     if(b.dataset.act==="view"){S.view=b.dataset.v;render();document.getElementById(b.id).focus();return}
     if(b.dataset.act==="cat"){S.cat=b.dataset.c;var id=b.id;refresh();document.getElementById(id).focus();return}
     if(b.dataset.act==="open")openDoc(+b.dataset.id,b.id)});

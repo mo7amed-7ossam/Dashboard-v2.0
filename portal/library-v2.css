@@ -217,3 +217,28 @@ html:not([data-theme=light]) .v2l-dh .v2l-dc-late small{color:#F2A091}
 .v2l-dh .v2l-dc:hover{border-color:#0A8BA0}
 .v2l-dh .v2l-dc:focus-visible{outline:2px solid #70CDDD;outline-offset:2px}
 .v2l-alldone{display:flex;align-items:center;gap:8px;font-size:13.5px}.v2l-alldone svg{width:16px;height:16px;color:#2E8B57}
+/* 2026-12-01 the acknowledgements banner (idea 2, picked by Mohamed) with its completion ratio */
+/* 2 · banner */
+.v2l-a2{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:16px;align-items:center;padding:16px 18px;border-radius:18px;border:1px solid rgba(176,122,26,.35);background:color-mix(in srgb,#B07A1A 9%,rgb(var(--sb-surface)))}
+.v2l-a2-late{border-color:rgba(214,92,72,.4);background:color-mix(in srgb,#D65C48 9%,rgb(var(--sb-surface)))}
+.v2l-a2i{display:grid;place-items:center;width:42px;height:42px;border-radius:12px;background:rgba(214,92,72,.14);color:#D65C48}.v2l-a2i svg{width:20px;height:20px}
+.v2l-a2 div{display:grid;gap:2px}.v2l-a2 b{font-weight:500;font-size:15px}.v2l-a2 small{font-size:12.5px;color:rgb(var(--sb-muted))}
+.v2l-a2n{display:grid;place-items:center;width:52px;height:52px;border-radius:50%;background:radial-gradient(closest-side,rgb(var(--sb-surface)) 80%,transparent 81%),conic-gradient(#0A8BA0 calc(var(--p)*1%),var(--sb-line2) 0)}
+.v2l-a2n b{font-weight:500;font-size:13px}
+.v2l-a2-ok{grid-template-columns:auto 1fr auto;border-color:rgba(46,139,87,.35);background:color-mix(in srgb,#2E8B57 8%,rgb(var(--sb-surface)))}.v2l-a2-ok svg{width:18px;height:18px;color:#2E8B57}
+@media (max-width:640px){.v2l-a2{grid-template-columns:auto minmax(0,1fr)}.v2l-a2 button{grid-column:1/-1}}
+
+.v2l-a2 button{min-height:40px;padding:0 18px;border-radius:99px;border:0;background:#0A8BA0;color:#fff;font:inherit;font-size:13.5px;cursor:pointer;white-space:nowrap}
+.v2l-a2 button:focus-visible{outline:2px solid #70CDDD;outline-offset:2px}
+.v2l-a2-ok .v2l-a2n{justify-self:end}
+/* 2026-12-01 three ways to show the completion ratio (picker strip above the banner) */
+.v2l-pcs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.v2l-pcs button{min-height:34px;padding:0 14px;border-radius:99px;border:1px dashed var(--sb-line2);background:none;color:rgb(var(--sb-muted));font:inherit;font-size:12.5px;cursor:pointer}
+.v2l-pcs button[aria-pressed=true]{border-style:solid;border-color:#0A8BA0;color:rgb(var(--sb-ink));background:color-mix(in srgb,#0A8BA0 12%,transparent)}
+.v2l-a2{position:relative;overflow:hidden}
+.v2l-pc1{position:absolute;inset-inline:0;bottom:0;height:4px;background:var(--sb-line)}.v2l-pc1>i{display:block;height:100%;background:#0A8BA0}
+.v2l-pc2{display:inline-block;margin-inline-start:10px;padding:2px 10px;border-radius:99px;font-size:12px;font-weight:500;vertical-align:2px;color:#0A8BA0;background:color-mix(in srgb,#0A8BA0 14%,transparent)}
+html:not([data-theme=light]) .v2l-pc2{color:#70CDDD}
+.v2l-pc3{display:flex;align-items:center;gap:4px;margin-top:6px}.v2l-pc3 i{width:18px;height:6px;border-radius:3px;background:var(--sb-line2)}.v2l-pc3 i.on{background:#0A8BA0}
+.v2l-pc3 small{margin-inline-start:8px;font-size:12px;color:rgb(var(--sb-muted))}
+.v2l-a2{grid-template-columns:auto minmax(0,1fr) auto}
