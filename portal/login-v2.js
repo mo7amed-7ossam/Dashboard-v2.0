@@ -98,10 +98,6 @@
     if(p2)p2.placeholder="أعد كتابة كلمة المرور";
     /* the English name is typed left to right, so its example starts at the left edge instead of being cut there */
     var en=$("P9999_NAME_EN");if(en)en.dir="ltr";
-    /* APEX: the show-password text says «كلمة المرور» like the rest of the page (text message of the Password item) */
-    function eyes(){[].forEach.call(document.querySelectorAll(".t-Button--passwordVisibility"),function(b){
-      ["aria-label","title"].forEach(function(a){var v=b.getAttribute(a);if(v)b.setAttribute(a,v.replace("كلمة السر","كلمة المرور"))})});translate()}
-    eyes();window.addEventListener("load",function(){setTimeout(eyes,300)}); /* APEX writes these labels after its own init */
   }
 
   /* language and light/dark buttons, part of the page itself (not the mockup bar). APEX: a small static region in the
@@ -157,6 +153,24 @@
     $("v2-otp-edit").addEventListener("click",function(){clearTimeout(timer);box.hidden=true;su.style.display="block";ph.focus()});
     $("v2-otp-login").addEventListener("click",function(){box.hidden=true;su.style.display="block";$("login-show-btn").click()})}
 
-  function start(){phone();fix();tools();otp();translate()}
+  /* The mockup has no server (2026-12-01). «تسجيل الدخول» opens the home page once both fields are filled; the links under the
+     boxes swap login and sign-up the way Live's dynamic actions did. */
+  function demo(){var login=$("R16285277199468821952"),signup=$("R25423171244784107522");
+    function swap(toSignup){signup.style.display=toSignup?"block":"none";login.style.display=toSignup?"none":"block"}
+    $("register-show-btn").addEventListener("click",function(e){e.preventDefault();swap(true)});
+    $("login-show-btn").addEventListener("click",function(e){e.preventDefault();swap(false)});
+    $("B17549521383157662740").addEventListener("click",function(){
+      var u=$("P9999_USERNAME"),p=$("P9999_PASSWORD"),empty=!u.value.trim()?u:!p.value?p:null;
+      if(empty)empty.focus();else location.href="home-fixed.html"});
+    /* the eye beside a password shows or hides it */
+    [].forEach.call(document.querySelectorAll(".t-Button--passwordVisibility"),function(b){b.addEventListener("click",function(){
+      var i=b.previousElementSibling,show=i.type==="password",t=show?"إخفاء كلمة المرور":"إظهار كلمة المرور";
+      i.type=show?"text":"password";b.firstChild.className="apex-item-icon fa fa-"+(show?"eye":"eye-slash");b.setAttribute("aria-label",t);b.title=t;translate()})})}
+  /* «نسيت كلمة المرور» asks the server on Live (PWD_RESET_*): here any 6 digits but 000000 pass, like the sign-up code */
+  window.apex={server:{process:function(name,d){
+    var r=name==="PWD_RESET_CHECK"?{ok:d.x02!=="000000"}:name==="PWD_RESET_SET"?{ok:true}:{seconds:60};
+    return{then:function(ok){ok(r);return{always:function(f){f()}}}}}}};
+
+  function start(){phone();fix();tools();otp();demo();translate()}
   if(document.body)start();else document.addEventListener("DOMContentLoaded",start);
 })();

@@ -13,28 +13,17 @@ html[data-theme="dark"]{--sb-muted:170 192 196}
 .v2c-f{margin:0 0 18px;padding:0;border:0;min-width:0}
 .v2c-f legend,.v2c-lb{display:block;margin-bottom:8px;font-size:13.5px;color:rgb(var(--sb-muted))}
 /* type: one segmented control; category: chips. Both are radios, so the keyboard and screen readers get them for free */
-.v2c-seg{display:inline-grid;grid-auto-flow:column;gap:4px;padding:4px;border-radius:99px;background:var(--sb-soft)}
-.v2c-seg input,.v2c-chips input,.v2c-name input{position:absolute;opacity:0;pointer-events:none}
-.v2c-seg span{display:block;min-width:96px;padding:8px 18px;border-radius:99px;text-align:center;font-size:14px;cursor:pointer;color:rgb(var(--sb-ink2,var(--sb-ink)))}
-.v2c-seg input:checked+span{background:rgb(var(--sb-surface));color:rgb(var(--sb-ink));box-shadow:0 1px 3px rgba(0,0,0,.12);font-weight:500}
+.v2c-chips input{position:absolute;opacity:0;pointer-events:none}
 .v2c-chips{display:flex;flex-wrap:wrap;gap:8px}
 .v2c-chips span{display:inline-flex;align-items:center;min-height:38px;padding:0 14px;border-radius:99px;border:1px solid var(--sb-line2);font-size:13.5px;cursor:pointer}
 .v2c-chips span:hover{background:var(--sb-soft)}
 .v2c-chips input:checked+span{border-color:#0A8BA0;background:rgba(10,139,160,.12);color:rgb(var(--sb-ink))}
-.v2c-seg input:focus-visible+span,.v2c-chips input:focus-visible+span,.v2c-name input:focus-visible+span{outline:2px solid #70CDDD;outline-offset:2px}
+.v2c-chips input:focus-visible+span{outline:2px solid #70CDDD;outline-offset:2px}
 .v2c-f textarea,.v2c-find input{width:100%;padding:12px 14px;border-radius:16px;border:1px solid var(--sb-line2);background:rgb(var(--sb-surface2,var(--sb-surface)));color:rgb(var(--sb-ink));font:inherit;font-size:14.5px;line-height:1.8;resize:vertical}
 .v2c-f textarea:focus,.v2c-find input:focus{outline:2px solid rgba(112,205,221,.6);outline-offset:0;border-color:transparent}
 .v2c-f textarea[aria-invalid=true]{border-color:#E06C5A}
 .v2c-cnt{display:flex;justify-content:space-between;gap:12px;margin-top:6px;font-size:12px;color:rgb(var(--sb-muted))}
 .v2c-err{margin:8px 0 0;font-size:13px;color:#E06C5A;font-weight:500}
-.v2c-name{position:relative;display:flex;gap:12px;align-items:flex-start;padding:14px 16px;border-radius:16px;background:var(--sb-soft);cursor:pointer}
-.v2c-name>span{display:grid;gap:2px;font-size:14px;padding-inline-start:52px;position:relative}
-.v2c-name>span::before{content:"";position:absolute;inset-inline-start:0;top:1px;width:40px;height:24px;border-radius:99px;background:var(--sb-line2);transition:background .2s}
-.v2c-name>span::after{content:"";position:absolute;inset-inline-start:3px;top:4px;width:18px;height:18px;border-radius:50%;background:#fff;transition:transform .2s}
-.v2c-name input:checked+span::before{background:#0A8BA0}
-.v2c-name input:checked+span::after{transform:translateX(-16px)}
-html[dir=ltr] .v2c-name input:checked+span::after{transform:translateX(16px)}
-.v2c-name small{font-size:12.5px;line-height:1.7;color:rgb(var(--sb-muted))}
 .v2c-row{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-top:18px}
 .v2c-btn,.v2c-ghost{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 20px;border-radius:99px;font-size:14px;font-weight:500;white-space:nowrap;cursor:pointer}
 .v2c-btn{color:#fff;background:#0B7689;border:0}
@@ -85,7 +74,7 @@ html:not([data-theme=light]) .v2c-k-s{color:#8ED8E5}
 .v2c-li small{font-size:12px;color:rgb(var(--sb-muted))}
 .v2c-st{font-size:12px;white-space:nowrap;color:rgb(var(--sb-muted))}
 .v2c-st0{color:#0A8BA0}
-@media (max-width:600px){.v2c-card{padding:18px}.v2c-seg span{min-width:0}.v2c-code bdi{font-size:22px}}
+@media (max-width:600px){.v2c-card{padding:18px}.v2c-code bdi{font-size:22px}}
 
 /* ===== redesign (Claude, 2026-11-30 night): kind and sender as tiles, the follow-up as the one filled card ===== */
 .v2c-kinds,.v2c-who{display:grid;grid-template-columns:1fr 1fr;gap:10px}

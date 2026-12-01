@@ -122,35 +122,8 @@ aside[data-sb="today"]:not(.v2p){visibility:hidden}
 /* PREVIEW ONLY: three other looks for the filled section, once switched by a preview bar. Same markup.
    S = the section. v2e-a is the original and needs nothing. */
 /* v2e-b quiet: the page's own card (surface, hairline) instead of the dark gradient banner; smaller photo and name */
-#R19709543555276522415 .v2e-b{background:rgb(var(--sb-surface));color:rgb(var(--sb-ink));border:1px solid var(--sb-line);box-shadow:none}
-#R19709543555276522415 .v2e-b>div:first-child{display:none}
-#R19709543555276522415 .v2e-b>div:nth-child(3)>span{color:rgb(var(--sb-soft-ink))}
-#R19709543555276522415 .v2e-b>div:nth-child(3)>span>i{background:rgb(var(--sb-soft-ink))}
-#R19709543555276522415 .v2e-b h3{font-size:clamp(26px,2.6vw,36px);font-weight:400}
-#R19709543555276522415 .v2e-b p{color:rgb(var(--sb-muted))}
-#R19709543555276522415 .v2e-b .v2e-q{color:rgb(var(--sb-ink2));border-color:var(--sb-line2)}
-#R19709543555276522415 .v2e-b .v2e-star{box-shadow:0 0 0 6px rgb(var(--sb-surface))}
-#R19709543555276522415 .v2e-b .v2e-go{border:1px solid var(--sb-line2)}
-#R19709543555276522415 .v2e-b .v2e-mo{color:rgb(var(--sb-muted))}
-#R19709543555276522415 .v2e-b>div:last-child{border-color:var(--sb-line)}
-#R19709543555276522415 .v2e-b>div:last-child span{color:rgb(var(--sb-muted))}
 @media (min-width:981px){
-  #R19709543555276522415 .v2e-b>div:nth-child(2){width:140px}
-  #R19709543555276522415 .v2e-b .v2e-ini{font-size:64px}
   /* v2e-d compact strip: one low row, the month beside the label, the button at the end, the reason on one line */
-  #R19709543555276522415 .v2e-d{grid-template-columns:auto minmax(0,1fr);gap:22px;padding:18px 28px}
-  #R19709543555276522415 .v2e-d>div:last-child{display:none}
-  #R19709543555276522415 .v2e-d .v2e-mo{display:inline}
-  #R19709543555276522415 .v2e-d>div:nth-child(2){width:88px;border-radius:22px}
-  #R19709543555276522415 .v2e-d>div:nth-child(2)>:is(span,img){border-radius:18px}
-  #R19709543555276522415 .v2e-d .v2e-ini{font-size:40px}
-  #R19709543555276522415 .v2e-d .v2e-star{width:30px;height:30px;bottom:-8px;inset-inline-end:-8px;box-shadow:0 0 0 4px #08404A}
-  #R19709543555276522415 .v2e-d .v2e-star svg{width:15px;height:15px}
-  #R19709543555276522415 .v2e-d>div:nth-child(3){display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:24px;align-items:center}
-  #R19709543555276522415 .v2e-d>div:nth-child(3)>*{grid-column:1}
-  #R19709543555276522415 .v2e-d>div:nth-child(3)>div{grid-column:2;grid-row:1/span 4;margin:0}
-  #R19709543555276522415 .v2e-d h3{font-size:28px;font-weight:400;margin-top:4px;-webkit-line-clamp:1}
-  #R19709543555276522415 .v2e-d .v2e-q{margin-top:6px;padding:0;border:0;-webkit-line-clamp:1;font-size:14.5px;color:rgba(255,255,255,.75)}
 }
 /* ---------- honours block: «موظف الشهر» beside «الأعلى مبيعًا» (sindbadTop) ----------
    .v2h wraps the two; .v2h-two when there is a top-sales card. The card's dark ground is the banner's own gradient. */
@@ -173,68 +146,15 @@ aside[data-sb="today"]:not(.v2p){visibility:hidden}
 .v2t-n b{font-size:16px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .v2t-n small{font-size:13px;color:rgba(255,255,255,.65);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @media (min-width:981px){
-  #R19709543555276522415 .v2h-two{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr)}
   /* beside the card there is no room for the month column, so the month moves next to the label */
-  #R19709543555276522415 .v2h-two>section:first-child{grid-template-columns:auto minmax(0,1fr);gap:30px;padding:30px 32px}
-  #R19709543555276522415 .v2h-two>section:first-child>div:nth-child(4){display:none}
-  #R19709543555276522415 .v2h-two .v2e-mo{display:inline}
-  #R19709543555276522415 .v2h-two>section:first-child>div:nth-child(2){width:148px}
-  #R19709543555276522415 .v2h-two h3{font-size:clamp(28px,2.8vw,38px)}
 }
 /* PREVIEW look b, quiet: both cards on the page's surface with a hairline (the section side is .v2e-b above) */
-.v2h-b .v2t{color:rgb(var(--sb-ink));background:rgb(var(--sb-surface));border:1px solid var(--sb-line);box-shadow:none}
-.v2h-b .v2t-eb,.v2h-b .v2t li:first-child .v2t-r{color:rgb(var(--sb-soft-ink))}
-.v2h-b .v2t header small,.v2h-b .v2t-n small,.v2h-b .v2t-r{color:rgb(var(--sb-muted))}
-.v2h-b .v2t li+li{border-color:var(--sb-line)}
-.v2h-b .v2t li:first-child .v2t-av{box-shadow:0 0 0 2px rgb(var(--sb-soft-ink))}
 /* PREVIEW looks g and p, the quiet look made richer (v2h-x = what the two share). Still the page's surface, with:
    a soft lime and teal glow in two corners, a lifted edge, the month as a faint mark behind the words, a lighter and
    larger name, the portal's teal button, and gold, silver and bronze medals on the ranks. */
-#R19709543555276522415 .v2h-x>section{border-color:transparent;box-shadow:inset 0 0 0 1px var(--sb-line),0 26px 54px -38px rgba(0,0,0,.65);
-  background:radial-gradient(70% 120% at 100% 0%,rgba(207,221,40,.10),transparent 60%),radial-gradient(60% 130% at 0% 100%,rgba(10,139,160,.18),transparent 62%),rgb(var(--sb-surface))}
-#R19709543555276522415 .v2h-x>.v2e::after{content:attr(data-mo);position:absolute;z-index:-1;inset-inline-end:26px;bottom:4px;pointer-events:none;
-  font-family:Alexandria,"IBM Plex Sans Arabic",system-ui,sans-serif;font-weight:200;font-size:128px;line-height:1;color:rgb(var(--sb-ink));opacity:.055}
-#R19709543555276522415 .v2h-x h3{font-weight:300;font-size:clamp(30px,3vw,42px)}
-#R19709543555276522415 .v2h-x .v2e-q{border-color:rgba(207,221,40,.6)}
-#R19709543555276522415 .v2h-x .v2e-go{background:#0B7689;color:#fff;border-color:transparent}
-#R19709543555276522415 .v2h-x .v2e-go svg{color:#fff}
-.v2h-x .v2t-av{border-radius:50%}
-.v2h-x .v2t-r{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-weight:500;font-size:15px;color:#1B1F22;background:linear-gradient(145deg,#E4E8EB,#9BA5AD)}
-.v2h-x .v2t li:first-child .v2t-r{color:#2A2000;background:linear-gradient(145deg,#F4D98A,#C2952F)}
-.v2h-x .v2t li:nth-child(3) .v2t-r{color:#2B1606;background:linear-gradient(145deg,#E0AE7C,#A9683A)}
-.v2h-x .v2t li:first-child .v2t-av{box-shadow:0 0 0 2px rgb(var(--sb-surface)),0 0 0 4px #D2A93F}
 /* g: the list, with the first on a soft band */
-.v2h-g .v2t li{padding:10px 12px;margin-inline:-12px;border-radius:16px}
-.v2h-g .v2t li+li{border-top:0}
-.v2h-g .v2t li:first-child{background:var(--sb-soft)}
 /* p: a podium, second, first, third; the rank is the step each stands on */
-.v2h-p .v2t ol{grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:auto;align-items:end;gap:10px;padding-top:6px}
-.v2h-p .v2t li{flex-direction:column;gap:8px;padding:0;text-align:center}
-.v2h-p .v2t li+li{border-top:0}
-.v2h-p .v2t li:nth-child(1){order:2}
-.v2h-p .v2t li:nth-child(2){order:1}
-.v2h-p .v2t li:nth-child(3){order:3}
-.v2h-p .v2t-av{order:1;width:58px;height:58px;font-size:22px}
-.v2h-p .v2t li:first-child .v2t-av{width:72px;height:72px;font-size:28px}
-.v2h-p .v2t-n{order:2;width:100%}
-.v2h-p .v2t-n b{font-size:15px}
-.v2h-p .v2t .v2t-r{order:3;width:100%;height:var(--step,40px);border-radius:14px 14px 0 0;font-family:Alexandria,"IBM Plex Sans Arabic",system-ui,sans-serif;font-weight:300;font-size:22px;
-  color:rgb(var(--sb-ink2));background:linear-gradient(180deg,var(--sb-soft),transparent)}
-.v2h-p .v2t li:first-child .v2t-r{--step:70px;color:#D2A93F;background:linear-gradient(180deg,rgba(210,169,63,.22),transparent)}
-.v2h-p .v2t li:nth-child(3) .v2t-r{--step:26px;color:rgb(var(--sb-ink2));background:linear-gradient(180deg,var(--sb-soft),transparent)}
-.v2h-p .v2t{padding-bottom:0}
 /* PREVIEW look d, stacked: the compact strip (.v2e-d above) and under it the three side by side */
-@media (min-width:981px){
-  #R19709543555276522415 .v2h-d{grid-template-columns:minmax(0,1fr);gap:16px}
-  #R19709543555276522415 .v2h-d>section:first-child{padding:18px 28px;gap:22px}
-  #R19709543555276522415 .v2h-d>section:first-child>div:nth-child(2){width:88px}
-  #R19709543555276522415 .v2h-d h3{font-size:28px}
-  .v2h-d .v2t{flex-direction:row;align-items:center;gap:28px;padding:16px 28px}
-  .v2h-d .v2t header{flex-direction:column;align-items:flex-start;gap:4px;flex:none}
-  .v2h-d .v2t ol{grid-template-columns:repeat(3,minmax(0,1fr));gap:0}
-  .v2h-d .v2t li{padding:4px 22px}
-  .v2h-d .v2t li+li{border-top:0;border-inline-start:1px solid rgba(255,255,255,.12)}
-}
 /* ---------- honours block as a poster (.v2k, built by sindbadTop) ----------
    The employee of the month: a large photo and the words beside it, on the banner's own deep teal. The top three:
    tall photo cards with the rank on the photo. Lime is the one accent, as in Live's banner. */

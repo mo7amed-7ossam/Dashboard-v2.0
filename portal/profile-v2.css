@@ -466,10 +466,6 @@ html[data-theme="dark"]{--sb-muted:170 192 196}
 @media (max-width:1250px){.v2p-mt:nth-child(3n+1){border-inline-start:0}}
 @media (max-width:560px){.v2p-mt{border-inline-start:0!important}.v2p-mt:nth-child(odd):not(:last-child){border-inline-end:1px solid var(--sb-line)}}
 /* badges trial (2026-11-29): 1 chips · 2 stacked medals · 3 featured badge. Medals use the portal bronze */
-.v2alt{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 18px;padding:10px 14px;border:2px dashed rgba(112,205,221,.55);border-radius:16px;font-size:14px;color:rgb(var(--sb-muted))}
-.v2alt b{font-weight:500;color:rgb(var(--sb-ink))}
-.v2alt button{min-height:34px;padding:0 14px;border-radius:99px;border:1px solid var(--sb-line);background:none;color:inherit;font:inherit;cursor:pointer}
-.v2alt button[aria-pressed=true]{color:#062A30;background:#70CDDD;border-color:#70CDDD;font-weight:500}
 .v2p-md{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;color:#3B2A12;background:radial-gradient(120% 120% at 30% 20%,#F3D9A4,#C49A5A 60%,#8A6533);box-shadow:0 0 0 3px rgb(var(--sb-surface))}
 .v2p-md svg{width:18px!important;height:18px!important}
 .v2p-md:not(.v2p-md-now){color:rgb(var(--sb-muted));background:rgb(var(--sb-bg))}

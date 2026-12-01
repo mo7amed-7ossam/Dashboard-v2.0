@@ -80,7 +80,7 @@
   /* Look (Mohamed 2026-11-28): the layout kept («التقسيمه الحاليه تمام»), the story on a soft card («بطاقات هادئه تمام»),
      the other stories beside it without one («بس عمود الاخبار يبقى من غير»). Two other looks (magazine, brand band)
      were shown with a picker bar and dropped. */
-  var CUR=PAGE,TODAY="28 نوفمبر 2026";
+  var CUR=PAGE;
   /* reading time, from the word count at about 180 Arabic words a minute */
   function mins(t){var n=Math.max(1,Math.round(((t||"").trim().split(/\s+/).length)/180));return n===1?"دقيقة قراءة":n===2?"دقيقتان للقراءة":n<=10?n+" دقائق للقراءة":n+" دقيقة للقراءة"}
   console.assert(mins("a b")==="دقيقة قراءة"&&mins(Array(400).join("x "))==="دقيقتان للقراءة");

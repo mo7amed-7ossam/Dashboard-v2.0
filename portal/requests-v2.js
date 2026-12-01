@@ -109,7 +109,6 @@
   /* the annual entitlement as one capsule per day: taken, waiting for a decision, still free (sample: 30 a year) */
   /* the big figure is what can still be asked for (Mohamed 2026-11-30: 12 beside «متاح 7» read as a contradiction) */
   var YEAR=30;
-  function freeWord(n){return n===1?"يوم متاح":n===2?"يومان متاحان":n>=3&&n<=10?"أيام متاحة":"يومًا متاحًا"}
   /* hero, second pass (Mohamed 2026-11-30: «السكشن دا يجى منه تصميم افضل»): one filled card holds the balance and the three
      actions, so asking sits beside what can be asked. The 30 capsules became one proportional bar (free · waiting · used),
      the legend carries the numbers, and the next leave is named under it. */

@@ -84,3 +84,6 @@ input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-
 /* the list column was 1fr of a fixed 620px, so short labels left a wide gap before the photo (Mohamed 2026-11-30:
    «المسافه بين اللنكات و الصوره كبيره اوى»): the menu now takes the width its longest label needs */
 .group\/ng>div.absolute{width:auto;grid-template-columns:minmax(220px,max-content) 270px}
+
+/* the page never scrolls sideways on phones: Universal Theme clipped the APEX form that wrapped every page (gone 2026-12-01) */
+@media (max-width:639px){#main{overflow-x:clip}}

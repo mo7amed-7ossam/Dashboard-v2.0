@@ -46,7 +46,6 @@
   console.assert(counts(TEST.done).done===counts(TEST.done).total&&counts(TEST.new).done===0);
   function todo(e){var t=e.docs.filter(function(d){return ST[d.st][2]==="me"&&(d.req||d.st==="rejected")}).map(function(d){return {n:d.n,a:ST[d.st][3],st:d.st}});
     if(e.iban.state==="missing")t.push({n:"رقم الحساب البنكي (IBAN)",a:"إضافة رقم الحساب",st:"missing"});if(e.iban.state==="rejected")t.push({n:"رقم الحساب البنكي (IBAN)",a:"تصحيح رقم الحساب",st:"rejected"});return t}
-  function waiting(e){return e.docs.filter(function(d){return d.st==="pending"}).length+(e.iban.state==="pending"?1:0)}
   function n2(n,one,two,few,many){return n===1?one:n===2?two:n<=10?n+" "+few:n+" "+many}
   console.assert(n2(2,"إجراء واحد","إجراءان","إجراءات","إجراءً")==="إجراءان"&&n2(4,"","","إجراءات","")==="4 إجراءات");
 
