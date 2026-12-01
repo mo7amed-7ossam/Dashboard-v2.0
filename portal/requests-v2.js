@@ -125,7 +125,6 @@
   function everyone(){return OTHERS.concat(TEAM.map(function(x){return Object.assign({dep:"التسويق"},x)}),HRQ).sort(function(a,b){return a.at<b.at?1:-1})}
   /* Mohamed 2026-12-01 «مطلوب يأكد اطلاع بس»: a leave or an early leave the manager approved needs HR's acknowledgement, nothing more */
   function toSee(r){return r.type!=="سلفة"&&r.st==="معتمد"&&!r.seen}
-  function offToday(r){return r.st==="معتمد"&&(r.type==="إجازة"?r.d.from<=TODAY&&TODAY<=r.d.to:r.type==="انصراف مبكر"&&r.d.date===TODAY)}
   /* the page per role (Mohamed 2026-12-01: «راجع الصفحه على كل المستخدمين و خليك منطقى»): each role opens on its own work;
      the employee's own requests and the three kind cards live in «طلباتي», always the first tab */
   function arow(r,act){var h=head(r);
@@ -133,15 +132,9 @@
       '<span class="v2r-st v2r-st-'+stCls(r)+'">'+stLabel(r)+"</span>"+
       (act&&toSee(r)?'<button type="button" class="v2r-seen" data-act="seen" data-no="'+r.no+'" id="v2r-s-'+r.no+'">'+IC.eye+"تأكيد الاطلاع</button>":
        r.seen?'<small class="v2r-aa">'+IC.ok+"اطّلعت · "+dmy(r.seen)+"</small>":toSee(r)?'<small class="v2r-aa">بانتظار اطّلاعك</small>':"<span></span>")+"</li>"}
-  function today(list){var leave=list.filter(function(r){return r.type==="إجازة"&&offToday(r)}),early=list.filter(function(r){return r.type==="انصراف مبكر"&&offToday(r)});
-    /* one person per line, the name kept whole (Mohamed 2026-12-01: a name broke across two lines) */
-    function who(rs,what){return rs.length?'<ul class="v2r-who">'+rs.map(function(r){return "<li><b>"+esc(r.name)+"</b><small>"+what(r)+"</small></li>"}).join("")+"</ul>":'<p>لا أحد</p>'}
-    return '<div class="v2r-today">'+
-      '<section><span class="v2r-ti">'+IC.leave+'</span><div><h3>في إجازة اليوم <i>'+leave.length+"</i></h3>"+who(leave,function(r){return "حتى "+dmy(r.d.to)})+"</div></section>"+
-      '<section><span class="v2r-ti">'+IC.exit+'</span><div><h3>انصراف مبكر اليوم <i>'+early.length+"</i></h3>"+who(early,function(r){return "الساعة "+t12(r.d.time)})+"</div></section></div>"}
-  /* HR · «مطلوب منك»: today at a glance, the advances waiting for HR's decision, then what the managers approved for HR to acknowledge */
+  /* HR · «مطلوب منك»: the advances waiting for HR's decision, then what the managers approved for HR to acknowledge */
   function work(){var list=everyone(),adv=HRQ.filter(function(r){return mine4(r,"hr")}),see=list.filter(toSee);
-    return today(list)+group("سلف بانتظار قرارك",adv,"hr")+
+    return group("سلف بانتظار قرارك",adv,"hr")+ /* «اليوم» boxes removed (Mohamed 2026-12-01: «احذف دول»): the same people are in «بانتظار اطّلاعك» */
       group("بانتظار اطّلاعك",see,"see")+ /* same cards as the advances above (one look for one kind of thing) */
       (adv.length||see.length?"":nil("لا يوجد ما ينتظرك","السلف تصل إليك هنا لتقرر فيها، والإجازات والانصراف التي يعتمدها المديرون لتطّلع عليها."))}
   /* HR · «كل الطلبات»: every employee's request, read only, by type */

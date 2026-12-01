@@ -169,7 +169,6 @@ html:not([data-theme=light]) .v2r-tile-0 .v2r-tic{color:#70CDDD}html:not([data-t
 /* ===== design pass (Claude, 2026-11-30): the request row reads title → figure → details; past requests step back ===== */
 .v2r-row{grid-template-columns:40px minmax(0,1fr) auto 18px;align-items:center;gap:16px;padding:16px 20px}
 .v2r-main{gap:4px}
-.v2r-who{font-size:14px;color:rgb(var(--sb-muted))}.v2r-who small{font-weight:400}
 .v2r-tl{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}
 .v2r-tl .v2r-t{font-size:15.5px;font-weight:500;line-height:1.4}
 .v2r-tl .v2r-st{padding:3px 10px;font-size:12px}
@@ -286,12 +285,6 @@ html[data-theme=light] .v2r-kc::after{border-color:rgba(8,52,59,.08);box-shadow:
 /* inline-flex dropped the spaces around the figure («القسط الشهري:25ر.ع») */
 .v2r-calc{display:inline-block}
 /* HR · «طلبات الموظفين» (2026-12-01): who is off today, then every employee's request by type (read only) */
-.v2r-today{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-bottom:18px}
-.v2r-today section{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:start;padding:18px 20px;border-radius:20px;border:1px solid var(--sb-line);background:rgb(var(--sb-surface))}
-.v2r-ti{display:grid;place-items:center;width:40px;height:40px;border-radius:12px;background:color-mix(in srgb,#0A8BA0 14%,transparent);color:#0A8BA0}.v2r-ti svg{width:20px;height:20px}
-html:not([data-theme=light]) .v2r-ti{color:#70CDDD}
-.v2r-today h3{margin:0 0 4px;font-weight:500;font-size:15px}.v2r-today h3 i{font-style:normal;font-weight:400;color:rgb(var(--sb-muted));margin-inline-start:4px}
-.v2r-today p{margin:0;font-size:13px;line-height:1.8;color:rgb(var(--sb-muted))}.v2r-today p b{font-weight:500;color:rgb(var(--sb-ink))}
 .v2r-kf{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
 .v2r-kf button{min-height:36px;padding:0 14px;border-radius:99px;border:1px solid var(--sb-line2);background:none;color:rgb(var(--sb-ink));font:inherit;font-size:13px;cursor:pointer}
 .v2r-kf button small{color:rgb(var(--sb-muted))}.v2r-kf button[aria-pressed=true]{border-color:#0A8BA0;background:color-mix(in srgb,#0A8BA0 12%,transparent)}
@@ -303,8 +296,7 @@ html:not([data-theme=light]) .v2r-ti{color:#70CDDD}
 .v2r-aw,.v2r-ad{display:grid;gap:2px;min-width:0}.v2r-aw b,.v2r-ad b{font-weight:500;font-size:14px}
 .v2r-aw small,.v2r-ad small,.v2r-aa{font-size:12.5px;color:rgb(var(--sb-muted))}
 .v2r-aa{text-align:end}
-@media (max-width:900px){.v2r-today{grid-template-columns:minmax(0,1fr)}
-  .v2r-all li{grid-template-columns:auto minmax(0,1fr) auto;row-gap:6px}.v2r-ad{grid-column:2/-1}.v2r-aa{grid-column:2/-1;text-align:start}}
+@media (max-width:900px){.v2r-all li{grid-template-columns:auto minmax(0,1fr) auto;row-gap:6px}.v2r-ad{grid-column:2/-1}.v2r-aa{grid-column:2/-1;text-align:start}}
 .v2r-seen{display:inline-flex;align-items:center;gap:6px;min-height:34px;padding:0 14px;border-radius:99px;border:1px solid #0A8BA0;background:none;color:inherit;font:inherit;font-size:12.5px;white-space:nowrap;cursor:pointer}
 .v2r-seen svg,.v2r-aa svg{width:14px;height:14px}.v2r-aa svg{display:inline-block;vertical-align:-2px;margin-inline-end:4px;color:#2E8B57}
 .v2r-seen:hover{background:color-mix(in srgb,#0A8BA0 12%,transparent)}.v2r-seen:focus-visible{outline:2px solid #70CDDD;outline-offset:2px}
@@ -343,11 +335,9 @@ html:not([data-theme=light]) .v2r-seen:hover{background:rgba(112,205,221,.2)}
 .v2r-sheet header h2{flex:1;margin:0;font-family:Alexandria,sans-serif;font-weight:400;font-size:20px}.v2r-sheet header h2:focus{outline:none}
 .v2r-sheet header .v2r-x:first-child svg{transform:rotate(90deg)}
 .v2r-shb{flex:1;overflow:auto;padding:18px 20px 28px}
-.v2r-shb .v2r-today{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
 .v2r-shb .v2r-all li{grid-template-columns:36px minmax(0,1fr) auto;row-gap:6px}.v2r-shb .v2r-all li>.v2r-ad{grid-column:2/-1}
 .v2r-shb .v2r-all li>.v2r-aa,.v2r-shb .v2r-all li>.v2r-seen{grid-column:2/-1;justify-self:start}.v2r-shb .v2r-all li>span:empty{display:none}
 .v2r-allbtn{display:block;margin:18px auto 0}
-@media (max-width:640px){.v2r-wb{grid-template-columns:auto minmax(0,1fr)}.v2r-wb .v2r-btn{grid-column:1/-1}.v2r-shb .v2r-today{grid-template-columns:minmax(0,1fr)}}
 /* the request card in the side sheet (2026-12-01) */
 .v2r-slist{display:grid;gap:12px;border:0;background:none}
 .v2r-sc{display:grid;gap:14px;padding:16px;border-radius:20px;border:1px solid var(--sb-line);background:rgb(var(--sb-surface))}
@@ -383,11 +373,4 @@ html:not([data-theme=light]) .v2r-more{color:#70CDDD}
 .v2r-sc .v2r-btn svg{width:15px;height:15px}
 .v2r-scf .v2r-more{margin-inline-end:auto}
 .v2r-scf .v2r-acts{display:flex;gap:6px;margin:0}
-/* «اليوم»: one person per line, lighter boxes in the sheet */
-.v2r-who{margin:6px 0 0;padding:0;list-style:none;display:grid;gap:4px}
-.v2r-who li{display:flex;align-items:baseline;justify-content:space-between;gap:10px;font-size:13px}
-.v2r-who b{font-weight:500;white-space:nowrap}.v2r-who small{font-size:12px;color:rgb(var(--sb-muted));white-space:nowrap}
-.v2r-shb .v2r-today{gap:10px;margin-bottom:14px}
-.v2r-shb .v2r-today section{gap:10px;padding:12px 14px;border-radius:16px}
-.v2r-shb .v2r-ti{width:32px;height:32px;border-radius:10px}.v2r-shb .v2r-ti svg{width:16px;height:16px}
-.v2r-shb .v2r-today h3{font-size:14px;margin:0}
+@media (max-width:640px){.v2r-wb{grid-template-columns:auto minmax(0,1fr)}.v2r-wb .v2r-btn{grid-column:1/-1}}
