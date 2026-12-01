@@ -348,3 +348,46 @@ html:not([data-theme=light]) .v2r-seen:hover{background:rgba(112,205,221,.2)}
 .v2r-shb .v2r-all li>.v2r-aa,.v2r-shb .v2r-all li>.v2r-seen{grid-column:2/-1;justify-self:start}.v2r-shb .v2r-all li>span:empty{display:none}
 .v2r-allbtn{display:block;margin:18px auto 0}
 @media (max-width:640px){.v2r-wb{grid-template-columns:auto minmax(0,1fr)}.v2r-wb .v2r-btn{grid-column:1/-1}.v2r-shb .v2r-today{grid-template-columns:minmax(0,1fr)}}
+/* the request card in the side sheet (2026-12-01) */
+.v2r-slist{display:grid;gap:12px;border:0;background:none}
+.v2r-sc{display:grid;gap:14px;padding:16px;border-radius:20px;border:1px solid var(--sb-line);background:rgb(var(--sb-surface))}
+.v2r-sch{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center}
+.v2r-sch>span:nth-child(2){display:grid;gap:1px}.v2r-sch b{font-weight:500;font-size:15px}.v2r-sch small{font-size:12.5px;color:rgb(var(--sb-muted))}
+.v2r-sc .v2r-av{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;font-size:15px;font-weight:500;color:#fff;background:#0A8BA0}
+.v2r-scb{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 14px;border-radius:14px;background:var(--sb-soft)}
+.v2r-scb .v2r-ki{display:grid;place-items:center;width:38px;height:38px;border-radius:11px;background:rgb(var(--sb-surface));color:#0A8BA0}
+html:not([data-theme=light]) .v2r-scb .v2r-ki{color:#70CDDD}
+.v2r-scb .v2r-ki svg{width:19px;height:19px}
+.v2r-scb>span:nth-child(2){display:grid;gap:2px}.v2r-scb b{font-weight:500;font-size:14.5px}.v2r-scb small{font-size:12.5px;color:rgb(var(--sb-muted))}
+.v2r-scb strong{font-family:Alexandria,sans-serif;font-weight:400;font-size:22px;white-space:nowrap}
+.v2r-scf{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.v2r-more{padding:4px 2px;border:0;background:none;color:#0A8BA0;font:inherit;font-size:13px;cursor:pointer}
+html:not([data-theme=light]) .v2r-more{color:#70CDDD}
+.v2r-more:focus-visible{outline:2px solid #70CDDD;outline-offset:2px;border-radius:6px}
+.v2r-sc .v2r-det{margin:0;padding:0;border:0}
+.v2r-sc .v2r-dec,.v2r-sc>.v2r-acts{margin:0;padding-top:14px;border-top:1px solid var(--sb-line)}
+.v2r-sc .v2r-dec .v2r-acts{margin:0}
+/* the sheet card, lighter (Mohamed: «ضخم شويه»): tighter spacing, smaller avatar, figure and buttons */
+.v2r-slist{gap:10px}
+.v2r-sc{gap:10px;padding:12px 14px;border-radius:16px}
+.v2r-sc .v2r-av{width:32px;height:32px;font-size:13px}
+.v2r-sch{gap:10px}.v2r-sch b{font-size:14px}.v2r-sch small{font-size:12px}
+.v2r-scb{gap:10px;padding:8px 10px;border-radius:12px}
+.v2r-scb .v2r-ki{width:30px;height:30px;border-radius:9px}.v2r-scb .v2r-ki svg{width:16px;height:16px}
+.v2r-scb b{font-size:13.5px}.v2r-scb small{font-size:12px}
+.v2r-scb strong{font-size:17px}
+.v2r-sc .v2r-st{font-size:11.5px}
+.v2r-more{font-size:12.5px}
+.v2r-sc .v2r-dec,.v2r-sc>.v2r-acts{padding-top:10px}
+.v2r-sc .v2r-btn,.v2r-sc .v2r-ghost{min-height:34px;padding:0 14px;font-size:13px}
+.v2r-sc .v2r-btn svg{width:15px;height:15px}
+.v2r-scf .v2r-more{margin-inline-end:auto}
+.v2r-scf .v2r-acts{display:flex;gap:6px;margin:0}
+/* «اليوم»: one person per line, lighter boxes in the sheet */
+.v2r-who{margin:6px 0 0;padding:0;list-style:none;display:grid;gap:4px}
+.v2r-who li{display:flex;align-items:baseline;justify-content:space-between;gap:10px;font-size:13px}
+.v2r-who b{font-weight:500;white-space:nowrap}.v2r-who small{font-size:12px;color:rgb(var(--sb-muted));white-space:nowrap}
+.v2r-shb .v2r-today{gap:10px;margin-bottom:14px}
+.v2r-shb .v2r-today section{gap:10px;padding:12px 14px;border-radius:16px}
+.v2r-shb .v2r-ti{width:32px;height:32px;border-radius:10px}.v2r-shb .v2r-ti svg{width:16px;height:16px}
+.v2r-shb .v2r-today h3{font-size:14px;margin:0}

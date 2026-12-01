@@ -100,7 +100,18 @@
     if(!S.rej[no])return '<div class="v2r-dec"><div class="v2r-acts"><button type="button" class="v2r-btn" data-act="approve" data-no="'+no+'">'+IC.ok+'موافقة</button><button type="button" class="v2r-ghost v2r-danger" id="v2r-rj-'+no+'" data-act="rejask" data-no="'+no+'">رفض</button></div></div>';
     return '<div class="v2r-dec"><label for="v2r-n-'+no+'">سبب الرفض <small>يظهر للموظف مع القرار</small></label><textarea id="v2r-n-'+no+'" rows="2" data-note="'+no+'"'+(e?' aria-invalid="true" aria-describedby="v2r-ne-'+no+'"':"")+">"+esc(S.note[no]||"")+"</textarea>"+
       (e?'<p class="v2r-err" id="v2r-ne-'+no+'" role="alert">'+e+"</p>":"")+'<div class="v2r-acts"><button type="button" class="v2r-btn v2r-danger-btn" data-act="reject" data-no="'+no+'">تأكيد الرفض</button><button type="button" class="v2r-ghost" data-act="rejback" data-no="'+no+'">رجوع</button></div></div>'}
-  function group(title,list,team,past){return list.length?'<h3 class="v2r-h">'+title+" <small>"+list.length+'</small></h3><ul class="v2r-list'+(past?" v2r-past":"")+'">'+list.map(function(r){return card(r,team)}).join("")+"</ul>":""}
+  function group(title,list,team,past){return list.length?'<h3 class="v2r-h">'+title+" <small>"+list.length+'</small></h3><ul class="v2r-list'+(past?" v2r-past":"")+(S.sheet&&team?" v2r-slist":"")+'">'+list.map(function(r){return S.sheet&&team?scard(r,team):card(r,team)}).join("")+"</ul>":""}
+  /* a request in the side sheet (Mohamed 2026-12-01: «حسن شكل الكارد اللى فى اللوحه الجانبيه»): who asked, the request in its own
+     block with its figure, then the status and the decision right on the card; the reason and the path open on demand */
+  function scard(r,team){var h=head(r),open=S.open===r.no,act=mine4(r,team);
+    return '<li class="v2r-sc'+(open?" v2r-open":"")+'"><div class="v2r-sch"><span class="v2r-av" aria-hidden="true">'+esc(r.name.charAt(0))+'</span><span><b>'+esc(r.name)+"</b><small>"+esc(r.dep||"")+"</small></span><small>"+ago(r.at)+"</small></div>"+
+      '<div class="v2r-scb"><span class="v2r-ki">'+KI[r.type]+'</span><span><b>'+h[0]+"</b><small>"+h[2]+'</small></span><strong>'+h[1]+"</strong></div>"+
+      '<div class="v2r-scf"><span class="v2r-st v2r-st-'+(act?"wait":stCls(r))+'">'+(act?(team==="see"?"بانتظار اطّلاعك":"بانتظار قرارك"):stLabel(r))+'</span><button type="button" class="v2r-more" id="v2r-o-'+r.no+'" data-act="open" data-no="'+r.no+'" aria-expanded="'+open+'">'+(open?"إخفاء التفاصيل":"التفاصيل")+"</button>"+
+        /* the decision sits on the same line; only «رفض» unfolds the reason box below */
+        (act&&!S.rej[r.no]?(team==="see"?'<span class="v2r-acts"><button type="button" class="v2r-btn" data-act="seen" data-no="'+r.no+'" id="v2r-s-'+r.no+'">'+IC.eye+"تأكيد الاطلاع</button></span>":
+          '<span class="v2r-acts"><button type="button" class="v2r-ghost v2r-danger" id="v2r-rj-'+r.no+'" data-act="rejask" data-no="'+r.no+'">رفض</button><button type="button" class="v2r-btn" data-act="approve" data-no="'+r.no+'">'+IC.ok+"موافقة</button></span>"):"")+"</div>"+
+      (open?'<div class="v2r-det"><p class="v2r-why"><span>السبب</span>'+esc(r.why)+"</p>"+(r.d.bal!=null?'<p class="v2r-why"><span>رصيده من الإجازة السنوية</span>'+days(r.d.bal)+"</p>":"")+path(r)+"</div>":"")+
+      (act&&S.rej[r.no]?decide(r):"")+"</li>"}
   function nil(t,s){return '<div class="v2r-nil"><span>'+IC.leave+"</span><b>"+t+"</b><p>"+s+"</p></div>"}
   function mine(){var open=MINE.filter(function(r){return r.st==="قيد الإجراء"}),past=MINE.filter(function(r){return r.st!=="قيد الإجراء"&&r.st!=="ملغى"}),
       off=MINE.filter(function(r){return r.st==="ملغى"});
@@ -123,10 +134,11 @@
       (act&&toSee(r)?'<button type="button" class="v2r-seen" data-act="seen" data-no="'+r.no+'" id="v2r-s-'+r.no+'">'+IC.eye+"تأكيد الاطلاع</button>":
        r.seen?'<small class="v2r-aa">'+IC.ok+"اطّلعت · "+dmy(r.seen)+"</small>":toSee(r)?'<small class="v2r-aa">بانتظار اطّلاعك</small>':"<span></span>")+"</li>"}
   function today(list){var leave=list.filter(function(r){return r.type==="إجازة"&&offToday(r)}),early=list.filter(function(r){return r.type==="انصراف مبكر"&&offToday(r)});
-    function who(rs,what){return rs.length?rs.map(function(r){return "<b>"+esc(r.name)+"</b> "+what(r)}).join("، "):"لا أحد"}
+    /* one person per line, the name kept whole (Mohamed 2026-12-01: a name broke across two lines) */
+    function who(rs,what){return rs.length?'<ul class="v2r-who">'+rs.map(function(r){return "<li><b>"+esc(r.name)+"</b><small>"+what(r)+"</small></li>"}).join("")+"</ul>":'<p>لا أحد</p>'}
     return '<div class="v2r-today">'+
-      '<section><span class="v2r-ti">'+IC.leave+'</span><div><h3>في إجازة اليوم <i>'+leave.length+"</i></h3><p>"+who(leave,function(r){return "حتى "+dmy(r.d.to)})+"</p></div></section>"+
-      '<section><span class="v2r-ti">'+IC.exit+'</span><div><h3>انصراف مبكر اليوم <i>'+early.length+"</i></h3><p>"+who(early,function(r){return "الساعة "+t12(r.d.time)})+"</p></div></section></div>"}
+      '<section><span class="v2r-ti">'+IC.leave+'</span><div><h3>في إجازة اليوم <i>'+leave.length+"</i></h3>"+who(leave,function(r){return "حتى "+dmy(r.d.to)})+"</div></section>"+
+      '<section><span class="v2r-ti">'+IC.exit+'</span><div><h3>انصراف مبكر اليوم <i>'+early.length+"</i></h3>"+who(early,function(r){return "الساعة "+t12(r.d.time)})+"</div></section></div>"}
   /* HR · «مطلوب منك»: today at a glance, the advances waiting for HR's decision, then what the managers approved for HR to acknowledge */
   function work(){var list=everyone(),adv=HRQ.filter(function(r){return mine4(r,"hr")}),see=list.filter(toSee);
     return today(list)+group("سلف بانتظار قرارك",adv,"hr")+
