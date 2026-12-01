@@ -82,21 +82,14 @@
   function ackData(){var all=DOCS.filter(function(d){return d.ack}),done=all.filter(function(d){return d.done}),
       wait=all.filter(waiting).sort(function(a,b){return (a.due||"9")<(b.due||"9")?-1:1});
     return {all:all,done:done,wait:wait,late:wait.filter(function(d){return d.due&&left(d.due)[1]==="late"})}}
-  function summary(){var k=ackData();if(!k.all.length)return "";return pcBarOf(k)+banner(k)}
-  function pcBarOf(){var mode=S.pc||"1";return '<div class="v2l-pcs" role="group" aria-label="بدائل نسبة الاكتمال">'+["خط تحت الكارت","شريحة نص","خانات"].map(function(x,i){return '<button type="button" data-act="pc" data-v="'+(i+1)+'" aria-pressed="'+(mode===String(i+1))+'">'+(i+1)+" · "+x+"</button>"}).join("")+"</div>"}
-  function banner(k){
+  function summary(){var k=ackData();if(!k.all.length)return "";
     var pc=Math.round(k.done.length/k.all.length*100),
-      ratio=""; /* Mohamed 2026-12-01: big number + bar, then a ring, both «مش مناسب» → three ways to pick from (strip above, ?pc=1|2|3) */
-    var mode=S.pc||"1",n=k.done.length,t=k.all.length,
-      _x='<div class="v2l-pcs" role="group" aria-label="بدائل نسبة الاكتمال">'+["خط تحت الكارت","شريحة نص","خانات"].map(function(x,i){return '<button type="button" data-act="pc" data-v="'+(i+1)+'" aria-pressed="'+(mode===String(i+1))+'">'+(i+1)+" · "+x+"</button>"}).join("")+"</div>",
-      line=mode==="1"?'<i class="v2l-pc1" role="img" aria-label="نسبة الاكتمال '+pc+'%"><i style="width:'+pc+'%"></i></i>':"",
-      sub=mode==="1"?" · اكتمل "+pc+"%":"",
-      chip=mode==="2"?' <span class="v2l-pc2">'+pc+"% مكتمل</span>":"",
-      segs=mode==="3"?'<span class="v2l-pc3" role="img" aria-label="أقررت بـ '+n+" من "+t+'">'+Array.apply(null,Array(t)).map(function(_,i){return '<i class="'+(i<n?"on":"")+'"></i>'}).join("")+"<small>"+n+" من "+t+"</small></span>":"";
-    if(!k.wait.length)return '<section class="v2l-a2 v2l-a2-ok">'+IC.ok+"<b>أقررت بجميع المستندات المطلوبة</b>"+ratio+"</section>";
+      /* the ratio as a text chip beside the title (Mohamed 2026-12-01 picked it after a big number and a ring were «مش مناسب») */
+      chip=' <span class="v2l-pc2">'+pc+"% مكتمل</span>";
+    if(!k.wait.length)return '<section class="v2l-a2 v2l-a2-ok">'+IC.ok+"<b>أقررت بجميع المستندات المطلوبة"+chip+"</b></section>";
     var f=k.wait[0];
     return '<section class="v2l-a2'+(k.late.length?" v2l-a2-late":"")+'" aria-label="إقرارات القراءة"><span class="v2l-a2i">'+IC.clock+'</span><div><b>'+docsN(k.wait.length)+" بانتظار إقرارك"+chip+"</b><small>"+
-      k.wait.map(function(d){return "«"+esc(d.n)+"» "+(d.due?left(d.due)[0]:"")}).join(" · ")+sub+"</small>"+segs+"</div>"+ratio+'<button type="button" data-act="open" data-id="'+f.id+'" id="v2l-w-'+f.id+'">ابدأ بـ«'+esc(f.n)+"»</button>"+line+"</section>"}
+      k.wait.map(function(d){return "«"+esc(d.n)+"» "+(d.due?left(d.due)[0]:"")}).join(" · ")+"</small></div>"+'<button type="button" data-act="open" data-id="'+f.id+'" id="v2l-w-'+f.id+'">ابدأ بـ«'+esc(f.n)+"»</button></section>"}
 
   function render(){var f=document.activeElement&&document.activeElement.id;
     /* Live's layout he liked (2026-11-30): categories in a side list beside the documents, search and a grid/list switch above them */
@@ -111,7 +104,6 @@
   function toast(m){var t=document.getElementById("v2l-toast")||document.createElement("div");t.id="v2l-toast";t.className="v2l-toast";t.setAttribute("role","status");t.textContent=m;document.body.appendChild(t);clearTimeout(t._h);t._h=setTimeout(function(){t.remove()},5000)}
   sec.addEventListener("input",function(e){if(e.target.id==="v2l-q"){S.qy=e.target.value;refresh()}});
   sec.addEventListener("click",function(e){var b=e.target.closest("[data-act]");if(!b)return;
-    if(b.dataset.act==="pc"){S.pc=b.dataset.v;sec.querySelector("#v2l-sum").innerHTML=summary();document.querySelector('[data-act=pc][data-v="'+S.pc+'"]').focus();return}
     if(b.dataset.act==="view"){S.view=b.dataset.v;render();document.getElementById(b.id).focus();return}
     if(b.dataset.act==="cat"){S.cat=b.dataset.c;var id=b.id;refresh();document.getElementById(id).focus();return}
     if(b.dataset.act==="open")openDoc(+b.dataset.id,b.id)});
