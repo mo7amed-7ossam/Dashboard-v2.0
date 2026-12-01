@@ -14,6 +14,11 @@
     "SH-4796":{kind:"شكوى",cat:"الزملاء",at:"11 نوفمبر 2026",st:"قيد المراجعة",x:"أحد الزملاء يتحدث مع العملاء بأسلوب غير لائق أمام بقية الفريق.",reply:"وصلت شكواك ونتابعها مع مدير الفرع. شكرًا لتنبيهك."},
     "SH-4770":{kind:"شكوى",cat:"بيئة العمل",at:"3 نوفمبر 2026",st:"مغلقة",x:"لا توجد مواقف كافية للموظفين في فرع صلالة.",reply:"تم الاتفاق مع إدارة المبنى على 6 مواقف إضافية تبدأ من 15 نوفمبر."},
     "SH-4812":{kind:"مقترح",cat:"بيئة العمل",at:"19 نوفمبر 2026",st:"جديدة",x:"أقترح تخصيص ساعة أسبوعية لتدريب فريق المبيعات على منتجات OPPEIN الجديدة قبل وصولها للمعارض.",named:1}};
+  /* the rest of the dashboard's messages (ui.js COMPL), for HR's inbox; «by» only on a named message */
+  DB["SH-4821"]={kind:"شكوى",cat:"بيئة العمل",at:"22 نوفمبر 2026",st:"جديدة",x:"التكييف في مكتب العذيبة معطّل منذ أسبوعين، والحرارة تجعل العمل بعد الظهر صعبًا. بلّغنا المشرف أكثر من مرة ولم يتغيّر شيء."};
+  DB["SH-4817"]={kind:"شكوى",cat:"الإدارة",at:"20 نوفمبر 2026",st:"جديدة",x:"توزيع المناوبات في نهاية الأسبوع غير عادل، ونفس الأشخاص يأخذون المناوبة كل مرة."};
+  DB["SH-4809"]={kind:"شكوى",cat:"الرواتب والمستحقات",at:"17 نوفمبر 2026",st:"قيد المراجعة",by:"عمر صادق",x:"عمولة شهر أكتوبر لم تُحتسب كاملة مع أن الهدف تحقق."};
+  DB["SH-4812"].by="هدى الكندي";
   var STEPS=["جديدة","قيد المراجعة","مغلقة"],STX={"جديدة":"وصلت، ولم تُفتح بعد","قيد المراجعة":"تتابعها الموارد البشرية","مغلقة":"انتهت متابعتها"};
   var q=location.search,NEW=window.SB_ROLE==="new",KEY="sb-compl-mine"+(NEW?"-new":""),mine; /* a newly activated account keeps its own list, empty at first (Mohamed 2026-12-01) */
   /* mockup only: what this device sent stands in for the server's answer to its code */
@@ -28,6 +33,9 @@
     reply:I('<path d="M4 5h16v11H8l-4 4Z"/>'),flag:I('<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>'),bulb:I('<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0 0 12 3Z"/>'),user:I('<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>'),back:I('<path d="m9 6 6 6-6 6"/>')};
   var S={kind:"شكوى",cat:"",x:"",named:false,sent:null,open:(/[?&]code=(SH-\d+)/i.exec(q)||[])[1]||null,err:""};
   if(S.open)S.open=S.open.toUpperCase();
+  /* HR (role-v2.js «hr», Mohamed 2026-12-01 «ابنيه»): every decision is taken in the portal, so HR receives the messages here,
+     opens one (a new one becomes «قيد المراجعة»), replies, and closes it once answered. A message sent without a name stays without one. */
+  var HR=window.SB_ROLE==="hr",H={tab:"in",f:"",sel:null,draft:"",err:""};
   function newCode(){var c;do{c="SH-"+(4830+Math.floor(Math.random()*160))}while(DB[c]);return c}
 
   function form(){
@@ -62,12 +70,38 @@
       (S.open?one(S.open):"")+
       '<section class="v2c-card"><h3>رسائلي <small>على هذا الجهاز</small></h3>'+(mine.length?'<ul class="v2c-mine">'+list+"</ul>":'<p class="v2c-note">لم ترسل رسائل من هذا الجهاز. الرموز التي ترسلها تُحفظ هنا لتعود إليها.</p>')+"</section></div>"}
 
-  function render(){sec.innerHTML='<div class="v2c-grid">'+form()+side()+"</div>"}
+  var ORDER=["SH-4821","SH-4817","SH-4812","SH-4809","SH-4796","SH-4770"];
+  function codes(){var own=Object.keys(DB).filter(function(c){return ORDER.indexOf(c)<0});return own.concat(ORDER)} /* sent from this browser first */
+  function who(m){return m.by||m.named&&"باسم المرسل"||""}
+  function inbox(){var all=codes(),nw=all.filter(function(c){return DB[c].st==="جديدة"}).length,
+      list=all.filter(function(c){return !H.f||DB[c].st===H.f});
+    if(!H.sel||list.indexOf(H.sel)<0)H.sel=list[0]||null;
+    var tabs='<div class="v2c-tabs" role="tablist" aria-label="الشكاوى والمقترحات">'+[["in","الرسائل الواردة",nw],["new","رسالة جديدة",0]].map(function(t){
+        return '<button type="button" role="tab" data-act="htab" data-v="'+t[0]+'" aria-selected="'+(H.tab===t[0])+'">'+t[1]+(t[2]?" <em>"+t[2]+"</em>":"")+"</button>"}).join("")+"</div>";
+    if(H.tab==="new")return tabs+'<div class="v2c-grid">'+form()+side()+"</div>";
+    var filters='<div class="v2c-flt" role="group" aria-label="الحالة">'+[["","الكل"]].concat(STEPS.map(function(x){return [x,x]})).map(function(f){
+        var n=all.filter(function(c){return !f[0]||DB[c].st===f[0]}).length;return '<button type="button" data-act="hf" data-v="'+f[0]+'" aria-pressed="'+(H.f===f[0])+'">'+f[1]+" <small>"+n+"</small></button>"}).join("")+"</div>";
+    var rows=list.map(function(c){var m=DB[c];
+      return '<li><button type="button" data-act="hsel" data-code="'+c+'"'+(H.sel===c?' aria-current="true"':"")+(m.st==="جديدة"?' class="v2c-unread"':"")+'><span class="v2c-kind v2c-k-'+(m.kind==="مقترح"?"s":"c")+'">'+m.kind+'</span>'+
+        '<span class="v2c-li"><b>'+m.cat+"</b><small>"+esc(m.x)+"</small><small>"+(who(m)?esc(who(m)):IC.lock+"دون اسم")+" · "+m.at+(m.reply?" · رُدّ عليها":"")+"</small></span>"+
+        '<span class="v2c-st v2c-st'+STEPS.indexOf(m.st)+'">'+m.st+"</span></button></li>"}).join("");
+    return tabs+'<div class="v2c-inbox"><section class="v2c-card v2c-ilist" aria-label="الرسائل الواردة">'+filters+(rows?'<ul class="v2c-irows">'+rows+"</ul>":'<p class="v2c-note">لا توجد رسائل بهذه الحالة.</p>')+"</section>"+detail(H.sel)+"</div>"}
+  function detail(c){var m=c&&DB[c];if(!m)return '<section class="v2c-card v2c-idet"><p class="v2c-note">اختر رسالة لتقرأها وترد عليها.</p></section>';
+    var closed=m.st==="مغلقة";
+    return '<section class="v2c-card v2c-idet" aria-label="الرسالة '+c+'"><header><span class="v2c-kind v2c-k-'+(m.kind==="مقترح"?"s":"c")+'">'+m.kind+"</span><span>"+m.cat+" · "+m.at+'</span><bdi dir="ltr">'+c+"</bdi></header>"+
+      '<p class="v2c-from">'+(who(m)?IC.user+"من <b>"+esc(who(m))+"</b>":IC.lock+"دون اسم · لا يظهر المرسل لأحد، والرد يصله بالرمز")+"</p>"+
+      steps(m.st)+"<blockquote>"+esc(m.x)+"</blockquote>"+
+      (m.reply?'<div class="v2c-reply"><b>'+IC.reply+"ردّك</b><p>"+esc(m.reply)+"</p></div>":"")+
+      (closed?'<p class="v2c-note">'+IC.ok+"أُغلقت هذه الرسالة.</p>":
+        '<div class="v2c-f"><label class="v2c-lb" for="v2c-r">'+(m.reply?"تعديل الرد":"ردّك على المرسل")+'</label><textarea id="v2c-r" rows="4" maxlength="'+MAX+'" placeholder="يصل الرد إلى المرسل مع حالة رسالته."'+(H.err?' aria-invalid="true"':"")+">"+esc(H.draft)+"</textarea>"+
+        (H.err?'<p class="v2c-err" role="alert">'+H.err+"</p>":"")+"</div>"+
+        '<div class="v2c-row"><button type="button" class="v2c-btn" data-act="hreply">'+IC.send+(m.reply?"حفظ الرد":"إرسال الرد")+'</button><button type="button" class="v2c-ghost" data-act="hclose">'+IC.ok+"إغلاق الرسالة</button></div>")+"</section>"}
+  function render(){if(HR){sec.innerHTML=inbox();return}sec.innerHTML='<div class="v2c-grid">'+form()+side()+"</div>"}
   render();
 
   sec.addEventListener("change",function(e){var t=e.target;
     if(t.name==="kind"){S.kind=t.value;render()}else if(t.name==="cat"){S.cat=t.value;if(S.err==="cat")S.err="";render()}else if(t.name==="who"){S.named=t.value==="1";render()}});
-  sec.addEventListener("input",function(e){if(e.target.id!=="v2c-x")return;S.x=e.target.value;var c=sec.querySelector(".v2c-cnt bdi");if(c)c.textContent=S.x.trim().length+" / "+MAX});
+  sec.addEventListener("input",function(e){if(e.target.id==="v2c-r"){H.draft=e.target.value;return}if(e.target.id!=="v2c-x")return;S.x=e.target.value;var c=sec.querySelector(".v2c-cnt bdi");if(c)c.textContent=S.x.trim().length+" / "+MAX});
   /* no <form> here: APEX wraps the whole page in one, and a nested form is dropped by the parser (its submit would post the APEX page) */
   function find(){var v=sec.querySelector("#v2c-code").value.trim().toUpperCase();S.open=v||null;render()}
   sec.addEventListener("keydown",function(e){if(e.key==="Enter"&&e.target.id==="v2c-code"){e.preventDefault();find()}});
@@ -78,6 +112,15 @@
     mine.unshift(code);save(code);S.sent={code:code,kind:S.kind,named:S.named};S.x="";S.cat="";S.open=null;render();
     sec.scrollIntoView({block:"start",behavior:"smooth"})}
   sec.addEventListener("click",function(e){var b=e.target.closest("[data-act]");if(!b)return;var a=b.dataset.act;
+    if(a==="htab"){H.tab=b.dataset.v;render();sec.querySelector('[data-act=htab][data-v="'+H.tab+'"]').focus();return}
+    if(a==="hf"){H.f=b.dataset.v;H.sel=null;H.err="";render();sec.querySelector('[data-act=hf][data-v="'+H.f+'"]').focus();return}
+    if(a==="hsel"){H.sel=b.dataset.code;H.err="";var m=DB[H.sel];H.draft=m.reply||"";if(m.st==="جديدة"){m.st="قيد المراجعة";save(H.sel)} /* opened = under review */
+      render();var d=sec.querySelector(".v2c-idet");if(d&&innerWidth<1000)d.scrollIntoView({block:"start",behavior:"smooth"});return}
+    if(a==="hreply"||a==="hclose"){var r=(sec.querySelector("#v2c-r")||{}).value||"",mm=DB[H.sel];r=r.trim();
+      if(a==="hreply"&&r.length<5){H.err="اكتب الرد أولًا.";render();sec.querySelector("#v2c-r").focus();return}
+      if(a==="hclose"&&!r&&!mm.reply){H.err="اكتب ردًّا للمرسل قبل إغلاق الرسالة.";render();sec.querySelector("#v2c-r").focus();return}
+      if(r)mm.reply=r;if(mm.st==="جديدة")mm.st="قيد المراجعة";if(a==="hclose")mm.st="مغلقة";H.err="";H.draft=mm.reply||"";save(H.sel);render();
+      var t=sec.querySelector(".v2c-idet");if(t){t.setAttribute("tabindex","-1");t.focus()}return}
     if(a==="send")send();else if(a==="find")find();
     else if(a==="again"){S.sent=null;render()}
     else if(a==="track"){S.open=b.dataset.code;render();var m=sec.querySelector(".v2c-msg");if(m&&innerWidth<1000)m.scrollIntoView({block:"start",behavior:"smooth"})}

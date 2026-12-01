@@ -57,3 +57,13 @@
   function start(){wrap();var t;new MutationObserver(function(){clearTimeout(t);t=setTimeout(wrap,50)}).observe(document.body,{childList:true,subtree:true})}
   document.readyState==="loading"?document.addEventListener("DOMContentLoaded",start):start();
 })();
+/* «فعّل الإشعارات» (Mohamed 2026-12-01: «حدث خطأ واحد · Unsupported method ('POST')»): Live subscribes through APEX on the
+   server; the mockup has no server, so the subscription lives in this browser («sb-v2-push») and the button answers in place. */
+(function(){var K="sb-v2-push";
+  function on(){try{return localStorage.getItem(K)==="1"}catch(e){return false}}
+  function set(v){try{v?localStorage.setItem(K,"1"):localStorage.removeItem(K)}catch(e){}}
+  function patch(){var p=window.apex&&apex.pwa;if(!p||p._v2)return;p._v2=1;
+    p.subscribePushNotifications=function(){set(1);return Promise.resolve()};
+    p.unsubscribePushNotifications=function(){set(0);return Promise.resolve()};
+    p.hasPushSubscription=function(){return Promise.resolve(on())}}
+  patch();document.addEventListener("DOMContentLoaded",patch);window.addEventListener("load",patch)})();
