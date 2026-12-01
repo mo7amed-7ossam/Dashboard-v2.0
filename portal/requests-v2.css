@@ -285,3 +285,28 @@ html[data-theme=light] .v2r-kc::after{border-color:rgba(8,52,59,.08);box-shadow:
 .v2r-f input[type=number]::-webkit-inner-spin-button,.v2r-f input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
 /* inline-flex dropped the spaces around the figure («القسط الشهري:25ر.ع») */
 .v2r-calc{display:inline-block}
+/* HR · «طلبات الموظفين» (2026-12-01): who is off today, then every employee's request by type (read only) */
+.v2r-today{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-bottom:18px}
+.v2r-today section{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:start;padding:18px 20px;border-radius:20px;border:1px solid var(--sb-line);background:rgb(var(--sb-surface))}
+.v2r-ti{display:grid;place-items:center;width:40px;height:40px;border-radius:12px;background:color-mix(in srgb,#0A8BA0 14%,transparent);color:#0A8BA0}.v2r-ti svg{width:20px;height:20px}
+html:not([data-theme=light]) .v2r-ti{color:#70CDDD}
+.v2r-today h3{margin:0 0 4px;font-weight:500;font-size:15px}.v2r-today h3 i{font-style:normal;font-weight:400;color:rgb(var(--sb-muted));margin-inline-start:4px}
+.v2r-today p{margin:0;font-size:13px;line-height:1.8;color:rgb(var(--sb-muted))}.v2r-today p b{font-weight:500;color:rgb(var(--sb-ink))}
+.v2r-kf{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.v2r-kf button{min-height:36px;padding:0 14px;border-radius:99px;border:1px solid var(--sb-line2);background:none;color:rgb(var(--sb-ink));font:inherit;font-size:13px;cursor:pointer}
+.v2r-kf button small{color:rgb(var(--sb-muted))}.v2r-kf button[aria-pressed=true]{border-color:#0A8BA0;background:color-mix(in srgb,#0A8BA0 12%,transparent)}
+.v2r-kf button:focus-visible{outline:2px solid #70CDDD;outline-offset:2px}
+.v2r-all{margin:0;padding:0;list-style:none;border-radius:20px;border:1px solid var(--sb-line);background:rgb(var(--sb-surface));overflow:hidden}
+.v2r-all li{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,1.4fr) auto 90px;gap:16px;align-items:center;padding:14px 18px}
+.v2r-all li+li{border-top:1px solid var(--sb-line)}
+.v2r-ai{display:grid;place-items:center;width:36px;height:36px;border-radius:10px;background:var(--sb-soft);color:rgb(var(--sb-muted))}.v2r-ai svg{width:18px;height:18px}
+.v2r-aw,.v2r-ad{display:grid;gap:2px;min-width:0}.v2r-aw b,.v2r-ad b{font-weight:500;font-size:14px}
+.v2r-aw small,.v2r-ad small,.v2r-aa{font-size:12.5px;color:rgb(var(--sb-muted))}
+.v2r-aa{text-align:end}
+@media (max-width:900px){.v2r-today{grid-template-columns:minmax(0,1fr)}
+  .v2r-all li{grid-template-columns:auto minmax(0,1fr) auto;row-gap:6px}.v2r-ad{grid-column:2/-1}.v2r-aa{grid-column:2/-1;text-align:start}}
+.v2r-seen{display:inline-flex;align-items:center;gap:6px;min-height:34px;padding:0 14px;border-radius:99px;border:1px solid #0A8BA0;background:none;color:inherit;font:inherit;font-size:12.5px;white-space:nowrap;cursor:pointer}
+.v2r-seen svg,.v2r-aa svg{width:14px;height:14px}.v2r-aa svg{display:inline-block;vertical-align:-2px;margin-inline-end:4px;color:#2E8B57}
+.v2r-seen:hover{background:color-mix(in srgb,#0A8BA0 12%,transparent)}.v2r-seen:focus-visible{outline:2px solid #70CDDD;outline-offset:2px}
+.v2r-all li{grid-template-columns:auto minmax(0,1fr) minmax(0,1.4fr) auto 150px}
+@media (max-width:900px){.v2r-all li{grid-template-columns:auto minmax(0,1fr) auto}.v2r-seen{grid-column:2/-1;justify-self:start}}
