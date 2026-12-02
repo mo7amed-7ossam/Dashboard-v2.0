@@ -71,3 +71,25 @@ window.apex=window.apex||(function(){var K="sb-v2-push";
     server:{process:function(){return{always:function(f){f()}}}},
     message:{showPageSuccess:toast,alert:toast,clearErrors:function(){}},
     navigation:{redirect:function(u){location.href=u}}}})();
+
+/* «تدريب جديد» in the bell, on every page (Mohamed 2026-12-02: «صلّح تنبيه الموظف بالتدريب الجديد»): each training the dashboard
+   published («sb-demo-train», see the dashboard's forms.js) that this employee has not opened yet («sb-demo-train-open», written by
+   training-live-v2.js) and not answered («sb-demo-train-res») comes first in the bell, with its tab and deadline, and opens it.
+   shortcut: browser storage stands in for the portal's notifications table (APEX: a NOTIFICATIONS row per audience on publish). */
+(function(){
+  var MON=["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"];
+  function get(k,d){try{return JSON.parse(localStorage.getItem(k)||d)}catch(e){return JSON.parse(d)}}
+  function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+  function add(){var b=document.querySelector('[data-sb="bell"]');if(!b)return;var pop=b.querySelector("[data-pop]"),list=pop&&pop.lastElementChild;if(!list)return;
+    [].forEach.call(list.querySelectorAll("[data-trn-note]"),function(x){x.remove()});
+    var opened=get("sb-demo-train-open","[]"),res=get("sb-demo-train-res","{}");
+    var news=get("sb-demo-train","[]").filter(function(t){return t.st==="منشور"&&opened.indexOf(t.n)<0&&!res[t.n]});
+    news.reverse().forEach(function(t){var p=(t.due||"").split("-");
+      var a=document.createElement("a");a.dataset.trnNote="";a.className="flex gap-3 items-start p-2.5 rounded-[14px] hover:bg-[color:var(--sb-soft)]";a.href="training.html#trn="+encodeURIComponent(t.n);
+      a.innerHTML='<i class="w-2 h-2 rounded-full mt-2 shrink-0" style="background:#CFDD28"></i><span><b class="block font-medium text-[13.5px] leading-normal">تدريب جديد: '+esc(t.n)+'</b><small class="text-[color:rgb(var(--sb-muted))] text-xs">'+esc(t.tab)+(p.length===3?(Date.parse(t.due)<Date.parse("2026-12-02")?" · انتهى الموعد في ":" · آخر موعد ")+(+p[2])+" "+MON[p[1]-1]:"")+"</small></span>";
+      list.insertBefore(a,list.firstChild)});
+    var dot=b.querySelector("[data-dot]");if(dot&&news.length)dot.hidden=false}
+  document.readyState==="loading"?document.addEventListener("DOMContentLoaded",add):add();
+  window.addEventListener("storage",function(e){if(/^sb-demo-train/.test(e.key||""))add()});
+  window.sbTrainNotes=add; /* the training page calls it when one is opened in this tab */
+})();

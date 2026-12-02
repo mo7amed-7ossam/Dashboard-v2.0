@@ -329,7 +329,7 @@ html[dir=ltr] .sb-switch input:checked+i::after{transform:translateX(16px)}
 .sb-thumb b{font-weight:500;font-size:16px;line-height:1.5;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
 .sb-thumb:hover b{color:var(--sb-link)}
 .sb-meta{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:12.5px;color:rgb(var(--sb-muted))}
-.sb-course{display:grid;grid-template-columns:minmax(0,1fr) 150px;overflow:hidden;border-radius:var(--sb-r-xl);border:1px solid var(--sb-line);background:rgb(var(--sb-surface))}
+.sb-course{display:grid;grid-template-columns:150px minmax(0,1fr);overflow:hidden;border-radius:var(--sb-r-xl);border:1px solid var(--sb-line);background:rgb(var(--sb-surface))}
 .sb-course>div{display:grid;align-content:start;gap:6px;padding:16px 18px}
 .sb-course b{font-weight:500;font-size:15.5px}
 .sb-course p{margin:0;font-size:13px;line-height:1.7;color:rgb(var(--sb-muted))}
