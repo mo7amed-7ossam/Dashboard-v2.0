@@ -101,6 +101,13 @@
     scrollTo(0,y);if(f){var el=document.getElementById(f);if(el)el.focus()}}
   render();
 
+  /* a video plays in a dialog from the components reference (.sb-dlg), Mohamed 2026-12-02: «اى حاجه مش شغاله كدا شغلها».
+     shortcut: one sample clip (assets/video/training-sample.mp4) for every video; the portal plays each training's own file. */
+  function video(m){var g=document.createElement("dialog");g.className="sb-dlg";g.style.width="min(880px,calc(100vw - 32px))";g.setAttribute("aria-labelledby","v2t-vh");
+    g.innerHTML='<header><h2 id="v2t-vh">'+esc(m[2])+'</h2><button type="button" class="sb-icon" data-x aria-label="إغلاق"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></header>'+
+      '<video controls autoplay playsinline preload="metadata" poster="'+A+m[3]+'" src="assets/video/training-sample.mp4" style="display:block;width:100%;aspect-ratio:16/9;border-radius:var(--sb-r-l);background:#000"></video>';
+    document.body.appendChild(g);g.addEventListener("click",function(e){if(e.target===g||e.target.closest("[data-x]"))g.close()});
+    g.addEventListener("close",function(){g.remove()});g.showModal()}
   function toast(m,undo){var t=document.getElementById("v2t-toast")||document.createElement("div");t.id="v2t-toast";t.className="v2t-toast";t.setAttribute("role","status");
     t.innerHTML="<span>"+m+"</span>"+(undo?'<button type="button">تراجع</button>':"");document.body.appendChild(t);if(undo)t.querySelector("button").onclick=function(){undo();render();t.remove()};clearTimeout(t._h);t._h=setTimeout(function(){t.remove()},6000)}
   function top(){var h=sec.getBoundingClientRect().top+scrollY-90;if(scrollY>h)scrollTo(0,h)}
@@ -112,7 +119,7 @@
     if(a==="open"){S.open=+b.dataset.id;S.err="";render();top();var bk=sec.querySelector(".v2t-back");if(bk)bk.focus();return}
     if(a==="back"){var id=S.open;S.open=0;render();var c=document.getElementById("v2t-c-"+id);if(c)c.focus();return}
     if(a==="mat"){var i=+b.dataset.i;if(t.mats[i][1]!=="فيديو")window.open(PDF,"_blank","noopener");if(t.me.seen.indexOf(i)<0)t.me.seen.push(i);render();var mb=sec.querySelector('[data-act="mat"][data-i="'+i+'"]');if(mb)mb.focus();
-      if(t.mats[i][1]==="فيديو")toast("في البوابة يعمل الفيديو هنا داخل الصفحة.");return}
+      if(t.mats[i][1]==="فيديو")video(t.mats[i]);return}
     if(a==="send"){var n=Object.keys(t.me.ans).length;if(n<t.qs.length){S.err="أجب عن كل الأسئلة قبل الإرسال ("+(t.qs.length-n)+" بلا إجابة).";render();var fq=sec.querySelector(".v2t-q:not(:has(input:checked)) input");if(fq)fq.focus();return}
       var sc=t.qs.filter(function(x,i){return t.me.ans[i]===x[3]}).length;t.me.tries.push({id:"a"+t.id+(t.me.tries.length+1),score:sc,of:t.qs.length,at:TODAY,answers:t.me.ans});t.me.ans={};S.err="";render();top();
       return toast("أُرسلت إجاباتك: "+sc+" من "+t.qs.length+". تنتظر قرار المدير المباشر.")}

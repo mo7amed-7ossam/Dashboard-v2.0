@@ -171,7 +171,7 @@
 
   function security(e){var p=X.perms;return card(IC.lock,"الحساب والأمان","",'<div class="v2p-rows">'+kv("آخر تسجيل دخول",e.lastLogin)+kv("تاريخ إنشاء الحساب",X.created)+
       '<details class="v2p-kv v2p-permd"><summary><span>الدور والصلاحيات</span><b>'+esc(p.role)+' <small>· '+p.on.length+" من "+p.total+' صلاحية</small></b><i class="v2p-link">عرض</i></summary><ul class="v2p-perm">'+p.on.map(function(x){return "<li>"+IC.ok+esc(x)+"</li>"}).join("")+"</ul></details>"+
-      '</div><div class="v2p-acts"><button type="button" class="v2p-btn" data-act="pass">'+IC.lock+'تغيير كلمة المرور</button><a class="v2p-btn v2p-btn-ghost" href="#v2-soon">'+IC.out+"تسجيل الخروج</a></div>")}
+      '</div><div class="v2p-acts"><button type="button" class="v2p-btn" data-act="pass">'+IC.lock+'تغيير كلمة المرور</button><a class="v2p-btn v2p-btn-ghost" href="login.html">'+IC.out+"تسجيل الخروج</a></div>")}
 
   /* Mohamed 2026-11-29 «كمّل على تبويب بياناتي والحساب»: personal and contact details only (the work details are in «نبذة»
      beside it), the mobile number edited in place, permissions folded into the account card, «خدمات قادمة» removed */
@@ -215,6 +215,87 @@
     var cur=(B.now.length?B.now:B.before).slice(0,3),more=n-cur.length;
     return '<button type="button" class="v2p-bk" id="v2p-hl" data-act="badges" aria-label="عرض جميع الشارات"><span class="v2p-bkm">'+cur.map(function(b){return emb(b,1)}).join("")+
       (more>0?'<span class="v2p-bkc v2p-bkn"><bdi dir="ltr">+'+more+"</bdi></span>":"")+'</span><span class="v2p-bkt"><b>'+n+" شارات</b></span>"+'<span class="v2p-bka" aria-hidden="true">‹</span></button>'}
+  /* «رفع المستند» (Mohamed 2026-12-02: «فين التصميم اللى برفع منه و اعدل»): a dialog from the components reference
+     (.sb-dlg, .sb-file, .sb-filed): the rejection reason first, then choose or drop a file, see it, change it, send it.
+     Live's rule: PDF, JPG or PNG up to 2 MB. Nothing is uploaded in the mockup. */
+  function upDlg(d){var old=document.getElementById("v2p-udlg");if(old)old.remove();
+    var X='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>',
+        AL='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5M12 16h.01"/></svg>';
+    var g=document.createElement("dialog");g.id="v2p-udlg";g.className="sb-dlg";g.setAttribute("aria-labelledby","v2p-udlg-h");
+    g.innerHTML='<header><h2 id="v2p-udlg-h">'+((ST[d.st]||[])[3]||"رفع المستند")+'</h2><button type="button" class="sb-icon" data-x aria-label="إغلاق">'+X+"</button></header>"+
+      '<p style="margin:-8px 0 14px;font-size:14px;color:rgb(var(--sb-muted))">'+esc(d.n)+"</p>"+
+      (d.why?'<p class="sb-note sb-note-bad" style="margin:0 0 14px">'+AL+"<span>سبب الرفض: "+esc(d.why)+"</span></p>":"")+
+      '<div id="v2p-uslot"></div><p class="sb-err" id="v2p-uerr" role="alert" style="margin-top:8px"></p>'+
+      '<footer style="margin-top:16px"><button type="button" class="sb-btn sb-btn-l" data-send disabled>إرسال للمراجعة</button><button type="button" class="sb-btn sb-ghost sb-btn-l" data-x>إلغاء</button></footer>';
+    document.body.appendChild(g);var file=null,slot=g.querySelector("#v2p-uslot"),err=g.querySelector("#v2p-uerr"),send=g.querySelector("[data-send]");
+    function kb(n){return n<1048576?Math.max(1,Math.round(n/1024))+" كيلوبايت":(n/1048576).toFixed(1)+" ميجابايت"}
+    function draw(){if(!file){slot.innerHTML='<label class="sb-file">'+IC.up+'<b>اختر ملفًا أو اسحبه هنا</b><small>PDF أو صورة JPG/PNG، حتى 2 ميجابايت</small><input type="file" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png" aria-label="اختر ملفًا"></label>';
+        slot.querySelector("input").addEventListener("change",function(e){pick(e.target.files[0])})}
+      else{var t=/\.pdf$/i.test(file.name)?"PDF":"صورة";
+        slot.innerHTML='<div class="sb-filed"><span class="sb-fi sb-fi-'+(t==="PDF"?"pdf":"doc")+'">'+(t==="PDF"?"PDF":"IMG")+'</span><span><b><bdi dir="ltr">'+esc(file.name)+"</bdi></b><small>"+t+" · "+kb(file.size)+'</small></span><button type="button" class="sb-btn sb-ghost sb-btn-s" data-change>تغيير</button></div>'}
+      send.disabled=!file}
+    function pick(f){if(!f)return;err.textContent="";
+      if(!/\.(pdf|jpe?g|png)$/i.test(f.name)){err.textContent="نوع الملف غير مقبول. ارفع PDF أو صورة JPG/PNG.";return}
+      if(f.size>2*1048576){err.textContent="حجم الملف "+kb(f.size)+"، والحد الأعلى 2 ميجابايت.";return}
+      file=f;draw();send.focus()}
+    g.addEventListener("dragover",function(e){e.preventDefault();var l=g.querySelector(".sb-file");if(l)l.classList.add("is-hover")});
+    g.addEventListener("dragleave",function(){var l=g.querySelector(".sb-file");if(l)l.classList.remove("is-hover")});
+    g.addEventListener("drop",function(e){e.preventDefault();pick(e.dataTransfer.files[0])});
+    g.addEventListener("click",function(e){if(e.target===g||e.target.closest("[data-x]"))return g.close();
+      if(e.target.closest("[data-change]")){file=null;draw();var i=slot.querySelector("input");if(i)i.click();return}
+      if(e.target.closest("[data-send]")){var was={st:d.st,why:d.why,sent:d.sent};d.st="pending";d.sent="اليوم";delete d.why;g.close();render();
+        toast("تم رفع «"+d.n+"»، وهو الآن بانتظار المراجعة.",function(){d.st=was.st;d.why=was.why;d.sent=was.sent;render()})}});
+    g.addEventListener("close",function(){g.remove()});draw();g.showModal()}
+  /* every button does what it says (Mohamed 2026-12-02: «اى حاجه مش شغاله كدا شغلها»): the photo, the links, a message
+     to HR and the password each open a dialog from the components reference (.sb-dlg, .sb-field, .sb-input, .sb-err).
+     dlg(): title, sub-line, body, main button; ok(g) returns an error text to keep it open. Nothing is saved anywhere. */
+  var XI='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>';
+  function dlg(title,sub,body,okText,ok){var g=document.createElement("dialog");g.className="sb-dlg";g.setAttribute("aria-labelledby","v2p-dh");
+    g.innerHTML='<header><h2 id="v2p-dh">'+title+'</h2><button type="button" class="sb-icon" data-x aria-label="إغلاق">'+XI+"</button></header>"+
+      (sub?'<p style="margin:-8px 0 14px;font-size:14px;color:rgb(var(--sb-muted))">'+sub+"</p>":"")+body+'<p class="sb-err" data-err role="alert"></p>'+
+      '<footer style="margin-top:14px"><button type="button" class="sb-btn sb-btn-l" data-ok>'+okText+'</button><button type="button" class="sb-btn sb-ghost sb-btn-l" data-x>إلغاء</button></footer>';
+    document.body.appendChild(g);var err=g.querySelector("[data-err]");
+    g.addEventListener("click",function(e){if(e.target===g||e.target.closest("[data-x]"))return g.close();
+      if(e.target.closest("[data-ok]")){var m=ok(g);if(m){err.textContent=m;return}g.close()}});
+    g.addEventListener("input",function(){err.textContent=""});g.addEventListener("close",function(){g.remove()});g.showModal();
+    var f=g.querySelector("input:not([type=file]),select,textarea");if(f)f.focus();return g}
+  function fld(label,inner,hint){return '<label class="sb-field"><span class="sb-label">'+label+"</span>"+inner+(hint?'<span class="sb-hint">'+hint+"</span>":"")+"</label>"}
+  /* photo: pick an image, see it in the round frame (centred square crop, as the portal shows it), save */
+  function photoDlg(){var url="";
+    var g=dlg(E.photo?"تغيير الصورة":"إضافة صورة","صورة شخصية واضحة بخلفية فاتحة، تظهر في دائرة.",
+      '<div style="display:grid;justify-items:center;gap:14px"><span style="width:148px;height:148px;border-radius:50%;overflow:hidden;border:1px solid var(--sb-line2);display:grid;place-items:center;background:var(--sb-soft)" data-pv>'+face(E)+'</span>'+
+      '<label class="sb-file" style="width:100%">'+IC.up+'<b>اختر صورة أو اسحبها هنا</b><small>JPG أو PNG، حتى 2 ميجابايت</small><input type="file" accept="image/jpeg,image/png" aria-label="اختر صورة"></label></div>',
+      "حفظ الصورة",function(){if(!url)return "اختر صورة أولًا.";var old=E.photo;E.photo=url;render();toast("حُفظت صورتك الجديدة.",function(){E.photo=old})});
+    var pv=g.querySelector("[data-pv]"),inp=g.querySelector("input[type=file]"),er=g.querySelector("[data-err]");
+    var ph=pv.querySelector("img");if(ph)ph.style.cssText="width:100%;height:100%;object-fit:cover";
+    function take(f){if(!f)return;if(!/^image\/(jpeg|png)$/.test(f.type)){er.textContent="ارفع صورة JPG أو PNG.";return}
+      if(f.size>2*1048576){er.textContent="حجم الصورة أكبر من 2 ميجابايت.";return}
+      url=URL.createObjectURL(f);er.textContent="";pv.innerHTML='<img src="'+url+'" alt="معاينة الصورة" style="width:100%;height:100%;object-fit:cover">'}
+    inp.addEventListener("change",function(){take(inp.files[0])});
+    g.addEventListener("dragover",function(e){e.preventDefault()});g.addEventListener("drop",function(e){e.preventDefault();take(e.dataTransfer.files[0])})}
+  /* links: LinkedIn and the portfolio, typed without https://, shown in «نبذة» */
+  function linksDlg(){var L=E.links;
+    dlg("روابطي المهنية","تظهر في «نبذة» لزملائك.",
+      fld("LinkedIn",'<input class="sb-input" dir="ltr" name="linkedin" placeholder="linkedin.com/in/…" value="'+esc(L.linkedin||"")+'">')+
+      fld("معرض الأعمال",'<input class="sb-input" dir="ltr" name="portfolio" placeholder="example.com" value="'+esc(L.portfolio||"")+'">',"اتركه فارغًا إن لم يكن لديك."),
+      "حفظ الروابط",function(g){var v={},bad="";["linkedin","portfolio"].forEach(function(k){var x=g.querySelector("[name="+k+"]").value.trim().replace(/^https?:\/\//i,"").replace(/\/$/,"");
+        if(x&&!/^[^\s.]+(\.[^\s.]+)+(\/\S*)?$/.test(x))bad="الرابط غير صحيح: "+x;else if(k==="linkedin"&&x&&!/linkedin\.com\//i.test(x))bad="رابط LinkedIn يبدأ بـ linkedin.com/";v[k]=x});
+        if(bad)return bad;var old={linkedin:L.linkedin,portfolio:L.portfolio};E.links=v;render();toast("حُفظت روابطك.",function(){E.links=old})})}
+  /* a message to HR: the subject (a correction of the row it was opened from, or a general question) and the text */
+  function hrDlg(item){var items=["الاسم باللغة العربية","الاسم باللغة الإنجليزية","الرقم المدني","الرقم الوظيفي","البريد الإلكتروني","المسمى الوظيفي","القسم","الفرع","المدير المباشر"];
+    if(item&&items.indexOf(item)<0)items.unshift(item);
+    dlg("مراسلة الموارد البشرية","يصلك الرد في الإشعارات وعلى واتساب.",
+      fld("الموضوع",'<select class="sb-input" name="s"><option value="">استفسار عام</option>'+items.map(function(x){return "<option"+(x===item?" selected":"")+">تصحيح «"+x+"»</option>"}).join("")+"</select>")+
+      fld("الرسالة",'<textarea class="sb-input" name="m" rows="4" placeholder="'+(item?"اكتب البيان الصحيح، وأرفق ما يثبته إن وُجد.":"اكتب سؤالك أو طلبك.")+'"></textarea>'),
+      "إرسال",function(g){if(g.querySelector("[name=m]").value.trim().length<5)return "اكتب رسالتك أولًا.";toast("أُرسلت رسالتك إلى الموارد البشرية.")})}
+  /* password: the current one, a new one of 8+ characters typed twice; each can be shown */
+  function passDlg(){var EYE='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>';
+    function pw(n,l,ac,h){return fld(l,'<span class="sb-pass"><input class="sb-input" type="password" name="'+n+'" dir="ltr" autocomplete="'+ac+'"><button type="button" class="sb-icon" data-eye aria-label="إظهار كلمة المرور" aria-pressed="false">'+EYE+"</button></span>",h)}
+    var g=dlg("تغيير كلمة المرور","",pw("c","كلمة المرور الحالية","current-password")+pw("n","كلمة المرور الجديدة","new-password","8 أحرف على الأقل.")+pw("r","أعد كتابة كلمة المرور الجديدة","new-password"),
+      "حفظ كلمة المرور",function(g){var c=g.querySelector("[name=c]").value,n=g.querySelector("[name=n]").value,r=g.querySelector("[name=r]").value;
+        if(!c)return "أدخل كلمة المرور الحالية.";if(n.length<8)return "كلمة المرور الجديدة 8 أحرف على الأقل.";if(n===c)return "اختر كلمة مرور مختلفة عن الحالية.";if(n!==r)return "كلمتا المرور الجديدتان غير متطابقتين.";
+        toast("تم تغيير كلمة المرور.")});
+    g.addEventListener("click",function(e){var b=e.target.closest("[data-eye]");if(!b)return;var i=b.previousElementSibling,on=i.type==="password";i.type=on?"text":"password";b.setAttribute("aria-pressed",on);b.setAttribute("aria-label",on?"إخفاء كلمة المرور":"إظهار كلمة المرور")})}
   function badgesDlg(){var B=X.badges,all=B.now.concat(B.before),d=document.getElementById("v2p-bdlg");if(d)d.remove();
     var tiles=BT.map(function(t){var got=all.filter(function(b){return b[0]===t[0]}),n=got.length,isNow=B.now.some(function(b){return b[0]===t[0]});
       var name=t[0]==="yrs"&&n?got.filter(function(b){return 1})[0][1]:t[1],
@@ -256,8 +337,6 @@
   function toast(m,undo){var t=document.getElementById("v2p-toast")||document.createElement("div");t.id="v2p-toast";t.setAttribute("role","status");t.className="v2p-toast";
     t.innerHTML="<span></span>"+(undo?'<button type="button">تراجع</button>':"");t.firstChild.textContent=m;document.body.appendChild(t);
     if(undo)t.querySelector("button").onclick=function(){undo();render();t.remove()};clearTimeout(t._h);t._h=setTimeout(function(){t.remove()},5000)}
-  var SAY={photo:"هنا يختار الموظف صورة جديدة ويقصّها مربعة (في البوابة: نفس عملية الصورة الحالية).",hr:"يفتح رسالة للموارد البشرية بالبيان المطلوب تصحيحه.",
-    pass:"يفتح نافذة تغيير كلمة المرور.",view:"يفتح المستند في العارض."};
   /* an action can point into another group: open it first (tabs, side), then scroll */
   function go(id){var f=document.getElementById(id);if(!f)for(var i=0,L=G(E);i<L.length;i++)if(L[i][3].indexOf('id="'+id+'"')>=0){CUR=L[i][0];render();f=document.getElementById(id);break}
     if(f){var g=f.closest(".v2p-g");if(g&&g.hidden){CUR=g.dataset.g;render();f=document.getElementById(id)}f.scrollIntoView({behavior:"smooth",block:"start"})}}
@@ -266,16 +345,18 @@
   function find(n){return E.docs.filter(function(d){return d.n===n})[0]}
   document.addEventListener("click",function(e){var b=e.target.closest("[data-act]");if(!b||!b.closest('[data-sb="profile"],.v2p-hero'))return;var a=b.dataset.act,n=b.dataset.n;
     if(a.indexOf("go-")===0)return go("v2p-"+a.slice(3));
-    if(a==="upload"){var d=find(n);if(!d)return;var was={st:d.st,why:d.why,sent:d.sent};d.st="pending";d.sent="اليوم";delete d.why;render();
-      return toast("تم رفع «"+n+"»، وهو الآن بانتظار المراجعة.",function(){d.st=was.st;d.why=was.why;d.sent=was.sent})}
+    if(a==="upload"){var d=find(n);if(d)upDlg(d);return}
     if(a==="iban"){var ws=E.iban.state;E.iban.state="pending";delete E.iban.why;render();return toast("أُرسل رقم الحساب، وهو بانتظار اعتماد الموارد البشرية.",function(){E.iban.state=ws})}
     if(a==="badges")return badgesDlg();
-    if(a==="edit"&&!b.dataset.f)return toast("هنا تكتب رابطك وتحفظه، فيظهر في «نبذة».");  /* the personal links (plinks) */
+    if(a==="edit"&&!b.dataset.f)return linksDlg();  /* the personal links (plinks) */
     if(a==="edit"){EDIT=b.dataset.f;EERR="";render();var i=document.getElementById("v2p-ed");if(i){i.focus();i.select()}return}
     if(a==="ecancel"){EDIT=null;EERR="";return render()}
     if(a==="esave"){var v=(document.getElementById("v2p-ed").value||"").replace(/\D/g,"");
       if(!/^[79]\d{7}$/.test(v)){EERR="أدخل رقمًا عمانيًا من 8 أرقام يبدأ بـ 7 أو 9.";render();return document.getElementById("v2p-ed").focus()}
       var old=E.phone;E.phone=v;EDIT=null;EERR="";render();return toast("حُفظ رقم الهاتف المحمول الجديد.",function(){E.phone=old})}
-    toast(SAY[a]||"")});
+    if(a==="photo")return photoDlg();
+    if(a==="hr"){var kvr=b.closest(".v2p-kv");return hrDlg(kvr&&kvr.firstChild?kvr.firstChild.textContent:"")}
+    if(a==="pass")return passDlg();
+    if(a==="view")return window.open("static/sample-doc.pdf","_blank","noopener")});
   render();
 })();

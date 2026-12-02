@@ -171,7 +171,7 @@
       cell("اختيار متعدد",'<div class="sb-opts"><label class="sb-opt"><input type="checkbox" checked><i></i>إشعار على الجوال</label><label class="sb-opt"><input type="checkbox"><i></i>رسالة واتساب</label></div>',".sb-opt checkbox",{l:1}),
       cell("مفتاح",'<label class="sb-switch"><input type="checkbox" checked><i></i>إظهار اسمي في الشكوى</label>',".sb-switch"),
       cell("رفع ملف",'<label class="sb-file"><input type="file" aria-label="رفع ملف">'+IC.up+"<b>اختر ملفًا أو اسحبه هنا</b><small>PDF أو صورة · حتى 5 ميجابايت</small></label>",".sb-file",{l:1}),
-      cell("ملف مرفوع",'<div class="sb-filed">'+KI("doc")+'<span><b dir="ltr">passport-scan.pdf</b><small>1.2 ميجابايت · قيد المراجعة</small></span>'+B("sb-icon","","trash",' aria-label="حذف الملف"')+"</div>",".sb-filed",{l:1}),
+      cell("ملف مرفوع",'<div class="sb-filed">'+KI("doc")+'<span><b><bdi dir="ltr">passport-scan.pdf</bdi></b><small>1.2 ميجابايت · قيد المراجعة</small></span>'+B("sb-icon","","trash",' aria-label="حذف الملف"')+"</div>",".sb-filed",{l:1}),
       cell("كلمة المرور",'<span class="sb-pass"><input class="sb-input" type="password" value="sindbad2026" aria-label="كلمة المرور">'+B("sb-icon","","eye",' aria-label="إظهار كلمة المرور" data-cl-pass')+"</span>",".sb-pass",{l:1}),
       cell("رمز التحقق",'<div class="sb-otp">'+"<input inputmode=\"numeric\" maxlength=\"1\" aria-label=\"رقم\" value=\"4\">".repeat(3)+"<input inputmode=\"numeric\" maxlength=\"1\" aria-label=\"رقم\">".repeat(3)+"</div>",".sb-otp",{l:1})],260))+
     today([cell("طلباتي",'<div class="v2r-f" style="width:100%;margin:0"><span class="v2r-lb">المبلغ</span><input type="number" value="50"></div>',".v2r-f input · 44 / 50 · 14",{pick:1,l:1}),
