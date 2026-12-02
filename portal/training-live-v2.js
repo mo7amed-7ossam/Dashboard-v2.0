@@ -64,62 +64,90 @@
     if(t.due&&days(t.due)<=7)return ["warn","باقٍ "+n3(days(t.due),"يوم واحد","يومان","أيام","يومًا")];return ["",t.due?"آخر موعد "+dmy(t.due):"بلا موعد"]}
   /* where we are: #k=<kind>&t=<training> */
   function here(){var h=location.hash,k=/[#&]k=([^&]+)/.exec(h),t=/[#&]t=([^&]+)/.exec(h);return {k:k?decodeURIComponent(k[1]):null,t:t?decodeURIComponent(t[1]):null}}
-  function goTo(k,t){location.hash=k?("k="+encodeURIComponent(k)+(t?"&t="+encodeURIComponent(t):"")):"";if(!k)render()}
-  function crumbs(H){var parts=[['','مركز التدريب']];if(H.k)parts.push([H.k,H.k]);if(H.t)parts.push(['',H.t]);
-    return '<nav aria-label="المسار" style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-bottom:20px;font-size:14px">'+parts.map(function(p,i){var last=i===parts.length-1;
-      return (i?'<span style="color:rgb(var(--sb-muted));transform:scaleX(1)">'+SV(CHEV,16)+"</span>":"")+(last?'<b style="font-weight:500">'+esc(p[1])+"</b>":
-        '<button type="button" class="sb-link" style="padding:4px 6px;font-size:14px" data-go-k="'+esc(i===0?"":p[0])+'">'+esc(p[1])+"</button>")}).join("")+"</nav>"}
-  function tile(attr,color,icon,title,meta,extra){return '<button type="button" '+attr+' class="hover:-translate-y-0.5 hover:shadow-[0_14px_30px_-22px_rgba(8,52,59,.5)]" style="display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:14px;padding:16px;border-radius:18px;border:1px solid var(--sb-line);background:rgb(var(--sb-surface));color:inherit;font:inherit;text-align:start;cursor:pointer;transition:transform .18s,box-shadow .18s">'+
-    '<span style="display:grid;place-items:center;width:48px;height:48px;border-radius:14px;color:'+color+';background:color-mix(in srgb,'+color+' 13%,transparent)">'+icon+"</span>"+
-    '<span style="display:grid;gap:3px;min-width:0"><b style="font-weight:500;font-size:15px;line-height:1.5">'+esc(title)+'</b><small style="font-size:12.5px;color:rgb(var(--sb-muted))">'+meta+"</small>"+(extra||"")+"</span>"+
-    '<span style="color:rgb(var(--sb-muted))">'+SV(CHEV,18)+"</span></button>"}
-  function grid(html){return '<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr));gap:12px">'+html+"</div>"}
-  /* level 1: one folder per kind */
-  /* (Mohamed 2026-12-02 on the plain rows: «بسيطه زياده عن اللزوم») each kind is a real folder: a tab on top, the kind's icon,
-     what it holds, three figures (تدريبات، مطلوب منك، مكتمل), overall progress and the nearest deadline. */
-  function kindsView(){return '<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(min(320px,100%),1fr));gap:30px 18px;padding-top:14px">'+KINDS.map(function(k){
-    var L=LIVE.filter(function(t){return t.tab===k[0]}),todo=L.filter(function(t){return !t.me.sent}),done=L.length-todo.length,
-      p=L.length?Math.round(L.reduce(function(a,t){return a+prog(t)},0)/L.length):0,
-      next=todo.filter(function(t){return t.due}).sort(function(a,b){return a.due<b.due?-1:1})[0],c=k[2],
-      tint="color-mix(in srgb,"+c+" 11%,rgb(var(--sb-surface)))";
-    function fig(n,l,warn){return '<div style="display:grid;gap:2px;padding:10px 12px;border-radius:12px;background:color-mix(in srgb,'+c+' 6%,transparent)"><b style="font-family:Alexandria,sans-serif;font-weight:400;font-size:22px;line-height:1.2'+(warn&&n?";color:"+c:"")+'">'+n+'</b><small style="font-size:12px;color:rgb(var(--sb-muted))">'+l+"</small></div>"}
-    return '<button type="button" data-go-k="'+esc(k[0])+'" class="hover:-translate-y-0.5 hover:shadow-[0_14px_30px_-22px_rgba(8,52,59,.5)]" style="position:relative;display:grid;gap:16px;padding:20px;border-radius:20px;border-start-start-radius:4px;border:1px solid color-mix(in srgb,'+c+' 30%,var(--sb-line));background:linear-gradient(180deg,'+tint+',rgb(var(--sb-surface)) 70%);color:inherit;font:inherit;text-align:start;cursor:pointer;transition:transform .18s,box-shadow .18s">'+
-      '<span aria-hidden="true" style="position:absolute;bottom:100%;inset-inline-start:-1px;width:42%;height:14px;border:1px solid color-mix(in srgb,'+c+' 30%,var(--sb-line));border-bottom:0;border-radius:12px 12px 0 0;background:'+tint+'"></span>'+
-      '<span style="display:flex;align-items:center;gap:14px"><span style="display:grid;place-items:center;flex:none;width:54px;height:54px;border-radius:16px;color:'+c+';background:color-mix(in srgb,'+c+' 14%,transparent)">'+SV(k[4],26)+"</span>"+
-        '<span style="display:grid;gap:3px;min-width:0"><b style="font-weight:500;font-size:17px;line-height:1.5">'+esc(k[0])+'</b><small style="font-size:13px;line-height:1.6;color:rgb(var(--sb-muted))">'+esc(k[3])+"</small></span></span>"+
-      '<span style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px">'+fig(L.length,"تدريبات")+fig(todo.length,"مطلوب منك",1)+fig(done,"مكتمل")+"</span>"+
-      (L.length?'<span class="sb-prog"><span class="sb-prog-h"><span>إنجازك في هذا المجلد</span><b>'+p+'%</b></span><span class="sb-bar"><i style="width:'+p+"%;background:"+c+'"></i></span></span>':"")+
-      '<span style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding-top:12px;border-top:1px solid var(--sb-line);font-size:13px;color:rgb(var(--sb-muted))"><span>'+
-        (next?(days(next.due)<0?'<span style="color:var(--sb-bad)">انتهى موعد «'+esc(next.n)+"»</span>":"أقرب موعد: "+dmy(next.due)):L.length?"لا شيء مطلوب منك هنا":"لا توجد تدريبات بعد")+
-        '</span><span style="display:inline-flex;align-items:center;gap:4px;color:'+c+';font-weight:500">افتح المجلد'+SV(CHEV,16)+"</span></span></button>"}).join("")+"</div>"}
-  /* level 2: one folder per training of that kind, the most urgent first */
-  function trainingsView(k){var kk=KINDS.filter(function(x){return x[0]===k})[0]||KINDS[0],L=LIVE.filter(function(t){return t.tab===k}).sort(function(a,b){return (!!a.me.sent-!!b.me.sent)||((a.due||"9")<(b.due||"9")?-1:1)});
-    if(!L.length)return '<div class="sb-empty"><span>'+SV(FOLDER,24)+"</span><b>لا توجد تدريبات في «"+esc(k)+"»</b><p>تظهر هنا عندما تنشرها الإدارة لك.</p></div>";
-    return grid(L.map(function(t){var s=state(t),p=prog(t);
-      return tile('data-go-t="'+esc(t.n)+'"',kk[2],SV(FOLDER,24),t.n,n3(t.mats.length,"ملف واحد","ملفان","ملفات","ملفًا")+" · "+n3(t.qs.length,"سؤال واحد","سؤالان","أسئلة","سؤالًا"),
-        '<span style="display:flex;align-items:center;gap:8px;margin-top:6px"><span class="sb-badge'+(s[0]?" sb-badge-"+s[0]:"")+'">'+s[1]+'</span>'+(t.me.sent?"":'<span class="sb-bar" style="flex:1;max-width:120px"><i style="width:'+p+'%"></i></span><small style="font-size:12px;color:rgb(var(--sb-muted))">'+p+"%</small>")+"</span>")}).join(""))}
-  /* level 3: inside a training — its files and its questions, section by section */
-  function insideView(t){var m=t.me,k=kindOf(t),s=state(t),p=prog(t),all=Object.keys(m.ans).length===t.qs.length;opened(t);
-    function item(attr,color,icon,title,meta,done){return '<button type="button" '+attr+' style="display:grid;justify-items:center;gap:8px;padding:18px 12px 14px;border-radius:16px;border:1px solid var(--sb-line);background:rgb(var(--sb-surface));color:inherit;font:inherit;text-align:center;cursor:pointer;position:relative" class="hover:border-[color:var(--sb-link)]">'+
-      (done?'<span style="position:absolute;top:10px;inset-inline-end:10px;display:grid;place-items:center;width:22px;height:22px;border-radius:50%;color:#fff;background:#2E9E6B">'+SV(OKI,14)+"</span>":"")+
-      '<span style="display:grid;place-items:center;width:56px;height:56px;border-radius:16px;color:'+color+';background:color-mix(in srgb,'+color+' 12%,transparent)">'+icon+"</span>"+
-      '<b style="font-weight:500;font-size:14px;line-height:1.5">'+esc(title)+'</b><small style="font-size:12px;color:rgb(var(--sb-muted))">'+meta+"</small></button>"}
-    var head='<div class="sb-card" style="display:flex;flex-wrap:wrap;align-items:center;gap:14px 24px;padding:18px 22px;margin-bottom:18px">'+
-      '<div style="flex:1;min-width:220px"><p style="margin:0 0 4px;font-size:13.5px;color:rgb(var(--sb-muted))">'+esc(t.x)+'</p><span class="sb-badge'+(s[0]?" sb-badge-"+s[0]:"")+'">'+s[1]+"</span></div>"+
-      '<div class="sb-prog" style="width:min(260px,100%)"><div class="sb-prog-h"><span>تقدّمك</span><b>'+p+'%</b></div><div class="sb-bar"><i style="width:'+p+'%"></i></div></div>'+
-      (t.qs.length&&!m.sent?'<button type="button" class="sb-btn" data-send'+(all?"":' aria-disabled="true" title="أجب عن كل الأسئلة أولًا"')+">أرسل إجاباتك</button>":"")+"</div>"+
-      (m.sent?'<p class="sb-note" style="margin:0 0 18px"><span>أرسلت إجاباتك: '+m.sent[0]+" من "+m.sent[1]+" صحيحة. افتح الأسئلة لترى الإجابة الصحيحة.</span></p>":"");
+  function goTo(k,t){var h=[k?"k="+encodeURIComponent(k):"",t?"t="+encodeURIComponent(t):""].filter(Boolean).join("&");if(location.hash.slice(1)===h)return render();location.hash=h;if(!h)render()}
+  /* ---- the page (research 2026-12-02: research/training-moodboard.html — Training Library, Scholarly, EduSphere, Quest):
+     the hub shows what is asked of you first («أكمل من حيث توقفت» with the training's cover, and «مسارك»: a ring and the list of
+     required trainings with their state), the kinds as a filter strip, then every training as a card with its cover. A training
+     opens as a course page: wide cover, ring, then its sections, each item a row (cover/icon, kind, ✓, open/watch/answer). */
+  function cover(t){return IMG+(t.mats[0]?t.mats[0].cv:"team.webp")}
+  function ring(p,size,c){var r=(size-8)/2,L=2*Math.PI*r;return '<svg width="'+size+'" height="'+size+'" viewBox="0 0 '+size+" "+size+'" aria-hidden="true" style="transform:rotate(-90deg)"><circle cx="'+size/2+'" cy="'+size/2+'" r="'+r+'" fill="none" stroke="var(--sb-line)" stroke-width="7"/>'+
+    '<circle cx="'+size/2+'" cy="'+size/2+'" r="'+r+'" fill="none" stroke="'+(c||"var(--sb-link)")+'" stroke-width="7" stroke-linecap="round" stroke-dasharray="'+L+'" stroke-dashoffset="'+L*(1-p/100)+'"/></svg>'}
+  function ringBox(p,size,label){return '<span style="position:relative;display:grid;place-items:center;flex:none;width:'+size+"px;height:"+size+'px">'+ring(p,size)+
+    '<span style="position:absolute;display:grid;justify-items:center;line-height:1.2"><b style="font-family:Alexandria,sans-serif;font-weight:400;font-size:'+Math.round(size/4.2)+'px">'+p+'%</b>'+(label?'<small style="font-size:11.5px;color:rgb(var(--sb-muted))">'+label+"</small>":"")+"</span></span>"}
+  function nextStep(t){var st=steps(t),s=st.filter(function(x){return !stepDone(t,x)})[0];if(!s)return t.qs.length&&!t.me.sent?"أرسل إجاباتك":"";return s.k==="mat"?t.mats[s.i].t:"أسئلة «"+t.cats[s.g]+"»"}
+  function kindTag(t){var k=kindOf(t);return '<span class="sb-tag" style="color:'+k[2]+";background:color-mix(in srgb,"+k[2]+' 13%,transparent)">'+esc(t.tab)+"</span>"}
+  function badge(t){var s=state(t);return '<span class="sb-badge'+(s[0]?" sb-badge-"+s[0]:"")+'">'+s[1]+"</span>"}
+  function byDue(a,b){return (!!a.me.sent-!!b.me.sent)||((a.due||"9")<(b.due||"9")?-1:1)}
+  var muted="color:rgb(var(--sb-muted))";
+  function card(t){var p=prog(t),n=nextStep(t);
+    return '<button type="button" data-go-t="'+esc(t.n)+'" class="sb-card hover:-translate-y-0.5 hover:shadow-[0_16px_34px_-24px_rgba(8,52,59,.55)]" style="display:grid;grid-template-rows:auto 1fr;padding:0;overflow:hidden;color:inherit;font:inherit;text-align:start;cursor:pointer;transition:transform .18s,box-shadow .18s">'+
+      '<span style="position:relative;display:block;aspect-ratio:16/8.5;background:#0d2a30"><img src="'+cover(t)+'" alt="" loading="lazy" style="width:100%;height:100%;object-fit:cover;display:block">'+
+        '<span style="position:absolute;inset-inline-start:12px;top:12px">'+kindTag(t).replace('class="sb-tag" style="','class="sb-tag" style="backdrop-filter:blur(6px);background:rgba(255,255,255,.9) !important;')+"</span>"+
+        (t.me.sent?'<span style="position:absolute;inset-inline-end:12px;top:12px;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;color:#fff;background:#2E9E6B">'+SV(OKI,16)+"</span>":"")+"</span>"+
+      '<span style="display:grid;align-content:start;gap:8px;padding:16px 18px 18px"><b style="font-weight:500;font-size:16px;line-height:1.55">'+esc(t.n)+"</b>"+
+        '<small style="font-size:12.5px;'+muted+'">'+n3(t.mats.length,"ملف واحد","ملفان","ملفات","ملفًا")+" · "+n3(t.qs.length,"سؤال واحد","سؤالان","أسئلة","سؤالًا")+"</small>"+
+        '<span style="display:flex;flex-wrap:wrap;gap:6px">'+badge(t)+"</span>"+
+        (t.me.sent?"":'<span class="sb-prog" style="margin-top:4px"><span class="sb-prog-h"><span>'+(p&&n?"التالي: "+esc(n):"لم تبدأ بعد")+"</span><b>"+p+'%</b></span><span class="sb-bar"><i style="width:'+p+'%"></i></span></span>')+"</span></button>"}
+  function hubView(K){var todo=LIVE.filter(function(t){return !t.me.sent}).sort(byDue),go=todo.filter(function(t){return prog(t)>0&&(!t.due||days(t.due)>=0)})[0]||todo.filter(function(t){return !t.due||days(t.due)>=0})[0]||todo[0],
+      sent=LIVE.filter(function(t){return t.me.sent}).length,all=LIVE.slice().sort(byDue),pall=Math.round(sent/Math.max(1,LIVE.length)*100);
+    var hero=go?'<section class="sb-card max-[700px]:!grid-cols-1" style="display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);padding:0;overflow:hidden" data-hero>'+
+        '<div class="max-[700px]:!p-5" style="display:grid;align-content:center;gap:12px;padding:28px 30px"><span style="font-size:13px;'+muted+'">'+(prog(go)?"أكمل من حيث توقفت":"التالي لك")+"</span>"+
+        '<h2 style="margin:0;font-family:Alexandria,sans-serif;font-weight:400;font-size:clamp(21px,2.2vw,27px);line-height:1.45">'+esc(go.n)+"</h2>"+
+        '<span style="display:flex;flex-wrap:wrap;gap:6px">'+kindTag(go)+badge(go)+"</span>"+
+        '<span class="sb-prog"><span class="sb-prog-h"><span>'+(prog(go)?"التالي: "+esc(nextStep(go)):"لم تبدأ بعد")+"</span><b>"+prog(go)+'%</b></span><span class="sb-bar"><i style="width:'+prog(go)+'%"></i></span></span>'+
+        '<span><button type="button" class="sb-btn sb-btn-l" data-go-t="'+esc(go.n)+'">'+(prog(go)?"أكمل التدريب":"ابدأ التدريب")+"</button></span></div>"+
+        '<img src="'+cover(go)+'" alt="" class="max-[700px]:order-first max-[700px]:!min-h-0 max-[700px]:!h-[170px]" style="width:100%;height:100%;min-height:250px;object-fit:cover;display:block"></section>':
+        '<section class="sb-card" style="display:grid;place-items:center;gap:6px;padding:40px 24px;text-align:center"><span style="color:#2E9E6B">'+SV(OKI,34)+'</span><b style="font-weight:500;font-size:18px">أكملت كل تدريباتك</b><span style="font-size:13.5px;'+muted+'">التدريبات الجديدة تظهر هنا عندما تنشرها الإدارة.</span></section>';
+    var path='<aside class="sb-card" style="display:grid;align-content:start;gap:14px;padding:22px"><div style="display:flex;align-items:center;gap:16px">'+ringBox(pall,96)+
+        '<div style="display:grid;gap:2px"><b style="font-weight:500;font-size:16px">مسارك</b><span style="font-size:13px;'+muted+'">أكملت '+sent+" من "+LIVE.length+"</span>"+
+        (todo.length?'<span style="font-size:13px;'+muted+'">'+todo.length+" مطلوب منك</span>":"")+"</div></div>"+
+      '<ol style="list-style:none;margin:0;padding:0;display:grid;gap:2px">'+all.map(function(t){var s=state(t),cur=go&&t===go,
+          dot=t.me.sent?'<span style="display:grid;place-items:center;width:22px;height:22px;border-radius:50%;color:#fff;background:#2E9E6B">'+SV(OKI,13)+"</span>":
+            '<span style="width:22px;height:22px;border-radius:50%;box-sizing:border-box;border:2px solid '+(s[0]==="bad"?"var(--sb-bad)":cur?"var(--sb-link)":"var(--sb-line2)")+(cur?";background:color-mix(in srgb,var(--sb-link) 25%,transparent)":"")+'"></span>';
+        return '<li><button type="button" data-go-t="'+esc(t.n)+'" style="display:grid;grid-template-columns:22px minmax(0,1fr);align-items:center;gap:10px;width:100%;padding:8px 6px;border:0;border-radius:10px;background:'+(cur?"color-mix(in srgb,var(--sb-link) 9%,transparent)":"none")+';color:inherit;font:inherit;text-align:start;cursor:pointer">'+dot+
+          '<span style="display:grid;min-width:0"><span style="font-size:14px;'+(cur?"font-weight:500":"")+';white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+esc(t.n)+'</span><small style="font-size:12px;'+(s[0]==="bad"?"color:var(--sb-bad)":muted)+'">'+s[1]+"</small></span></button></li>"}).join("")+"</ol></aside>";
+    var chips='<div class="sb-chips" role="group" aria-label="نوع التدريب" style="margin:30px 0 16px">'+[["","كل التدريبات",LIVE.length,""]].concat(KINDS.map(function(k){return [k[0],k[0],LIVE.filter(function(t){return t.tab===k[0]}).length,k[4]]})).map(function(c){
+        return '<label class="sb-chip"><input type="radio" name="trn-k" value="'+esc(c[0])+'"'+((K||"")===c[0]?" checked":"")+">"+(c[3]?SV(c[3],16):"")+esc(c[1])+" <small>"+c[2]+"</small></label>"}).join("")+"</div>";
+    var L=all.filter(function(t){return !K||t.tab===K}),kk=K&&KINDS.filter(function(k){return k[0]===K})[0];
+    var list=L.length?'<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(min(290px,100%),1fr));gap:18px">'+L.map(card).join("")+"</div>":
+      '<div class="sb-empty"><b>لا توجد تدريبات في «'+esc(K)+'»</b><p>'+(kk?esc(kk[3])+" ":"")+"تظهر هنا عندما تنشرها الإدارة لك.</p></div>";
+    return '<div style="display:grid;grid-template-columns:minmax(0,2.1fr) minmax(260px,1fr);gap:18px" class="max-[900px]:!grid-cols-1">'+hero+path+"</div>"+chips+list}
+  /* a training as a course page */
+  function insideView(t,K){var m=t.me,s=state(t),p=prog(t),all=Object.keys(m.ans).length===t.qs.length,n=nextStep(t);opened(t);
+    var back='<button type="button" class="sb-link" data-go-k="'+esc(K||"")+'" style="display:inline-flex;align-items:center;gap:4px;margin-bottom:14px;padding:4px 0;font-size:14px"><span style="transform:scaleX(-1);display:inline-flex">'+SV(CHEV,16)+"</span>كل التدريبات</button>";
+    var head='<section class="sb-card" style="position:relative;padding:0;overflow:hidden;margin-bottom:18px;height:clamp(170px,22vw,240px);background:#0d2a30"><img src="'+cover(t)+'" alt="" style="width:100%;height:100%;object-fit:cover;display:block">'+
+        '<span style="position:absolute;inset:0;background:linear-gradient(0deg,rgba(6,26,30,.9),rgba(6,26,30,.55) 45%,rgba(6,26,30,.05) 80%)"></span>'+
+        '<div style="position:absolute;inset-inline:26px;bottom:20px;display:grid;gap:6px;color:#fff"><span style="display:flex;flex-wrap:wrap;gap:6px">'+kindTag(t).replace('class="sb-tag" style="','class="sb-tag" style="background:rgba(255,255,255,.92) !important;')+"</span>"+
+        '<h2 style="margin:0;font-family:Alexandria,sans-serif;font-weight:400;font-size:clamp(21px,2.4vw,29px);line-height:1.4">'+esc(t.n)+'</h2><p style="margin:0;font-size:14px;opacity:.85;max-width:720px">'+esc(t.x)+"</p></div></section>";
+    var side='<aside class="sb-card min-[901px]:sticky" style="top:92px;display:grid;gap:16px;padding:22px"><div style="display:flex;align-items:center;gap:16px">'+ringBox(p,96)+
+        '<div style="display:grid;gap:6px"><b style="font-weight:500;font-size:16px">تقدّمك</b>'+badge(t)+"</div></div>"+
+        (n&&!m.sent?'<p style="margin:0;font-size:13.5px;'+muted+'">التالي: <b style="font-weight:500;color:rgb(var(--sb-ink))">'+esc(n)+"</b></p>":"")+
+        '<ol style="list-style:none;margin:0;padding:0;display:grid;gap:4px">'+t.cats.map(function(c,g){var mats=t.mats.map(function(x,i){return i}).filter(function(i){return t.mats[i].g===g}),qn=t.qs.some(function(q){return q.g===g}),
+            qdone=t.qs.every(function(q,i){return q.g!==g||m.ans[i]!=null}),tot=mats.length+(qn?1:0),dn=mats.filter(function(i){return m.seen.indexOf(i)>=0}).length+(qn&&qdone?1:0),ok=dn===tot;
+          return '<li style="display:grid;grid-template-columns:22px minmax(0,1fr) auto;align-items:center;gap:10px;padding:7px 2px;font-size:14px">'+(ok?'<span style="display:grid;place-items:center;width:22px;height:22px;border-radius:50%;color:#fff;background:#2E9E6B">'+SV(OKI,13)+"</span>":
+            '<span style="width:22px;height:22px;border-radius:50%;box-sizing:border-box;border:2px solid '+(dn?"var(--sb-link)":"var(--sb-line2)")+'"></span>')+"<span>"+esc(c)+'</span><small style="font-size:12px;'+muted+'">'+dn+" من "+tot+"</small></li>"}).join("")+"</ol>"+
+        (t.qs.length&&!m.sent?'<button type="button" class="sb-btn sb-btn-l" style="width:100%;justify-content:center" data-send'+(all?"":' aria-disabled="true" title="أجب عن كل الأسئلة أولًا"')+">أرسل إجاباتك</button>"+
+          (all?"":'<small style="margin-top:-8px;font-size:12px;text-align:center;'+muted+'">يُفعَّل بعد الإجابة عن كل الأسئلة</small>'):"")+
+        '<p class="sb-err" data-err role="alert" style="margin:0"></p>'+
+        (m.sent?'<p class="sb-note" style="margin:0"><span>أرسلت إجاباتك: '+m.sent[0]+" من "+m.sent[1]+" صحيحة. افتح الأسئلة لترى الإجابة الصحيحة.</span></p>":"")+"</aside>";
+    function row(attr,img,icon,color,kind,title,meta,done,act){return '<li><button type="button" '+attr+' style="display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:14px;width:100%;padding:12px;border:0;border-radius:14px;background:none;color:inherit;font:inherit;text-align:start;cursor:pointer" class="hover:bg-[color:var(--sb-hover,rgba(127,127,127,.07))]">'+
+      (img?'<span style="position:relative;display:block;width:88px;height:56px;border-radius:10px;overflow:hidden;background:#0d2a30"><img src="'+img+'" alt="" loading="lazy" style="width:100%;height:100%;object-fit:cover;display:block"><span style="position:absolute;inset:0;display:grid;place-items:center;color:#fff;background:rgba(0,0,0,.28)">'+SV(icon,22)+"</span></span>":
+        '<span style="display:grid;place-items:center;width:88px;height:56px;border-radius:10px;color:'+color+";background:color-mix(in srgb,"+color+' 12%,transparent)">'+SV(icon,24)+"</span>")+
+      '<span style="display:grid;gap:3px;min-width:0"><small style="font-size:12px;color:'+color+'">'+kind+'</small><b style="font-weight:500;font-size:14.5px;line-height:1.5">'+esc(title)+"</b>"+(meta?'<small style="font-size:12px;'+muted+'">'+meta+"</small>":"")+"</span>"+
+      (done?'<span style="display:inline-flex;align-items:center;gap:6px;font-size:13px;color:#2E9E6B">'+SV(OKI,16)+'<span class="max-[600px]:hidden">'+done+"</span></span>":'<span class="sb-btn sb-btn-s sb-ghost">'+act+"</span>")+"</button></li>"}
     var body=t.cats.map(function(c,g){var mats=t.mats.map(function(x,i){return [x,i]}).filter(function(x){return x[0].g===g}),qn=t.qs.filter(function(q){return q.g===g}).length,
-        qdone=t.qs.every(function(q,i){return q.g!==g||m.ans[i]!=null});
-      return '<section style="margin-bottom:22px"><h3 style="display:flex;align-items:center;gap:8px;margin:0 0 10px;font-size:15px;font-weight:500">'+SV(FOLDER,18)+esc(c)+"</h3>"+
-        '<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(min(170px,calc(50% - 5px)),1fr));gap:10px">'+
-        mats.map(function(x){var vid=/فيديو/.test(x[0].k);return item('data-mat="'+x[1]+'"',vid?"#7B61C9":"#C4503E",SV(vid?VIDI:PDFI,26),x[0].t,vid?"فيديو":"ملف PDF",m.seen.indexOf(x[1])>=0)}).join("")+
-        (qn?item('data-quiz="'+g+'"',"#0A8BA0",SV(QI,26),"الأسئلة",n3(qn,"سؤال واحد","سؤالان","أسئلة","سؤالًا")+(m.sent?" · الإجابات":qdone?" · أجبت":""),qdone):"")+"</div></section>"}).join("");
-    return head+'<p class="sb-err" data-err role="alert" style="margin:-8px 0 14px"></p>'+body}
-  function render(){if(!sec)return;var H=here(),t=H.t&&LIVE.filter(function(x){return x.n===H.t})[0];
+        qdone=t.qs.every(function(q,i){return q.g!==g||m.ans[i]!=null}),items=mats.length+(qn?1:0),dn=mats.filter(function(x){return m.seen.indexOf(x[1])>=0}).length+(qn&&qdone?1:0);
+      return '<section class="sb-card" style="padding:8px 10px 10px;margin-bottom:16px"><h3 style="display:flex;align-items:center;gap:10px;margin:0;padding:12px 12px 8px;font-size:16px;font-weight:500"><span style="display:grid;place-items:center;width:28px;height:28px;border-radius:9px;font-size:13px;color:var(--sb-link);background:color-mix(in srgb,var(--sb-link) 12%,transparent)">'+(g+1)+"</span>"+esc(c)+
+          '<small style="margin-inline-start:auto;font-size:12.5px;font-weight:400;'+muted+'">'+dn+" من "+items+"</small></h3>"+
+        '<ul style="list-style:none;margin:0;padding:0;display:grid">'+
+        mats.map(function(x){var vid=/فيديو/.test(x[0].k);return row('data-mat="'+x[1]+'"',vid?IMG+x[0].cv:"",vid?VIDI:PDFI,vid?"#7B61C9":"#C4503E",vid?"فيديو":"ملف PDF",x[0].t,"",m.seen.indexOf(x[1])>=0?(vid?"شاهدته":"قرأته"):"",vid?"شاهد":"افتح")}).join("")+
+        (qn?row('data-quiz="'+g+'"',"",QI,"#0A8BA0","أسئلة","أسئلة «"+c+"»",n3(qn,"سؤال واحد","سؤالان","أسئلة","سؤالًا"),m.sent?"الإجابات":qdone?"أجبت":"",m.sent?"":"أجب"):"")+"</ul></section>"}).join("");
+    return back+head+'<div style="display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:18px;align-items:start" class="max-[900px]:!grid-cols-1"><div>'+body+"</div>"+side+"</div>"}
+  function render(sc){if(!sec)return;var H=here(),t=H.t&&LIVE.filter(function(x){return x.n===H.t})[0];
     if(!LIVE.length){sec.innerHTML='<div class="sb-empty"><b>لا توجد تدريبات منشورة لك الآن</b><p>التدريبات التي تنشرها الإدارة لك تظهر هنا مع موعدها.</p></div>';return}
-    sec.innerHTML=crumbs(H)+(t?insideView(t):H.k?trainingsView(H.k):kindsView())}
-  window.addEventListener("hashchange",render);
+    sec.innerHTML=t?insideView(t,H.k):hubView(H.k);if(sc&&t)window.scrollTo({top:sec.getBoundingClientRect().top+scrollY-96})}
+  if(sec)sec.addEventListener("change",function(e){if(e.target.name==="trn-k")goTo(e.target.value||null)});
+  window.addEventListener("hashchange",function(){render(1)});
   /* the windows: a video plays, a section's questions are answered (or, once sent, shown with the right answer) */
   function win(title,html,foot){var g=document.createElement("dialog");g.className="sb-dlg";g.style.width="min(760px,calc(100vw - 32px))";g.setAttribute("aria-labelledby","trn-dh");
     g.innerHTML='<header><h2 id="trn-dh">'+esc(title)+'</h2><button type="button" class="sb-icon" data-x aria-label="إغلاق">'+SV('<path d="M6 6l12 12M18 6 6 18"/>',18)+"</button></header>"+html+(foot?'<footer style="margin-top:16px">'+foot+"</footer>":"");
@@ -144,7 +172,7 @@
       try{var all=resAll();all[t.n]={sc:m.sent[0],of:m.sent[1],tries:m.tries,at:new Date().toISOString()};localStorage.setItem("sb-demo-train-res",JSON.stringify(all))}catch(_){}
       render()}});
   /* the page's subtitle; and from the bell: training.html#trn=<name> opens that training's folder */
-  var hp=document.querySelector("#R18999515373606954915 h1+p");if(hp)hp.textContent="تدريباتك كما تنشرها الإدارة: افتح النوع، ثم التدريب، تجد ملفاته وأسئلته.";
-  function start(){var h=/[#&]trn=([^&]+)/.exec(location.hash);if(h){var n=decodeURIComponent(h[1]),t=LIVE.filter(function(x){return x.n===n})[0];if(t){location.replace("#k="+encodeURIComponent(t.tab)+"&t="+encodeURIComponent(t.n));return render()}}render()}
+  var hp=document.querySelector("#R18999515373606954915 h1+p");if(hp)hp.textContent="تدريباتك كما تنشرها الإدارة: ما المطلوب منك، وأين وصلت، وكل تدريب بملفاته وأسئلته.";
+  function start(){var h=/[#&]trn=([^&]+)/.exec(location.hash);if(h){var n=decodeURIComponent(h[1]),t=LIVE.filter(function(x){return x.n===n})[0];if(t){location.replace("#t="+encodeURIComponent(t.n));return render()}}render()}
   document.readyState==="loading"?document.addEventListener("DOMContentLoaded",start):start();
 })();
