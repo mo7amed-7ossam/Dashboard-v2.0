@@ -30,3 +30,23 @@ html:not([data-theme=light]) .v2e-av{color:#70CDDD}
   .v2e-head .v2p-who{text-align:center;justify-items:center}.v2e-head .v2p-hacts{padding-bottom:0}}
 /* on one column the facts and links come before the team (on «حسابي» the aside goes last) */
 @media (max-width:1000px){[data-sb=employee] .v2p-aside{order:0}}
+/* details (2026-12-02): since when, badges (the seals of «حسابي»), completed trainings */
+.v2e-since{margin:2px 0 0;font-size:13.5px;color:rgb(var(--sb-muted))}
+.v2e-main{display:grid;gap:20px;min-width:0}
+.v2e-sec{padding:22px 24px}
+.v2e-sec header{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.v2e-sec h3{margin:0;font-size:18px}
+.v2e-sec header p{margin:2px 0 0;font-size:13px;color:rgb(var(--sb-muted))}
+.v2e-badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px;margin:0;padding:0;list-style:none}
+.v2e-badges li{display:flex;align-items:center;gap:12px;min-width:0;padding:10px 12px;border-radius:16px;border:1px solid var(--sb-line)}
+.v2e-badges div{display:grid;min-width:0}
+.v2e-badges b{font-size:14px}
+.v2e-badges small{font-size:12.5px;color:rgb(var(--sb-muted))}
+.v2e-badges .v2p-emb{flex:none;width:46px;height:46px}
+.v2e-trn{display:grid;gap:0;margin:0;padding:0;list-style:none}
+.v2e-trn li{display:flex;align-items:center;gap:12px;padding:11px 0;border-top:1px solid var(--sb-line)}
+.v2e-trn li:first-child{border-top:0;padding-top:0}
+.v2e-trn b{flex:1;min-width:0;font-size:14px}
+.v2e-trn small{flex:none;font-size:12.5px;color:rgb(var(--sb-muted))}
+.v2e-ok{display:grid;place-items:center;flex:none;width:28px;height:28px;border-radius:50%;color:#2E9E6B;background:rgba(46,158,107,.14)}
+.v2e-ok svg{width:16px;height:16px}

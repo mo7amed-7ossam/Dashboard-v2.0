@@ -670,3 +670,6 @@ details.v2p-kv.v2p-permd{display:block}
 /* «كيف يراك زملاؤك»: opens the public view of this profile (employee.html), 2026-12-02 */
 .v2p-plview{border-color:transparent;color:#0A8BA0;text-decoration:none}
 html:not([data-theme=light]) .v2p-plview{color:#70CDDD}
+/* no glow on the badges (Mohamed 2026-12-02: «مش عايز توهج»), here and on «ملف الموظف» */
+span.v2p-emb>svg.v2p-seal.v2p-seal,span.v2p-emb>svg:not(.v2p-seal){filter:none}
+span.v2p-emb .v2p-embn{text-shadow:none}

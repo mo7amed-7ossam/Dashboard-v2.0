@@ -19,8 +19,33 @@
     edit:I('<path d="M4 20h4L19 9l-4-4L4 16Z"/><path d="m14 6 4 4"/>'),eye:I('<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/>')};
   var LI={linkedin:["LinkedIn",I('<rect x="3" y="3" width="18" height="18" rx="4"/><path d="M8 10v7M8 7v.01M12 17v-4a2 2 0 0 1 4 0v4M12 10v7"/>')],
     portfolio:["معرض الأعمال",I('<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.7 2.5 15.3 0 18M12 3c-2.5 2.7-2.5 15.3 0 18"/>')]};
+  /* more than the card (Mohamed 2026-12-02: «مفيش فيها تفاصيل ليه»): what is public about a colleague — since when he is at
+     Sindbad, his badges (recognition is public: the portal announces them) and the trainings he completed (no scores).
+     Samples, steady per name; «me» mirrors «حسابي». APEX: EMPLOYEES.HIRE_DATE, the badges table, TRAINING_RESULTS (completed). */
+  var MON=["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"];
+  var TR=[["أساسيات منتجات OPPEIN",0],["المبيعات الاستشارية في المعرض",1],["التعامل مع اعتراضات العملاء",1],["السلامة في التركيب والقياس",0],["البوابة الداخلية للموظفين",0],["خدمة العملاء بعد البيع",0]];
+  function seed(n){var h=0;for(var i=0;i<n.length;i++)h=(h*31+n.charCodeAt(i))%9973;return h}
+  function years(y,m){var t=(2026-y)*12+(11-m);var n=Math.floor(t/12);return n<1?"أقل من سنة":n===1?"سنة واحدة":n===2?"سنتان":n<=10?n+" سنوات":n+" سنة"}
+  function details(x){if(x[0]===ME)return {joined:[2024,2],badges:[["eom","موظف الشهر","نوفمبر 2026"],["att","ملتزم بالحضور","نوفمبر 2026"],["yrs","سنتان في السندباد","مارس 2026"],["att","ملتزم بالحضور","أكتوبر 2026"],["eom","موظف الشهر","يونيو 2026"]],
+      trainings:[["أساسيات منتجات OPPEIN","أكتوبر 2026"],["البوابة الداخلية للموظفين","سبتمبر 2026"]]};
+    var h=seed(x[0]),y=2019+h%6,m=h%12,sales=/مبيعات/.test(x[2]),b=[],n=2026-y;
+    if(h%3===0)b.push(["eom","موظف الشهر",MON[(h>>2)%11]+" 2026"]);
+    if(sales&&h%4<3)b.push([["s1","s2","s3"][h%3],["الأول","الثاني","الثالث"][h%3]+" في المبيعات",MON[(h>>3)%11]+" 2026"]);
+    for(var i=0;i<1+h%3;i++)b.push(["att","ملتزم بالحضور",MON[10-i]+" 2026"]);
+    if(n>=1)b.push(["yrs",(n===1?"سنة":n===2?"سنتان":n+" سنوات")+" في السندباد",MON[m]+" 2026"]);
+    var t=TR.filter(function(r,i){return (!r[1]||sales)&&(h>>i)%2===0}).map(function(r,i){return [r[0],MON[(10-i*2+12)%12]+" 2026"]});
+    return {joined:[y,m],badges:b,trainings:t}}
+  var HXO=hx(41),HXI=hx(33),SID=0,RANK={s1:"1",s2:"2",s3:"3"};
+  function hx(R){var p=[];for(var i=0;i<6;i++){var a=Math.PI/3*i-Math.PI/2;p.push((50+R*Math.cos(a)).toFixed(2)+","+(50+R*Math.sin(a)).toFixed(2))}return p.join(" ")}
+  var BI={eom:I('<path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9Z"/>'),att:I('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'),
+    yrs:I('<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/>'),star:I('<circle cx="12" cy="9" r="5"/><path d="m9 13.5-2 7 5-2.5 5 2.5-2-7"/>')};
+  function seal(k){var id="v2eg"+(++SID);return '<svg class="v2p-seal" viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="'+id+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--g1)"/><stop offset="1" style="stop-color:var(--g2)"/></linearGradient>'+
+    '<clipPath id="'+id+'c"><polygon points="'+HXI+'"/></clipPath></defs><polygon points="'+HXO+'" class="v2p-hxrim" stroke-width="10" stroke-linejoin="round"/>'+
+    '<polygon points="'+HXI+'" fill="url(#'+id+')" stroke="url(#'+id+')" stroke-width="6" stroke-linejoin="round"/><rect x="0" y="0" width="100" height="47" fill="#fff" opacity=".16" clip-path="url(#'+id+'c)"/></svg>'}
+  function emb(k){return '<span class="v2p-emb v2p-c-'+k+'">'+seal(k)+(RANK[k]?'<i class="v2p-embn">'+RANK[k]+"</i>":BI[k]||BI.star)+"</span>"}
   var q=new URLSearchParams(location.search),me=q.get("me")==="1",name=me?ME:(q.get("n")||"");
   var p=P.filter(function(x){return x[0]===name})[0];
+  var D=p?details(p):null;
   function face(n,big){var ph=PHOTO[n];return ph?'<img class="v2p-ph" src="'+ph+'" alt="">':'<span class="v2p-ph v2p-ini" aria-hidden="true">'+esc(n.charAt(0))+"</span>"}
   function link(n){return "employee.html?"+(n===ME?"me=1":"n="+encodeURIComponent(n))}
   /* the direct manager: the department's leader (none when the person leads it) */
@@ -33,7 +58,7 @@
     function r(ic,l,v){return '<li><span class="v2p-ii">'+ic+"</span><span><i>"+l+"</i> "+v+"</span></li>"}
     var ks=Object.keys(LI).filter(function(k){return L[k]});
     return '<section class="v2p-card v2p-intro"><h3>نبذة</h3><ul>'+r(IC.bag,"المسمى الوظيفي","<b>"+esc(x[1])+"</b>")+r(IC.dep,"القسم","<b>"+esc(x[2])+"</b>")+r(IC.pin,"الفرع","<b>"+esc(x[3])+"</b>")+
-      (m?r(IC.user,"المدير المباشر",'<a class="v2e-a" href="'+link(m[0])+'"><b>'+esc(m[0])+"</b></a>"):"")+
+      r(I('<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/>'),"تاريخ التعيين","<b>"+MON[D.joined[1]]+" "+D.joined[0]+"</b>")+(m?r(IC.user,"المدير المباشر",'<a class="v2e-a" href="'+link(m[0])+'"><b>'+esc(m[0])+"</b></a>"):"")+
       '<li><span class="v2p-ii">'+IC.mail+'</span><span><a href="mailto:'+esc(x[4])+'" dir="ltr">'+esc(x[4])+"</a></span></li></ul>"+
       (ks.length?'<div class="v2p-pl">'+ks.map(function(k){return '<a class="v2p-plk" href="https://'+esc(L[k])+'" target="_blank" rel="noopener" title="'+esc(L[k])+'">'+LI[k][1]+"<span>"+LI[k][0]+"</span></a>"}).join("")+"</div>":"")+"</section>"}
   function team(x){var t=P.filter(function(y){return y[2]===x[2]&&y[0]!==x[0]}).sort(function(a,b){return (b[5]?1:0)-(a[5]?1:0)||a[0].localeCompare(b[0],"ar")});
@@ -44,8 +69,12 @@
     if(!p){sec.innerHTML='<div class="v2e-empty"><b>لم نجد هذا الموظف</b><p>ربما تغيّر اسمه أو لم يعد حسابه نشطًا.</p><a class="sb-btn sb-ghost" href="colleagues.html">العودة إلى الزملاء</a></div>';return}
     sec.innerHTML=(me?'<p class="sb-note v2e-me">'+IC.eye+'<span>هكذا يرى زملاؤك ملفك. ما يظهر هنا من «نبذة» و«روابطي المهنية» فقط، وبياناتك الأخرى لا تظهر لأحد.</span></p>':"")+
       '<section class="v2p-head v2e-head" aria-label="الموظف"><div class="v2p-htop"><div class="v2p-face v2p-face-xl">'+face(p[0])+"</div>"+
-      '<div class="v2p-who"><h1 title="'+esc(p[0])+'">'+esc(p[0])+'</h1><p class="v2p-line">'+esc(p[1])+" · "+esc(p[2])+"</p>"+(p[5]?'<i class="v2e-tag">المدير المباشر</i>':"")+"</div>"+
+      '<div class="v2p-who"><h1 title="'+esc(p[0])+'">'+esc(p[0])+'</h1><p class="v2p-line">'+esc(p[1])+" · "+esc(p[2])+"</p>"+'<p class="v2e-since">في السندباد منذ '+MON[D.joined[1]]+" "+D.joined[0]+" · "+years(D.joined[0],D.joined[1])+"</p>"+(p[5]?'<i class="v2e-tag">المدير المباشر</i>':"")+"</div>"+
       '<div class="v2p-hacts">'+(me?'<a class="v2p-btn v2p-btn-ghost" href="profile.html">'+IC.edit+"تعديل ملفي</a>":'<a class="v2p-btn" href="mailto:'+esc(p[4])+'">'+IC.mail+"مراسلة</a>")+"</div></div></section>"+
-      '<div class="v2p-body"><aside class="v2p-aside">'+intro(p)+"</aside><div>"+team(p)+"</div></div>"}
+      '<div class="v2p-body"><aside class="v2p-aside">'+intro(p)+"</aside><div class=\"v2e-main\">"+badges()+trainings()+team(p)+"</div></div>"}
+  function badges(){var b=D.badges;return '<section class="v2p-card v2e-sec"><header><span class="v2p-ic">'+BI.eom+"</span><div><h3>الشارات</h3><p>"+(b.length?b.length+" "+(b.length<=10?"شارات":"شارة")+" في البوابة.":"")+"</p></div></header>"+
+    (b.length?'<ul class="v2e-badges">'+b.map(function(x){return "<li>"+emb(x[0])+"<div><b>"+esc(x[1])+"</b><small>"+esc(x[2])+"</small></div></li>"}).join("")+"</ul>":'<p class="v2e-nil">لم يحصل على شارات بعد.</p>')+"</section>"}
+  function trainings(){var t=D.trainings;return '<section class="v2p-card v2e-sec"><header><span class="v2p-ic">'+I('<path d="m3 9 9-4 9 4-9 4Z"/><path d="M7 11v4c1.5 1.5 8.5 1.5 10 0v-4"/>')+"</span><div><h3>التدريبات المكتملة</h3><p></p></div></header>"+
+    (t.length?'<ul class="v2e-trn">'+t.map(function(x){return '<li><span class="v2e-ok" aria-hidden="true">'+I('<path d="m5 12 5 5 9-10"/>')+"</span><b>"+esc(x[0])+"</b><small>"+esc(x[1])+"</small></li>"}).join("")+"</ul>":'<p class="v2e-nil">لم يُكمل تدريبات بعد.</p>')+"</section>"}
   render();
 })();
