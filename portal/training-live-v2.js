@@ -1,13 +1,17 @@
-/* «مركز التدريب» on Live's own page, fed by the dashboard's training screen (Mohamed 2026-12-02: «التدريب المفروض يتناغم شكلها مع
-   الداتا اللى هتيجى من شاشة التدريب بتاعت الداشبورد»). The dashboard defines each training (dashboard v2 ui.js TRAIN): its tab
-   (the same four tabs as Live), name, description, deadline, sections (cats), materials per section (PDF, uploaded video, YouTube)
-   and multiple-choice questions per section. Here every published one appears in its tab as Live's own program card, and opens
-   in Live's side drawer (window.sbDrawer): the materials and the questions of each section, then «أرسل إجاباتك».
-   Drafts never show. A tab with nothing keeps Live's own empty text. Mockup: answers live in this page only.
-   APEX: TRAININGS (status PUBLISHED, audience includes the employee) + TRAINING_MATERIALS + TRAINING_QUESTIONS + the employee's
+/* «مركز التدريب» built from the dashboard's training screen only (Mohamed 2026-12-02: «التدريب فى البوابه ملهوش علاقه نهائى بالتدريب
+   فى الداشبورد انا عايزك تفهم ان الداشبورد هى اللى هتكون البوابه» → «عادى نغير layout البوابه»). The dashboard decides what is here:
+   its field «تبويب مركز التدريب» gives the three tabs (السندباد، OPPEIN، خارجية), and each published training (dashboard v2 ui.js
+   TRAIN: name, description, deadline, sections, materials per section — PDF, YouTube, uploaded video with a cover — and questions
+   per section) is a card in its tab that opens in Live's side drawer (window.sbDrawer). Live's own pieces with no source in the
+   dashboard (the OPPEIN platform guide, its news, the sales programme, «كتب ومراجع») are gone; the look is Live's (tab cards,
+   program cards, drawer). Drafts never show. Mockup: answers live in this page only.
+   APEX: TRAININGS (PUBLISHED, audience includes the employee) + TRAINING_MATERIALS + TRAINING_QUESTIONS + the employee's own
    TRAINING_RESULTS. Test: ?trn=0 (none published). */
 (function(){
-  var KEY={"تدريب OPPEIN":"oppein","تدريبات السندباد":"sindbad","تدريبات خارجية":"external","كتب ومراجع":"references"};
+  /* the dashboard's KINDS, in its order, with Live's tab colours and icons */
+  var KINDS=[["تدريبات السندباد","sindbad","#0A8BA0","ورش وتدريبات داخلية لفريق السندباد.",'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.3-5.5 6.5-5.5s5.7 2 6.5 5.5"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14.5c2 .7 3.2 2.6 3.5 5.5"/>'],
+    ["تدريب OPPEIN","oppein","#F26B21","تدريبات المصنع: المنتجات والخامات والتصميم.",'<path d="m2 9 10-5 10 5-10 5Z"/><path d="M6 11v5c3 2.5 9 2.5 12 0v-5"/>'],
+    ["تدريبات خارجية","external","#7B61C9","دورات وفرص من جهات خارج الشركة.",'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>']],TAB=null;
   var TODAY="2026-12-02",IMG="assets/images/",PDF="static/sample-doc.pdf",VID="assets/video/training-sample.mp4";
   /* the dashboard's records, as it saves them (img: assets/news/x → the portal's assets/images/x) */
   var TRAIN=/[?&]trn=0/.test(location.search)?[]:[
@@ -48,18 +52,23 @@
       '<p class="text-[13.5px] leading-[1.7] text-[color:rgb(var(--sb-muted))]">'+esc(t.x)+"</p>"+
       '<span class="inline-flex items-center gap-1.5 text-[12.5px] text-[color:rgb(var(--sb-muted))]">'+(t.me.sent?IC.ok:IC.cal)+esc(s[0])+"</span>"+
       '<span class="mt-auto pt-1.5 inline-flex items-center gap-1.5 text-[13px] font-semibold text-[color:rgb(var(--sb-soft-ink))]">'+s[1]+IC.arrow+"</span></div></article>"}
-  /* one section per tab that has trainings, placed right under Live's tab picker (Live's own script shows it with its tab) */
-  function sections(){var pick=document.querySelector('[data-sb="tr-picker"]');if(!pick)return;
-    var old=document.querySelectorAll("[data-trn-sec]");[].forEach.call(old,function(x){x.remove()});
-    var cur=(pick.querySelector('[aria-selected=true]')||{}).dataset;cur=cur&&cur.tab||"oppein";
-    Object.keys(KEY).forEach(function(tab){var k=KEY[tab],ts=LIVE.filter(function(t){return t.tab===tab});if(!ts.length)return;
-      var s=document.createElement("section");s.className="sb w-full max-w-[1280px] mx-auto px-6 max-[600px]:px-4 mb-10";s.dataset.trTabs=k;s.dataset.trnSec="";s.hidden=k!==cur;
-      s.innerHTML='<div class="flex items-baseline justify-between gap-3 mb-4"><h2 class="font-normal text-[22px]">تدريباتك</h2><span class="text-[13px] text-[color:rgb(var(--sb-muted))]">'+n3(ts.length,"تدريب واحد","تدريبان","تدريبات","تدريبًا")+"</span></div>"+
-        '<div class="grid grid-cols-3 gap-4 max-[1100px]:grid-cols-2 max-[640px]:grid-cols-1">'+ts.map(function(t){return card(t,ts.length===1)}).join("")+"</div>";
-      pick.parentNode.insertBefore(s,pick.nextSibling)});
-    /* the tab's number counts its trainings too, and an empty tab's «nothing here» text goes when it has one */
-    [].forEach.call(pick.querySelectorAll("[data-tab]"),function(b){var n=LIVE.filter(function(t){return KEY[t.tab]===b.dataset.tab}).length,em=b.querySelector("em");
-      if(!em||!n)return;if(em.dataset.live==null)em.dataset.live=em.textContent.trim();var base=parseInt(em.dataset.live,10)||0;em.textContent=String(base+n)})}
+  /* the page: Live's tab cards (one per kind, with how many trainings it holds), then the chosen tab's trainings */
+  var sec=document.querySelector('[data-sb="training"]');
+  function tabs(){return '<div class="grid grid-cols-3 gap-3 mb-7 max-[1100px]:grid-cols-2 max-[640px]:flex max-[640px]:overflow-x-auto max-[640px]:snap-x [scrollbar-width:none]" role="tablist" aria-label="أقسام التدريب">'+
+    KINDS.map(function(k){var n=LIVE.filter(function(t){return t.tab===k[0]}).length;
+      return '<button type="button" role="tab" class="group/p grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 p-4 rounded-[20px] bg-[color:rgb(var(--sb-surface))] border border-[color:var(--sb-line)] text-start transition hover:-translate-y-0.5 hover:border-[color-mix(in_srgb,var(--c)_45%,var(--sb-line))] aria-selected:border-[var(--c)] aria-selected:shadow-[0_0_0_1px_var(--c),0_18px_36px_-24px_var(--c)] max-[640px]:shrink-0 max-[640px]:basis-[78%] max-[640px]:snap-start" aria-selected="'+(TAB===k[0])+'" data-kind="'+k[0]+'" style="--c:'+k[2]+'">'+
+        '<span class="w-11 h-11 rounded-[14px] grid place-items-center text-[var(--c)] bg-[color-mix(in_srgb,var(--c)_12%,transparent)] transition group-aria-selected/p:bg-[var(--c)] group-aria-selected/p:text-white"><svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+k[4]+"</svg></span>"+
+        '<span class="grid gap-0.5 min-w-0"><b class="text-[14.5px] font-semibold">'+k[0]+'</b><small class="text-xs leading-normal text-[color:rgb(var(--sb-muted))] line-clamp-2">'+k[3]+"</small></span>"+
+        '<em class="self-start not-italic text-xs font-bold min-w-6 h-6 px-[7px] rounded-full grid place-items-center bg-[color:rgb(var(--sb-surface2))] text-[color:rgb(var(--sb-muted))] group-aria-selected/p:bg-[color-mix(in_srgb,var(--c)_14%,transparent)] group-aria-selected/p:text-[var(--c)]">'+(n||"–")+"</em></button>"}).join("")+"</div>"}
+  function sections(){if(!sec)return;
+    if(TAB==null){var f=KINDS.filter(function(k){return LIVE.some(function(t){return t.tab===k[0]})})[0];TAB=(f||KINDS[0])[0]}
+    var ts=LIVE.filter(function(t){return t.tab===TAB});
+    sec.innerHTML=tabs()+'<div class="flex items-baseline justify-between gap-3 mb-4"><h2 class="font-normal text-[22px]">'+TAB+'</h2><span class="text-[13px] text-[color:rgb(var(--sb-muted))]">'+(ts.length?n3(ts.length,"تدريب واحد","تدريبان","تدريبات","تدريبًا"):"")+"</span></div>"+
+      (ts.length?'<div class="grid grid-cols-3 gap-4 max-[1100px]:grid-cols-2 max-[640px]:grid-cols-1">'+ts.map(function(t){return card(t,ts.length===1)}).join("")+"</div>":
+        '<div class="grid place-items-center gap-2 text-center py-14 px-4 rounded-[20px] border border-dashed border-[color:var(--sb-line2)]"><b class="text-[16px] font-medium">لا توجد تدريبات منشورة لك هنا الآن</b><p class="text-[13.5px] text-[color:rgb(var(--sb-muted))]">التدريبات التي تنشرها الإدارة لك تظهر هنا مع موعدها.</p></div>')}
+  if(sec)sec.addEventListener("click",function(e){var b=e.target.closest("[data-kind]");if(!b)return;TAB=b.dataset.kind;sections();var n=sec.querySelector('[data-kind="'+TAB+'"]');if(n)n.focus()});
+  /* the hero says what the page holds now (no «مراجع للقراءة»: books are in «المكتبة») */
+  var hp=document.querySelector("#R18999515373606954915 h1+p");if(hp)hp.textContent="تدريبات السندباد وOPPEIN والجهات الخارجية، كما تنشرها الإدارة لك.";
   /* the training in Live's drawer: each section's materials, then its questions; the answers are sent once, at the end */
   function open(t){var m=t.me,done=!!m.sent;
     var html='<p class="text-[14px] leading-[1.8] text-[color:rgb(var(--sb-muted))] mb-5">'+esc(t.x)+(t.due?' <b class="font-medium text-[color:rgb(var(--sb-ink))]">'+(days(t.due)<0?"انتهى الموعد في ":"آخر موعد ")+dmy(t.due)+"</b>":"")+"</p>"+
