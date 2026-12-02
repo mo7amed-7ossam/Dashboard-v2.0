@@ -6,7 +6,9 @@
    APEX: the role comes from the session (department leader = DEPARTMENTS.TEAM_LEADER_ID; hr/management = USER_ACCOUNTS.ROLE_ID;
    pending = APPROVAL 0); this bar is the demo only. */
 (function(){
-  var ROLES=[["emp","موظف"],["lead","مدير مباشر"],["hr","الموارد البشرية"],["mgmt","الإدارة العليا"],["pending","حساب قيد الموافقة"],["new","حساب جديد التفعيل"]],K="sb-v2-role";
+  /* one portal for everyone (Mohamed 2026-12-02: «احنا عايزين البوابه واحد للكل»): no manager / HR / management versions;
+     what is left are the states every employee passes through (approval pending, newly activated). Admin work is in the dashboard. */
+  var ROLES=[["emp","موظف"],["pending","حساب قيد الموافقة"],["new","حساب جديد التفعيل"]],K="sb-v2-role";
   function ok(r){return ROLES.some(function(x){return x[0]===r})}
   var m=/[?&]role=(\w+)/.exec(location.search),r=m&&ok(m[1])?m[1]:null;
   try{if(r)localStorage.setItem(K,r);else r=localStorage.getItem(K)}catch(e){}
@@ -16,7 +18,7 @@
      Every admin part of the portal (team requests and decisions, HR's advances, team training results, HR's complaints inbox,
      the «فريقي» card) is off behind this one switch; the code stays for when that question is settled (log/DECISIONS.md). */
   window.SB_ADMIN_IN_PORTAL=false;
-  console.assert(ok("hr")&&!ok("boss"));
+  console.assert(ok("new")&&!ok("hr"));
   var css='html:not([data-role=hr]):not([data-role=mgmt]) [data-sb-dashboard]{display:none!important}'+
     '.v2role{position:fixed;inset-inline-end:16px;bottom:16px;z-index:2147483001;display:flex;align-items:center;gap:8px;padding:6px 6px 6px 14px;padding-inline:14px 6px;border-radius:99px;background:rgba(14,34,38,.92);color:#E7F1F2;font:13px/1.2 inherit;box-shadow:0 6px 24px rgba(0,0,0,.25);backdrop-filter:blur(8px)}'+
     '.v2role label{white-space:nowrap;opacity:.8}.v2role select{min-height:36px;padding:0 12px;border-radius:99px;border:1px solid rgba(255,255,255,.2);background:#0A7F92;color:#fff;font:inherit;cursor:pointer}'+
@@ -33,7 +35,7 @@
         "<h1>حسابك قيد المراجعة</h1><p>استلمت الموارد البشرية طلب تسجيلك، وستصلك رسالة عند تفعيل الحساب. بعدها تفتح البوابة بكل أقسامها.</p></div>";
       document.body.appendChild(w)}
     var b=document.createElement("div");b.className="v2role";
-    b.innerHTML='<label for="v2role-s">عرض البوابة كـ</label><select id="v2role-s">'+ROLES.map(function(x){return '<option value="'+x[0]+'"'+(x[0]===r?" selected":"")+">"+x[1]+"</option>"}).join("")+"</select>";
+    b.innerHTML='<label for="v2role-s">حالة الحساب</label><select id="v2role-s">'+ROLES.map(function(x){return '<option value="'+x[0]+'"'+(x[0]===r?" selected":"")+">"+x[1]+"</option>"}).join("")+"</select>";
     document.body.appendChild(b);
     b.querySelector("select").addEventListener("change",function(e){try{localStorage.setItem(K,e.target.value)}catch(_){}
       location.href=location.pathname+location.search.replace(/([?&])role=\w+&?/,"$1").replace(/[?&]$/,"")+location.hash})});
