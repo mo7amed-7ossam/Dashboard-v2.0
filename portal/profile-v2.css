@@ -666,3 +666,7 @@ details.v2p-kv.v2p-permd{display:block}
 @media (max-width:600px){.v2p-edrow input{width:7.2em}.v2p-edrow .v2p-btn{padding:0 14px}}
 /* phones (autopilot 2026-11-30): the «بدأت دوامك» chip squeezed the card title into a narrow column; it drops to its own line */
 @media (max-width:600px){.v2p-card>header{flex-wrap:wrap}.v2p-card>header>.v2p-in{flex-basis:100%;order:3}}
+
+/* «كيف يراك زملاؤك»: opens the public view of this profile (employee.html), 2026-12-02 */
+.v2p-plview{border-color:transparent;color:#0A8BA0;text-decoration:none}
+html:not([data-theme=light]) .v2p-plview{color:#70CDDD}

@@ -5,7 +5,6 @@
    APEX: EMPLOYEES (name, photo, email, job, department → branch) where the account is approved; leader = DEPARTMENTS.TEAM_LEADER_ID.
    Test: ?people=0. */
 (function(){
-  var sec=document.querySelector('[data-sb="colleagues"]');if(!sec)return;
   var ME="يوسف ناصر",MYDEP="التسويق";
   /* [name, job, department, branch, email, leader?] */
   var P=[["أحمد الشحي","مسؤول مبيعات ميدانية","مبيعات المعبيلة","المعبيلة","sales1@example.com"],["أسماء الحارثية","ممثلة خدمة العملاء","خدمات ما بعد البيع","المكتب الرئيسي","care1@example.com"],
@@ -19,6 +18,9 @@
     ["مازن الكندي","مدير فرع","مبيعات العذيبة","العذيبة","azaiba@example.com",1],["ناصر بن حمد","المدير العام","الإدارة العامة","المكتب الرئيسي","gm@example.com",1],
     ["هلال العامري","مدير فرع","مبيعات إبراء","إبراء","ibra@example.com",1],["يوسف الهنائي","مدير فرع","مبيعات المعبيلة","المعبيلة","mabela@example.com",1],
     ["يوسف ناصر","مطور ويب","التسويق","المكتب الرئيسي","demo.user@example.com"]];
+  /* the same list feeds the public profile page (employee.html, 2026-12-02) */
+  window.SB_PEOPLE=P;
+  var sec=document.querySelector('[data-sb="colleagues"]');if(!sec)return;
   if(/[?&]people=0/.test(location.search))P=[];
   var LET="ا ب ت ث ج ح خ د ذ ر ز س ش ص ض ط ظ ع غ ف ق ك ل م ن ه و ي".split(" ");
   var S={dep:"",q:""};
@@ -31,7 +33,7 @@
   function list(){var w=norm(S.q.trim());return P.filter(function(p){return (!S.dep||p[2]===S.dep)&&(!w||norm(p[0]+" "+p[1]+" "+p[2]+" "+p[3]).indexOf(w)>=0)})
     .sort(function(a,b){return a[0].localeCompare(b[0],"ar")})}
   function card(p){var me=p[0]===ME;
-    return '<li class="v2g-p'+(me?" v2g-me":"")+'"><span class="v2g-av" aria-hidden="true">'+esc(p[0].charAt(0))+"</span><div><b>"+esc(p[0])+(me?" <small>أنت</small>":"")+"</b><span>"+esc(p[1])+"</span><small>"+esc(p[2])+" · "+esc(p[3])+"</small>"+
+    return '<li class="v2g-p'+(me?" v2g-me":"")+'"><span class="v2g-av" aria-hidden="true">'+esc(p[0].charAt(0))+"</span><div><b>"+'<a class="v2g-name" href="employee.html?'+(me?"me=1":"n="+encodeURIComponent(p[0]))+'">'+esc(p[0])+"</a>"+(me?" <small>أنت</small>":"")+"</b><span>"+esc(p[1])+"</span><small>"+esc(p[2])+" · "+esc(p[3])+"</small>"+
       (p[5]?'<i class="v2g-lead">المدير المباشر</i>':"")+"</div>"+(me?"":'<a class="v2g-mail" href="mailto:'+p[4]+'" aria-label="مراسلة '+esc(p[0])+'">'+IC.mail+"مراسلة</a>")+"</li>"}
   function body(){var ps=list();if(!P.length)return '<p class="v2g-nil">لا توجد بيانات زملاء متاحة.</p>';
     if(!ps.length)return '<p class="v2g-nil">لا يوجد زميل بهذا الاسم أو القسم. جرّب كلمة أخرى.</p>';

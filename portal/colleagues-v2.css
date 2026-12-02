@@ -43,3 +43,7 @@ html:not([data-theme=light]) .v2g-lead{color:#8ED8E5}
 /* the scrolling department row must not widen the page (the section sits in a flex region) */
 [data-sb=colleagues]{min-width:0;contain:inline-size}
 @media (max-width:640px){.v2g-search{flex-basis:100%}}
+
+/* each name opens the colleague's profile (employee.html), 2026-12-02 */
+.v2g-name{color:inherit;text-decoration:none}
+.v2g-name:hover{text-decoration:underline;text-underline-offset:3px}

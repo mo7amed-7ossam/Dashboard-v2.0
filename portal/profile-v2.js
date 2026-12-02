@@ -273,14 +273,16 @@
       url=URL.createObjectURL(f);er.textContent="";pv.innerHTML='<img src="'+url+'" alt="معاينة الصورة" style="width:100%;height:100%;object-fit:cover">'}
     inp.addEventListener("change",function(){take(inp.files[0])});
     g.addEventListener("dragover",function(e){e.preventDefault()});g.addEventListener("drop",function(e){e.preventDefault();take(e.dataTransfer.files[0])})}
-  /* links: LinkedIn and the portfolio, typed without https://, shown in «نبذة» */
-  function linksDlg(){var L=E.links;
-    dlg("روابطي المهنية","تظهر في «نبذة» لزملائك.",
-      fld("LinkedIn",'<input class="sb-input" dir="ltr" name="linkedin" placeholder="linkedin.com/in/…" value="'+esc(L.linkedin||"")+'">')+
-      fld("معرض الأعمال",'<input class="sb-input" dir="ltr" name="portfolio" placeholder="example.com" value="'+esc(L.portfolio||"")+'">',"اتركه فارغًا إن لم يكن لديك."),
-      "حفظ الروابط",function(g){var v={},bad="";["linkedin","portfolio"].forEach(function(k){var x=g.querySelector("[name="+k+"]").value.trim().replace(/^https?:\/\//i,"").replace(/\/$/,"");
-        if(x&&!/^[^\s.]+(\.[^\s.]+)+(\/\S*)?$/.test(x))bad="الرابط غير صحيح: "+x;else if(k==="linkedin"&&x&&!/linkedin\.com\//i.test(x))bad="رابط LinkedIn يبدأ بـ linkedin.com/";v[k]=x});
-        if(bad)return bad;var old={linkedin:L.linkedin,portfolio:L.portfolio};E.links=v;render();toast("حُفظت روابطك.",function(){E.links=old})})}
+  /* each link has its own form (Mohamed 2026-12-02: «كل واحد فورم منفصل»): typed without https://; a saved one can be opened or removed */
+  function linkDlg(k){var L=E.links,l=LI[k],v=L[k]||"",ph={linkedin:"linkedin.com/in/…",portfolio:"example.com"}[k];
+    var g=dlg((v?"تعديل ":"إضافة ")+l[0],"يظهر في «نبذة» لزملائك.",
+      fld("الرابط",'<input class="sb-input" dir="ltr" name="u" placeholder="'+ph+'" value="'+esc(v)+'">')+
+      (v?'<p style="display:flex;gap:16px;margin:-4px 0 0;font-size:13.5px"><a class="sb-link" href="https://'+esc(v)+'" target="_blank" rel="noopener">فتح الرابط</a><button type="button" class="sb-link" data-del style="border:0;background:none;padding:0;font:inherit;cursor:pointer;color:#E06C5A">حذف الرابط</button></p>':""),
+      "حفظ",function(g){var x=g.querySelector("[name=u]").value.trim().replace(/^https?:\/\//i,"").replace(/\/$/,"");
+        if(!x)return "اكتب الرابط أولًا.";if(!/^[^\s.]+(\.[^\s.]+)+(\/\S*)?$/.test(x))return "الرابط غير صحيح.";
+        if(k==="linkedin"&&!/linkedin\.com\//i.test(x))return "رابط LinkedIn يبدأ بـ linkedin.com/";
+        L[k]=x;render();toast("حُفظ رابط "+l[0]+".",function(){L[k]=v})});
+    var d=g.querySelector("[data-del]");if(d)d.addEventListener("click",function(){L[k]="";g.close();render();toast("حُذف رابط "+l[0]+".",function(){L[k]=v})})}
   /* a message to HR: the subject (a correction of the row it was opened from, or a general question) and the text */
   function hrDlg(item){var items=["الاسم باللغة العربية","الاسم باللغة الإنجليزية","الرقم المدني","الرقم الوظيفي","البريد الإلكتروني","المسمى الوظيفي","القسم","الفرع","المدير المباشر"];
     if(item&&items.indexOf(item)<0)items.unshift(item);
@@ -327,7 +329,8 @@
   /* the employee's own links (Mohamed 2026-11-29: instead of «كل بياناتي»): a filled one opens, an empty one invites adding it */
   var LI={linkedin:["LinkedIn",I('<rect x="3" y="3" width="18" height="18" rx="4"/><path d="M8 10v7M8 7v.01M12 17v-4a2 2 0 0 1 4 0v4M12 10v7"/>')],portfolio:["معرض الأعمال",I('<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.7 2.5 15.3 0 18M12 3c-2.5 2.7-2.5 15.3 0 18"/>')]};
   function plinks(e){return '<div class="v2p-pl">'+Object.keys(LI).map(function(k){var v=e.links[k],l=LI[k];
-    return v?'<a class="v2p-plk" href="https://'+esc(v)+'" target="_blank" rel="noopener" title="'+esc(v)+'">'+l[1]+"<span>"+l[0]+"</span></a>":'<button type="button" class="v2p-plk v2p-pladd" data-act="edit">'+l[1]+"<span>إضافة "+l[0]+"</span></button>"}).join("")+"</div>"}
+    return '<button type="button" class="v2p-plk'+(v?"":" v2p-pladd")+'" data-act="link" data-k="'+k+'"'+(v?' title="'+esc(v)+'"':"")+">"+l[1]+"<span>"+(v?l[0]:"إضافة "+l[0])+"</span></button>"}).join("")+
+      '<a class="v2p-plk v2p-plview" href="employee.html?me=1">'+IC.eye+"<span>كيف يراك زملاؤك</span></a></div>"}
   function render(){hero(E);var y=scrollY,L=G(E);
     sec.innerHTML=head(E,L)+'<div class="v2p-body"><aside class="v2p-aside">'+intro(E)+team(E)+'</aside><div class="v2p2">'+L.map(function(x){return '<div class="v2p-g" id="v2p-g-'+x[0]+'" data-g="'+x[0]+'"'+(x[0]===CUR?"":" hidden")+">"+x[3]+"</div>"}).join("")+"</div></div>";
     scrollTo(0,y);spy()}
@@ -348,7 +351,7 @@
     if(a==="upload"){var d=find(n);if(d)upDlg(d);return}
     if(a==="iban"){var ws=E.iban.state;E.iban.state="pending";delete E.iban.why;render();return toast("أُرسل رقم الحساب، وهو بانتظار اعتماد الموارد البشرية.",function(){E.iban.state=ws})}
     if(a==="badges")return badgesDlg();
-    if(a==="edit"&&!b.dataset.f)return linksDlg();  /* the personal links (plinks) */
+    if(a==="link")return linkDlg(b.dataset.k);  /* the personal links (plinks), one form each */
     if(a==="edit"){EDIT=b.dataset.f;EERR="";render();var i=document.getElementById("v2p-ed");if(i){i.focus();i.select()}return}
     if(a==="ecancel"){EDIT=null;EERR="";return render()}
     if(a==="esave"){var v=(document.getElementById("v2p-ed").value||"").replace(/\D/g,"");
