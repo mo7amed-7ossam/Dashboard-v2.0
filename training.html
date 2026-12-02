@@ -151,8 +151,8 @@
   <section class="card" id="resBox" style="margin-top:12px"><div class="tb"><table><thead><tr><th>الموظف</th><th>التدريب</th><th>الدرجة</th><th>المحاولات</th><th>قرار المدير المباشر</th></tr></thead><tbody id="rrows"></tbody></table></div></section>
   <p class="note" id="count"></p>
 </div>
-<script src="ui.js?v=1126115533"></script>
-<script src="forms.js?v=1126115533"></script>
+<script src="ui.js?v=1202112249"></script>
+<script src="forms.js?v=1202112249"></script>
 <script>
 var KINDS=["تدريبات السندباد","تدريب OPPEIN","تدريبات خارجية"],KCLS={"تدريب OPPEIN":" op","تدريبات خارجية":" ex"},TABS=["الكل"].concat(KINDS),tab="الكل",
     MK=["ملف PDF","فيديو يوتيوب","فيديو مرفوع"],MAXO=6,
@@ -338,7 +338,7 @@ document.addEventListener("click",function(e){var b=e.target.closest("button");i
   if(b.dataset.tree){openT[b.dataset.tree]=!openT[b.dataset.tree];render()}
   if(b.dataset.copy){var c=JSON.parse(JSON.stringify(TRAIN[b.dataset.copy]));c.n+=" (نسخة)";c.st="مسودة";c.done=0;TRAIN.splice(+b.dataset.copy+1,0,c);render();toast("تم نسخ التدريب كمسودة: «"+c.n+"».")}});
 document.addEventListener("input",function(e){if(e.target.id==="q"||e.target.id==="rt"||e.target.id==="rd")render()});
-function render(){var res=view==="res";
+function render(){var res=view==="res";demoSave(); /* every change the page shows is what the portal reads */
   $("views").innerHTML=[["list","التدريبات"],["res","نتائج الموظفين"]].map(function(v){return '<button data-view="'+v[0]+'" aria-pressed="'+(v[0]===view)+'">'+v[1]+'</button>'}).join("");
   $("tabs").style.display=$("list").style.display=res?"none":"";$("rt").style.display=$("rd").style.display=$("resBox").style.display=res?"":"none";
   $("q").placeholder=res?"ابحث باسم الموظف":"ابحث باسم التدريب";
@@ -346,7 +346,7 @@ function render(){var res=view==="res";
   $("tabs").innerHTML=TABS.map(function(s){return '<button data-tab="'+s+'" aria-pressed="'+(s===tab)+'"><bdi>'+s+'</bdi><b>'+cnt(s)+'</b></button>'}).join("");
   var q=$("q").value.trim().toLowerCase(),n=TRAIN.length;
   var list=TRAIN.filter(function(p){return (tab==="الكل"||p.tab===tab)&&(!q||p.n.toLowerCase().indexOf(q)>-1)});
-  $("list").innerHTML=list.length?list.map(function(p){var i=TRAIN.indexOf(p),a=' data-i="'+i+'"',dr=p.st!=="منشور",all=audCount(p.aud),done=Math.min(p.done,all),d=p.due?left(p.due):null;
+  $("list").innerHTML=list.length?list.map(function(p){var i=TRAIN.indexOf(p),a=' data-i="'+i+'"',dr=p.st!=="منشور",all=audCount(p.aud),done=dr?0:results(p).filter(function(r){return r.sc!=null}).length, /* the same count as «من أجاب» (2026-12-02) */d=p.due?left(p.due):null;
     return '<article class="pr'+(dr?' draft':'')+'"><span class="pi'+(KCLS[p.tab]||'')+'">'+ic("cap",20)+'</span>'+
       '<div class="tx"><b>'+esc(p.n)+'</b><div class="mt"><span class="chip s">'+esc(p.tab)+'</span><span class="st '+(dr?'off':'done')+'">'+esc(p.st)+'</span><span>'+pl((p.cats||[]).length,"فئة واحدة","فئتان","فئات","فئة")+' · '+pl(p.mats.length,"مادة واحدة","مادتان","مواد","مادة")+' · '+pl(p.qs.length,"سؤال واحد","سؤالان","أسئلة","سؤالًا")+'</span>'+
         (p.due?'<span>آخر موعد '+dmy(p.due)+'</span>'+(dr?'':d<0?'<span class="chip bad">انتهى الموعد</span>':'<span class="chip s">'+(d===0?'اليوم':d===1?'باقٍ يوم واحد':d===2?'باقٍ يومان':'باقٍ '+d+(d<=10?' أيام':' يومًا'))+'</span>'):'<span>بدون موعد</span>')+'</div></div>'+

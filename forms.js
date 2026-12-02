@@ -328,6 +328,8 @@ function openForm(kind,data){
      until the last step, then Save; an existing one can be saved from any step. Step 1 = parts with no data-step. */
   function go(n){var last=F.steps.length;
     if(n>=2){var bad=missing(f.querySelectorAll('.dr-b > :not([data-step]) [data-req]'));if(bad){bad.focus();return}}
+    /* a step's own rules stop «التالي» there, not at «حفظ» later (2026-12-02 training cycle: a missing cover sent you back from the last step) */
+    var cur=+d.dataset.step||1;if(n>cur&&F.check){var stop=F.check(f);if(stop&&(F.checkStep||1)<=cur){toast(stop);return}}
     f.querySelectorAll(".dr-b > *").forEach(function(c){c.hidden=(c.dataset.step||"1")!==String(n)});
     f.querySelectorAll(".steps button").forEach(function(b){b.setAttribute("aria-pressed",b.dataset.go===String(n))});
     var bk=f.querySelector("[data-back]"),nx=f.querySelector("[data-next]"),sv=f.querySelector("[data-save]");
@@ -454,9 +456,19 @@ document.addEventListener("click",function(e){
 /* training results, shared by the training page and the reminders page */
 /* shortcut: sample results built from the employee's place in the audience; replace with the real attempts in APEX */
 var LEAD=["اعتمد النتيجة","بانتظار المدير المباشر","طلب إعادة الاختبار"];
+/* the demo's one training cycle (Mohamed 2026-12-02: «اعمل سايكل تدريب كامله كدا من الداشبورد و البوابه»): the trainings this
+   dashboard saves go to the browser («sb-demo-train»), the portal's training page reads them, and the answers the employee sends
+   there come back («sb-demo-train-res», by training name) as his row here. Same browser and site only (the demo: / and /portal/).
+   shortcut: browser storage stands in for TRAININGS / TRAINING_RESULTS; APEX replaces both. */
+var DEMO_ME="محمد حسام";
+function demoLoad(){try{var j=localStorage.getItem("sb-demo-train");if(j&&window.TRAIN){var a=JSON.parse(j);TRAIN.length=0;a.forEach(function(x){TRAIN.push(x)})}}catch(e){}}
+function demoSave(){try{if(window.TRAIN)localStorage.setItem("sb-demo-train",JSON.stringify(TRAIN))}catch(e){}}
+function demoRes(n){try{return (JSON.parse(localStorage.getItem("sb-demo-train-res")||"{}"))[n]||null}catch(e){return null}}
+demoLoad();
 function results(p){var see=audCalc(audState(p.aud)).see,q=p.qs.length;
   return see.map(function(e,i){var fin=i<p.done,sc=fin?Math.max(0,q-[0,1,0,2,1,0][i%6]):null,ld=fin?(sc<q/2?LEAD[2]:LEAD[i%2]):"";
-    return {e:e.e||e,sc:sc,ld:ld,tries:fin&&i%4===3?2:fin?1:0}})}
+    var em=e.e||e;if(em.name===DEMO_ME){var r=demoRes(p.n);return r?{e:em,sc:r.sc,ld:LEAD[1],tries:r.tries}:{e:em,sc:null,ld:"",tries:0}}
+    return {e:em,sc:sc,ld:ld,tries:fin&&i%4===3?2:fin?1:0}})}
 
 /* ---- alerts (alerts.html): one window, two steps: what is sent and how, then who gets it ---- */
 var ATPL={"تذكير بمستند":["تذكير بقراءة مستند","نذكّركم بقراءة «#» والإقرار به من مكتبة البوابة."],"تذكير بخبر":["تذكير بالاطلاع على خبر","نذكّركم بالاطلاع على خبر «#» وتأكيد الاطلاع عليه."],

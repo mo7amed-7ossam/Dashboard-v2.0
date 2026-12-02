@@ -2,7 +2,7 @@
    فى الداشبورد انا عايزك تفهم ان الداشبورد هى اللى هتكون البوابه» → «عادى نغير layout البوابه»). The dashboard decides what is here:
    its field «تبويب مركز التدريب» gives the three tabs (السندباد، OPPEIN، خارجية), and each published training (dashboard v2 ui.js
    TRAIN: name, description, deadline, sections, materials per section — PDF, YouTube, uploaded video with a cover — and questions
-   per section) is a card in its tab that opens in Live's side drawer (window.sbDrawer). Live's own pieces with no source in the
+   per section) is a card in its tab that opens in Live's side drawer (a course page with its outline). Live's own pieces with no source in the
    dashboard (the OPPEIN platform guide, its news, the sales programme, «كتب ومراجع») are gone; the look is Live's (tab cards,
    program cards, drawer). Drafts never show. Mockup: answers live in this page only.
    APEX: TRAININGS (PUBLISHED, audience includes the employee) + TRAINING_MATERIALS + TRAINING_QUESTIONS + the employee's own
@@ -28,8 +28,13 @@
          {g:1,q:"ما أول خطوة في بناء عرض السعر؟",opts:["تحديد الخصم","أخذ قياسات المطبخ","اختيار الإكسسوارات"],ok:1}]},
     {tab:"تدريبات خارجية",st:"مسودة",n:"مهارات خدمة العملاء",x:"دورة خارجية لفريق المبيعات وخدمة العملاء.",due:"",cats:["خدمة العملاء"],
      mats:[{cv:"team.webp",g:0,k:"فيديو يوتيوب",t:"الاستماع والتعامل مع الاعتراض"}],qs:[]}];
+  /* the demo's training cycle: what the dashboard saved in this browser («sb-demo-train») replaces the samples, and the answers
+     sent here go back to it («sb-demo-train-res»); see the dashboard's forms.js. shortcut: browser storage stands in for APEX. */
+  try{var J=localStorage.getItem("sb-demo-train");if(J&&!/[?&]trn=0/.test(location.search))TRAIN=JSON.parse(J).map(function(t){
+    t.mats=(t.mats||[]).map(function(m){m.cv=/^(blob|data):/.test(m.cv||"")?"team.webp":String(m.cv||"team.webp").split("/").pop(); /* shortcut: a cover uploaded in the mockup lives only in its own page (blob:), so a stock photo stands in */return m});t.cats=t.cats||[];t.qs=t.qs||[];return t})}catch(e){}
+  function resAll(){try{return JSON.parse(localStorage.getItem("sb-demo-train-res")||"{}")}catch(e){return {}}}
   var LIVE=TRAIN.filter(function(t){return t.st==="منشور"});
-  LIVE.forEach(function(t,i){t.id="t"+i;t.me={seen:[],ans:{},sent:null}});
+  LIVE.forEach(function(t,i){var r=resAll()[t.n];t.id="t"+i;t.me={seen:[],ans:{},sent:r?[r.sc,r.of]:null,tries:r?r.tries:0}});
   var MON=["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"];
   function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
   function dmy(d){var p=d.split("-");return +p[2]+" "+MON[p[1]-1]+" "+p[0]}
@@ -69,29 +74,64 @@
   if(sec)sec.addEventListener("click",function(e){var b=e.target.closest("[data-kind]");if(!b)return;TAB=b.dataset.kind;sections();var n=sec.querySelector('[data-kind="'+TAB+'"]');if(n)n.focus()});
   /* the hero says what the page holds now (no «مراجع للقراءة»: books are in «المكتبة») */
   var hp=document.querySelector("#R18999515373606954915 h1+p");if(hp)hp.textContent="تدريبات السندباد وOPPEIN والجهات الخارجية، كما تنشرها الإدارة لك.";
-  /* the training in Live's drawer: each section's materials, then its questions; the answers are sent once, at the end */
-  function open(t){var m=t.me,done=!!m.sent;
-    var html='<p class="text-[14px] leading-[1.8] text-[color:rgb(var(--sb-muted))] mb-5">'+esc(t.x)+(t.due?' <b class="font-medium text-[color:rgb(var(--sb-ink))]">'+(days(t.due)<0?"انتهى الموعد في ":"آخر موعد ")+dmy(t.due)+"</b>":"")+"</p>"+
-      (done?'<p class="sb-note" style="margin:0 0 18px">'+IC.ok+"<span>أرسلت إجاباتك: "+m.sent[0]+" من "+m.sent[1]+" صحيحة.</span></p>":"")+
-      t.cats.map(function(c,g){var ms=t.mats.filter(function(x){return x.g===g}),qs=t.qs.map(function(q,i){return [q,i]}).filter(function(x){return x[0].g===g});
-        return '<section class="mb-7"><h3 class="font-[family-name:Alexandria,IBM_Plex_Sans_Arabic,system-ui,sans-serif] font-normal text-[18px] mb-3">'+(g+1)+". "+esc(c)+"</h3>"+
-          (ms.length?'<ul class="sb-list" style="margin-bottom:14px">'+ms.map(function(x){var i=t.mats.indexOf(x),vid=/فيديو/.test(x.k),seen=m.seen.indexOf(i)>=0;
-            return '<li><button type="button" class="sb-row" data-mat="'+i+'"><span class="sb-ki">'+(vid?IC.play:IC.doc)+'</span><span class="sb-row-main"><span class="sb-row-t">'+esc(x.t)+(seen?' <span class="sb-badge sb-badge-ok">'+(vid?"شوهد":"قُرئ")+"</span>":"")+"</span><small>"+esc(x.k)+'</small></span><span class="sb-row-end">'+(vid?"تشغيل":"فتح")+"</span></button></li>"}).join("")+"</ul>":"")+
-          qs.map(function(x){var q=x[0],i=x[1];return '<fieldset class="sb-field" style="margin-bottom:14px"><legend style="margin-bottom:8px;font-size:14.5px;color:rgb(var(--sb-ink))">'+esc(q.q)+'</legend><div class="sb-opts">'+
-            q.opts.map(function(o,j){return '<label class="sb-opt"><input type="radio" name="q'+i+'" value="'+j+'"'+(m.ans[i]===j?" checked":"")+(done?" disabled":"")+"><i></i>"+esc(o)+"</label>"}).join("")+"</div></fieldset>"}).join("")+"</section>"}).join("")+
-      '<div data-vid></div><p class="sb-err" data-err role="alert"></p>';
-    var foot=t.qs.length&&!done?'<button type="button" class="sb-btn sb-btn-l sb-btn-wide" data-send>أرسل إجاباتك</button>':"";
-    window.sbDrawer.open({title:t.n,html:html,foot:foot,wide:true});
-    var b=window.sbDrawer.body,f=window.sbDrawer.foot;
-    b.onchange=function(e){var r=e.target;if(r.name&&r.name.charAt(0)==="q"){m.ans[+r.name.slice(1)]=+r.value;b.querySelector("[data-err]").textContent=""}};
-    b.onclick=function(e){var x=e.target.closest("[data-mat]");if(!x)return;var i=+x.dataset.mat,mat=t.mats[i];if(m.seen.indexOf(i)<0)m.seen.push(i);
-      if(/فيديو/.test(mat.k)){var v=b.querySelector("[data-vid]");v.innerHTML='<video controls autoplay playsinline src="'+VID+'" poster="'+IMG+mat.cv+'" style="display:block;width:100%;aspect-ratio:16/9;border-radius:16px;background:#000;margin-bottom:18px"></video>';
-        x.closest("section").before(v);v.querySelector("video").focus()}else window.open(PDF,"_blank","noopener");
-      var bd=x.querySelector(".sb-row-t");if(bd&&!bd.querySelector(".sb-badge"))bd.insertAdjacentHTML("beforeend",' <span class="sb-badge sb-badge-ok">'+(/فيديو/.test(mat.k)?"شوهد":"قُرئ")+"</span>");sections()};
-    f.onclick=function(e){if(!e.target.closest("[data-send]"))return;var left=t.qs.length-Object.keys(m.ans).length;
-      if(left>0){b.querySelector("[data-err]").textContent="أجب عن كل الأسئلة قبل الإرسال (باقٍ "+n3(left,"سؤال واحد","سؤالان","أسئلة","سؤالًا")+").";return}
-      var ok=t.qs.filter(function(q,i){return m.ans[i]===q.ok}).length;m.sent=[ok,t.qs.length];sections();open(t)}}
-  document.addEventListener("click",function(e){var c=e.target.closest("[data-trn]");if(!c)return;var t=LIVE.filter(function(x){return x.id===c.dataset.trn})[0];if(t)open(t)});
+  /* one training as a course page, not a drawer (Mohamed 2026-12-02: «الدرج دا مش عاجبنى عايز الموضوع يبان بشكل افضل»):
+     a header (cover, kind, title, deadline, progress, the next step), the course outline beside it (each section's materials,
+     then its questions, each with its state), and the chosen step in the middle — the video plays there, a file opens from
+     there, a section's questions are answered there — with «السابق / التالي». The answers are sent once, after the last quiz. */
+  var CUR=null;
+  function steps(t){var o=[];t.cats.forEach(function(c,g){t.mats.forEach(function(m,i){if(m.g===g)o.push({k:"mat",g:g,i:i})});
+    if(t.qs.some(function(q){return q.g===g}))o.push({k:"quiz",g:g})});return o}
+  function stepDone(t,s){if(s.k==="mat")return t.me.seen.indexOf(s.i)>=0;var qs=t.qs.map(function(q,i){return i}).filter(function(i){return t.qs[i].g===s.g});
+    return qs.every(function(i){return t.me.ans[i]!=null})}
+  function kindOf(t){return KINDS.filter(function(k){return k[0]===t.tab})[0]||KINDS[0]}
+  function view(t){CUR=t;var st=steps(t),m=t.me;if(t.at==null){var f=st.findIndex(function(s){return !stepDone(t,s)});t.at=f<0?0:f}
+    var done=st.filter(function(s){return stepDone(t,s)}).length,pc=Math.round(done/Math.max(1,st.length)*100),k=kindOf(t),s=st[t.at];
+    var head='<button type="button" class="inline-flex items-center gap-1.5 text-[13.5px] text-[color:rgb(var(--sb-muted))] hover:text-[color:rgb(var(--sb-ink))] mb-5" data-back><svg class="w-[15px] h-[15px] ltr:-scale-x-100" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>كل التدريبات</button>'+
+      '<section class="grid grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] max-[900px]:grid-cols-1 rounded-[24px] overflow-hidden bg-[color:rgb(var(--sb-surface))] border border-[color:var(--sb-line)] mb-6" style="--c:'+k[2]+'">'+
+      '<div class="relative min-h-[240px] max-[900px]:min-h-[180px]"><img class="absolute inset-0 w-full h-full object-cover" src="'+IMG+(t.mats[0]?t.mats[0].cv:"team.webp")+'" alt=""></div>'+
+      '<div class="flex flex-col gap-3 p-7 max-[640px]:p-5"><span class="self-start inline-flex items-center gap-1.5 px-2.5 h-7 rounded-full text-[12.5px] font-medium text-[var(--c)] bg-[color-mix(in_srgb,var(--c)_12%,transparent)]">'+esc(t.tab)+"</span>"+
+      '<h2 class="font-[family-name:Alexandria,IBM_Plex_Sans_Arabic,system-ui,sans-serif] font-normal text-[26px] leading-snug max-[640px]:text-[21px]">'+esc(t.n)+"</h2>"+
+      '<p class="text-[14px] leading-[1.8] text-[color:rgb(var(--sb-muted))]">'+esc(t.x)+"</p>"+
+      '<div class="flex flex-wrap gap-x-5 gap-y-1 text-[13px] text-[color:rgb(var(--sb-muted))]"><span class="inline-flex items-center gap-1.5">'+IC.cap+n3(t.cats.length,"قسم واحد","قسمان","أقسام","قسمًا")+" · "+n3(t.mats.length,"مادة واحدة","مادتان","مواد","مادة")+(t.qs.length?" · "+n3(t.qs.length,"سؤال واحد","سؤالان","أسئلة","سؤالًا"):"")+"</span>"+
+        (t.due?'<span class="inline-flex items-center gap-1.5">'+IC.cal+(days(t.due)<0?"انتهى الموعد في ":"آخر موعد ")+dmy(t.due)+"</span>":"")+"</div>"+
+      '<div class="mt-1"><div class="flex justify-between text-[12.5px] mb-1.5"><span>'+(m.sent?"أرسلت إجاباتك: "+m.sent[0]+" من "+m.sent[1]:done+" من "+st.length+" خطوات")+'</span><span class="text-[color:rgb(var(--sb-muted))]">'+pc+'%</span></div><div class="h-2 rounded-full bg-[color:var(--sb-line)] overflow-hidden"><i class="block h-full rounded-full bg-[var(--c)]" style="width:'+pc+'%"></i></div></div></div></section>';
+    var outline='<aside class="sticky top-24 self-start rounded-[20px] bg-[color:rgb(var(--sb-surface))] border border-[color:var(--sb-line)] p-3 max-[900px]:static" aria-label="محتوى التدريب">'+
+      t.cats.map(function(c,g){return '<h3 class="px-3 pt-3 pb-2 text-[12.5px] font-semibold text-[color:rgb(var(--sb-muted))]">'+(g+1)+". "+esc(c)+'</h3><ol class="grid gap-0.5 mb-1">'+
+        st.map(function(x,n){if(x.g!==g)return "";var on=n===t.at,ok=stepDone(t,x),ttl=x.k==="mat"?t.mats[x.i].t:"أسئلة القسم",ic=x.k==="mat"?(/فيديو/.test(t.mats[x.i].k)?IC.play:IC.doc):I('<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.6M12 17h.01"/>');
+          return '<li><button type="button" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-[12px] text-start text-[13.5px] transition '+(on?"bg-[color-mix(in_srgb,var(--c)_12%,transparent)]":"hover:bg-[color:var(--sb-soft)]")+'" style="--c:'+k[2]+'" data-step="'+n+'"'+(on?' aria-current="step"':"")+'>'+
+            '<span class="w-7 h-7 shrink-0 rounded-full grid place-items-center '+(ok?"text-white bg-[#2E9E6B]":on?"text-white bg-[var(--c)]":"text-[color:rgb(var(--sb-muted))] bg-[color:var(--sb-soft)]")+'">'+(ok?IC.ok:ic)+'</span><span class="min-w-0 flex-1 leading-snug">'+esc(ttl)+"</span></button></li>"}).join("")+"</ol>"}).join("")+"</aside>";
+    var body="";if(s&&s.k==="mat"){var mt=t.mats[s.i],vid=/فيديو/.test(mt.k);
+      body='<span class="text-[12.5px] text-[color:rgb(var(--sb-muted))]">'+(s.g+1)+". "+esc(t.cats[s.g])+" · "+esc(mt.k)+'</span><h3 class="font-[family-name:Alexandria,IBM_Plex_Sans_Arabic,system-ui,sans-serif] font-normal text-[22px] mt-1 mb-4">'+esc(mt.t)+"</h3>"+
+        (vid?'<video controls playsinline preload="metadata" src="'+VID+'" poster="'+IMG+mt.cv+'" class="block w-full aspect-video rounded-[18px] bg-black" data-vid></video>':
+          '<div class="grid grid-cols-[120px_minmax(0,1fr)] max-[640px]:grid-cols-1 gap-5 items-center p-5 rounded-[18px] border border-[color:var(--sb-line)]"><img class="w-full aspect-[3/4] object-cover rounded-[12px]" src="'+IMG+mt.cv+'" alt=""><div class="grid gap-3"><p class="text-[14px] leading-[1.8] text-[color:rgb(var(--sb-muted))]">ملف للقراءة من المكتبة. افتحه واقرأه، ثم انتقل إلى الخطوة التالية.</p><a class="sb-btn self-start justify-self-start" style="justify-self:start" href="'+PDF+'" target="_blank" rel="noopener" data-open>'+IC.doc+"افتح الملف</a></div></div>")}
+    else if(s){var qs=t.qs.map(function(q,i){return [q,i]}).filter(function(x){return x[0].g===s.g});
+      body='<span class="text-[12.5px] text-[color:rgb(var(--sb-muted))]">'+(s.g+1)+". "+esc(t.cats[s.g])+'</span><h3 class="font-[family-name:Alexandria,IBM_Plex_Sans_Arabic,system-ui,sans-serif] font-normal text-[22px] mt-1 mb-4">أسئلة القسم</h3>'+
+        qs.map(function(x,n){var q=x[0],i=x[1];return '<fieldset class="sb-field" style="margin-bottom:18px"><legend style="margin-bottom:10px;font-size:15px;color:rgb(var(--sb-ink))">'+(n+1)+". "+esc(q.q)+'</legend><div class="sb-opts" style="display:grid;gap:8px">'+
+          q.opts.map(function(o,j){var mark=m.sent?(j===q.ok?' <span class="sb-badge sb-badge-ok" style="margin-inline-start:auto">الإجابة الصحيحة</span>':m.ans[i]===j?' <span class="sb-badge sb-badge-bad" style="margin-inline-start:auto">إجابتك</span>':""):"";
+            return '<label class="sb-opt"><input type="radio" name="q'+i+'" value="'+j+'"'+(m.ans[i]===j?" checked":"")+(m.sent?" disabled":"")+"><i></i>"+esc(o)+mark+"</label>"}).join("")+"</div></fieldset>"}).join("")}
+    var last=t.at===st.length-1,canSend=t.qs.length&&!m.sent&&last;
+    var nav='<p class="sb-err" data-err role="alert" style="margin-top:8px"></p><div class="flex items-center justify-between gap-3 mt-5 pt-5 border-t border-[color:var(--sb-line)]">'+
+      '<button type="button" class="sb-btn sb-ghost"'+(t.at===0?" disabled":"")+' data-go="-1">السابق</button>'+
+      (canSend?'<button type="button" class="sb-btn" data-send>أرسل إجاباتك</button>':last?(m.sent?'<span class="text-[13.5px] text-[color:rgb(var(--sb-muted))]">أرسلت إجاباتك: '+m.sent[0]+" من "+m.sent[1]+"</span>":""):'<button type="button" class="sb-btn" data-go="1">التالي</button>')+"</div>";
+    sec.innerHTML=head+'<div class="grid grid-cols-[300px_minmax(0,1fr)] max-[900px]:grid-cols-1 gap-6 items-start">'+outline+
+      '<div class="rounded-[20px] bg-[color:rgb(var(--sb-surface))] border border-[color:var(--sb-line)] p-6 max-[640px]:p-4">'+(m.sent?'<p class="sb-note" style="margin:0 0 16px">'+IC.ok+"<span>أرسلت إجاباتك: "+m.sent[0]+" من "+m.sent[1]+" صحيحة، وسُجّلت نتيجتك. الإجابة الصحيحة معلّمة تحت كل سؤال.</span></p>":"")+body+nav+"</div></div>";
+    if(s&&s.k==="mat"&&!/فيديو/.test(t.mats[s.i].k)){}else if(s&&s.k==="mat"){var v=sec.querySelector("[data-vid]");v.addEventListener("play",function(){if(m.seen.indexOf(s.i)<0){m.seen.push(s.i);view(t)}},{once:true})}}
+  function go(n){var t=CUR,st=steps(t);var s=st[t.at];if(s&&s.k==="mat"&&!/فيديو/.test(t.mats[s.i].k)&&n>0&&t.me.seen.indexOf(s.i)<0)t.me.seen.push(s.i); /* moving on from a file counts it as read */
+    if(s&&s.k==="quiz"&&n>0&&!stepDone(t,s)){sec.querySelector("[data-err]").textContent="أجب عن أسئلة هذا القسم قبل الانتقال.";return}
+    t.at=Math.max(0,Math.min(st.length-1,t.at+n));view(t);sec.scrollIntoView({block:"start"})}
+  if(sec){sec.addEventListener("click",function(e){if(!CUR)return;var b=e.target.closest("[data-back],[data-step],[data-go],[data-send],[data-open]");if(!b)return;var t=CUR,m=t.me;
+      if(b.hasAttribute("data-back")){CUR=null;sections();return sec.scrollIntoView({block:"start"})}
+      if(b.dataset.step){t.at=+b.dataset.step;return view(t)}
+      if(b.dataset.go)return go(+b.dataset.go);
+      if(b.hasAttribute("data-open")){var s=steps(t)[t.at];if(m.seen.indexOf(s.i)<0){m.seen.push(s.i);setTimeout(function(){view(t)},0)}return}
+      if(b.hasAttribute("data-send")){var left=t.qs.length-Object.keys(m.ans).length;
+        if(left>0){sec.querySelector("[data-err]").textContent="أجب عن كل الأسئلة قبل الإرسال (باقٍ "+n3(left,"سؤال واحد","سؤالان","أسئلة","سؤالًا")+").";return}
+        m.sent=[t.qs.filter(function(q,i){return m.ans[i]===q.ok}).length,t.qs.length];m.tries=(m.tries||0)+1;
+        var fq=steps(t).findIndex(function(x){return x.k==="quiz"});if(fq>=0)t.at=fq; /* the corrections, from the first section's questions */
+        try{var all=resAll();all[t.n]={sc:m.sent[0],of:m.sent[1],tries:m.tries,at:new Date().toISOString()};localStorage.setItem("sb-demo-train-res",JSON.stringify(all))}catch(_){}
+        view(t)}});
+    sec.addEventListener("change",function(e){var r=e.target;if(CUR&&r.name&&r.name.charAt(0)==="q"){CUR.me.ans[+r.name.slice(1)]=+r.value;var er=sec.querySelector("[data-err]");if(er)er.textContent=""}})}
+  document.addEventListener("click",function(e){var c=e.target.closest("[data-trn]");if(!c)return;var t=LIVE.filter(function(x){return x.id===c.dataset.trn})[0];if(t){view(t);sec.scrollIntoView({block:"start"})}});
   document.addEventListener("keydown",function(e){if(e.key==="Enter"&&e.target.matches&&e.target.matches("[data-trn]"))e.target.click()});
   document.readyState==="loading"?document.addEventListener("DOMContentLoaded",sections):sections();
 })();
