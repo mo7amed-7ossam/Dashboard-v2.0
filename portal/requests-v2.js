@@ -36,7 +36,7 @@
       {no:"REQ-1041",name:"خالد سعيد",dep:"المحاسبة",type:"إجازة",at:"2026-11-20 10:30",st:"معتمد",d:{kind:"سنوية",from:"2026-11-29",to:"2026-12-03",days:5},why:"سفر.",lead:{ok:true,at:"2026-11-20 12:00"},seen:"2026-11-20 13:10"},
       {no:"REQ-1042",name:"عمر صادق",dep:"خدمات العملاء",type:"إجازة",at:"2026-11-21 09:15",st:"معتمد",d:{kind:"سنوية",from:"2026-12-10",to:"2026-12-14",days:5},why:"زيارة الأهل.",lead:{ok:true,at:"2026-11-21 11:30"},seen:"2026-11-21 12:05"},
       {no:"REQ-1037",name:"بشرى المعمرية",dep:"المحاسبة",type:"انصراف مبكر",at:"2026-11-25 08:00",st:"مرفوض",d:{date:"2026-11-25",time:"11:00"},why:"ظرف شخصي.",lead:{ok:false,at:"2026-11-25 08:30",note:"وقت إقفال الحسابات الشهري."}}],
-    ROLE=window.SB_ROLE||"emp",LEAD=ROLE==="lead",HR=ROLE==="hr",TODAY="2026-11-30";
+    ROLE=window.SB_ROLE||"emp",LEAD=window.SB_ADMIN_IN_PORTAL&&ROLE==="lead",HR=window.SB_ADMIN_IN_PORTAL&&ROLE==="hr",TODAY="2026-11-30";
   if(/[?&]reqs=0/.test(q)){MINE=[];TEAM=[];HRQ=[];OTHERS=[]}
   if(ROLE==="new"){MINE=[];TEAM=[];HRQ=[];BAL=30} /* a newly activated account: nothing asked yet, the full year ahead */
   if(/[?&]reqs=long/.test(q))MINE.unshift({no:"REQ-1053",type:"إجازة",at:"2026-11-30 07:50",st:"قيد الإجراء",d:{kind:"سنوية",from:"2026-12-20",to:"2027-01-03",days:15},why:"إجازة سنوية طويلة لزيارة الأهل خارج السلطنة، مع ترتيب تسليم المهام الجارية لزميل من الفريق نفسه قبل السفر بأسبوع كامل."});

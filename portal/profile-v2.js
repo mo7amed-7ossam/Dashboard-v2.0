@@ -164,7 +164,7 @@
       (X.act.length>SHOW?'<details class="v2p-fold"><summary><h4>نشاط أقدم</h4><span class="v2p-link">عرض</span></summary><ul class="v2p-al">'+X.act.slice(SHOW).map(day).join("")+"</ul></details>":"")+"</section>"}
 
   /* the side column shows people, not a report (file/ack progress stays in the managers' dashboard) */
-  function team(e){if(window.SB_ROLE!=="lead")return ""; /* only the direct manager sees his team (role-v2.js) */
+  function team(e){if(!window.SB_ADMIN_IN_PORTAL||window.SB_ROLE!=="lead")return ""; /* only the direct manager sees his team (role-v2.js) */
     var t=X.team.filter(function(m){return m.n!==e.name&&m.n!==e.manager}); /* his people: not himself, not his own manager */
     if(!t.length)return "";
     return '<section class="v2p-card v2p-tm"><h3>فريقي <span class="v2p-sub">'+t.length+'</span></h3><ul>'+t.map(function(m){return '<li><span class="v2p-av">'+esc(m.n.charAt(0))+"</span><b>"+esc(m.n)+'</b><small>'+esc(m.j)+"</small></li>"}).join("")+"</ul></section>"}

@@ -35,7 +35,7 @@
   if(S.open)S.open=S.open.toUpperCase();
   /* HR (role-v2.js «hr», Mohamed 2026-12-01 «ابنيه»): every decision is taken in the portal, so HR receives the messages here,
      opens one (a new one becomes «قيد المراجعة»), replies, and closes it once answered. A message sent without a name stays without one. */
-  var HR=window.SB_ROLE==="hr",H={tab:"in",f:"",sel:null,draft:"",err:""};
+  var HR=window.SB_ADMIN_IN_PORTAL&&window.SB_ROLE==="hr",H={tab:"in",f:"",sel:null,draft:"",err:""};
   function newCode(){var c;do{c="SH-"+(4830+Math.floor(Math.random()*160))}while(DB[c]);return c}
 
   function form(){

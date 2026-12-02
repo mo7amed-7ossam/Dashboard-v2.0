@@ -12,6 +12,10 @@
   try{if(r)localStorage.setItem(K,r);else r=localStorage.getItem(K)}catch(e){}
   if(!ok(r))r="emp";
   window.SB_ROLE=r;document.documentElement.setAttribute("data-role",r);
+  /* Mohamed 2026-12-02: «شيل اى حاجه تخص الاداريات من البوابه … بس سجلها اننا هنحتاج نشوف هى بتتعمل ازاى فى البوابه».
+     Every admin part of the portal (team requests and decisions, HR's advances, team training results, HR's complaints inbox,
+     the «فريقي» card) is off behind this one switch; the code stays for when that question is settled (log/DECISIONS.md). */
+  window.SB_ADMIN_IN_PORTAL=false;
   console.assert(ok("hr")&&!ok("boss"));
   var css='html:not([data-role=hr]):not([data-role=mgmt]) [data-sb-dashboard]{display:none!important}'+
     '.v2role{position:fixed;inset-inline-end:16px;bottom:16px;z-index:2147483001;display:flex;align-items:center;gap:8px;padding:6px 6px 6px 14px;padding-inline:14px 6px;border-radius:99px;background:rgba(14,34,38,.92);color:#E7F1F2;font:13px/1.2 inherit;box-shadow:0 6px 24px rgba(0,0,0,.25);backdrop-filter:blur(8px)}'+

@@ -8,7 +8,7 @@
    frozen per attempt) and the decision tied to the attempt — schema needs Mohamed's approval. */
 (function(){
   var sec=document.querySelector('[data-sb="training"]');if(!sec)return;
-  var q=location.search,TODAY="2026-11-30",A="assets/images/",PDF="static/sample-doc.pdf",LEAD=window.SB_ROLE==="lead"; /* role-v2.js: team results only for the direct manager */
+  var q=location.search,TODAY="2026-11-30",A="assets/images/",PDF="static/sample-doc.pdf",LEAD=window.SB_ADMIN_IN_PORTAL&&window.SB_ROLE==="lead"; /* role-v2.js: team results only for the direct manager */
   var TABS=[["تدريب OPPEIN","منصة المصنع: جلسات مباشرة وتسجيلات واختبارات."],["تدريبات السندباد","ورش وتدريبات داخلية لفريق السندباد."],["تدريبات خارجية","دورات وفرص من جهات خارج الشركة."],["كتب ومراجع","كتب وأدلة للقراءة والرجوع إليها."]];
   /* mats: [section, kind, title, cover, src]; qs: [section, question, options, correct]; me: {seen:[mat idx], tries:[{score,at,dec}], ans:{}} */
   var T=[
