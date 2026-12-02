@@ -461,7 +461,10 @@ var LEAD=["اعتمد النتيجة","بانتظار المدير المباش�
    there come back («sb-demo-train-res», by training name) as his row here. Same browser and site only (the demo: / and /portal/).
    shortcut: browser storage stands in for TRAININGS / TRAINING_RESULTS; APEX replaces both. */
 var DEMO_ME="محمد حسام";
-function demoLoad(){try{var j=localStorage.getItem("sb-demo-train");if(j&&window.TRAIN){var a=JSON.parse(j);TRAIN.length=0;a.forEach(function(x){TRAIN.push(x)})}}catch(e){}}
+/* seed 2 (2026-12-02): samples added after this browser saved its list are appended once, by name */
+function demoLoad(){try{var j=localStorage.getItem("sb-demo-train");if(j&&window.TRAIN){var a=JSON.parse(j),seed=TRAIN.slice();
+  if(localStorage.getItem("sb-demo-train-seed")!=="2"){seed.forEach(function(x){if(!a.some(function(y){return y.n===x.n}))a.push(x)});localStorage.setItem("sb-demo-train-seed","2");localStorage.setItem("sb-demo-train",JSON.stringify(a))}
+  TRAIN.length=0;a.forEach(function(x){TRAIN.push(x)})}}catch(e){}}
 function demoSave(){try{if(window.TRAIN)localStorage.setItem("sb-demo-train",JSON.stringify(TRAIN))}catch(e){}}
 function demoRes(n){try{return (JSON.parse(localStorage.getItem("sb-demo-train-res")||"{}"))[n]||null}catch(e){return null}}
 demoLoad();
