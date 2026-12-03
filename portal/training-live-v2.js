@@ -184,7 +184,7 @@
   /* ---- 20 looks for every step (Mohamed 2026-12-02: «اعملى عشرين مثال على كل خطوه لحد مارجعلك»): a dashed strip under the
      stepper switches the look of the step you are on (remembered per step in this browser; ?v1=N … ?v5=N open one). Every look
      reads the same data and keeps the same buttons, so the flow works in all of them. Once he picks, the rest go. */
-  var VSEL=[1,1,1,1,1].map(function(d,i){var m=new RegExp("[?&]v"+(i+1)+"=(\\d+)").exec(location.search),v;try{v=m?+m[1]:+(localStorage.getItem("sb-trn-v"+(i+1))||1);if(m)localStorage.setItem("sb-trn-v"+(i+1),v)}catch(e){v=m?+m[1]:1}return Math.min(20,Math.max(1,v||1))});
+  var VSEL=[1,1,1,1,1].map(function(d,i){var m=new RegExp("[?&]v"+(i+1)+"=(\\d+)").exec(location.search),v;try{v=m?+m[1]:+(localStorage.getItem("sb-trn-v"+(i+1))||1);if(m)localStorage.setItem("sb-trn-v"+(i+1),v)}catch(e){v=m?+m[1]:1}return Math.min(21,Math.max(1,v||1))});
   var mu=muted,GREEN="#2E9E6B";
   function kst(k){var L=LIVE.filter(function(t){return t.tab===k[0]}).sort(byDue),td=L.filter(function(t){return !t.me.sent});
     return {L:L,td:td.length,done:L.length-td.length,p:L.length?Math.round(L.reduce(function(a,t){return a+prog(t)},0)/L.length):0,next:td.filter(function(t){return t.due})[0],late:td.filter(function(t){return t.due&&days(t.due)<0}).length}}
@@ -201,6 +201,10 @@
   var T1=title("اختر نوع التدريب","تدريباتك كما تنشرها الإدارة، مقسّمة حسب نوعها.");
   /* step 1 — the kinds */
   var V1=[
+    /* (Mohamed 2026-12-03: «ادمج الفكرتين» — the centred circles with the progress rings around them) */
+    ["دوائر بحلقة التقدّم",function(){return '<div style="text-align:center">'+title("ماذا تريد أن تتعلّم اليوم؟","اختر نوعًا لترى تدريباته")+"</div>"+'<div style="display:flex;flex-wrap:wrap;justify-content:center;gap:40px 56px;padding:14px 0 24px">'+KINDS.map(function(k){var s=kst(k);
+      return kb(k,'<span style="position:relative;display:grid;place-items:center;width:150px;height:150px">'+ring(s.p,150,k[2])+'<span style="position:absolute;inset:15px;display:grid;place-items:center;border-radius:50%;color:'+k[2]+";background:color-mix(in srgb,"+k[2]+' 14%,transparent)">'+SV(k[4],46)+"</span></span>"+
+        bb(esc(k[0]),16)+sm(cnt(s.L.length)+(s.td?' · <span style="color:'+k[2]+'">'+s.td+" مطلوب منك</span>":""))+sm(s.L.length?s.p+"% إنجاز":"لا توجد تدريبات بعد"),"display:grid;justify-items:center;gap:8px;width:190px;padding:0;border:0;background:none;text-align:center","hover:-translate-y-0.5")}).join("")+"</div>"}],
     ["كروت بصورة",function(){return kindsStep()}],
     ["صفوف مختصرة",function(){return T1+'<div class="sb-card" style="padding:6px">'+KINDS.map(function(k){var s=kst(k);return kb(k,ico(k,46)+'<span style="display:grid;gap:2px;min-width:0">'+bb(esc(k[0]),16)+sm(esc(k[3]))+"</span>"+sm(cnt(s.L.length)+(s.td?" · "+s.td+" مطلوب":""))+chev(),"display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;align-items:center;gap:14px;width:100%;padding:14px;border:0;border-radius:14px;background:none","hover:bg-[color:rgba(127,127,127,.07)]")}).join("")+"</div>"}],
     ["مربعات ملوّنة",function(){return T1+G(260,16,KINDS.map(function(k){var s=kst(k);return kb(k,'<span style="opacity:.9">'+SV(k[4],34)+'</span><span style="display:grid;gap:4px"><b style="font-weight:500;font-size:20px">'+esc(k[0])+'</b><span style="font-size:13.5px;opacity:.85">'+cnt(s.L.length)+(s.td?" · "+s.td+" مطلوب منك":"")+"</span></span>","display:grid;align-content:space-between;gap:40px;min-height:200px;padding:24px;border:0;border-radius:22px;color:#fff !important;background:linear-gradient(150deg,"+k[2]+",color-mix(in srgb,"+k[2]+" 60%,#000))","hover:-translate-y-0.5")}).join(""))}],
@@ -398,7 +402,7 @@
     '<select name="trn-var" aria-label="اختر شكل الخطوة" style="min-width:200px;padding:7px 12px;border-radius:10px;border:1px solid var(--sb-line2);background:rgb(var(--sb-surface));color:inherit;font:inherit;font-size:14px">'+L.map(function(d,i){return '<option value="'+(i+1)+'"'+(v===i+1?" selected":"")+">"+(i+1)+" · "+d[0]+"</option>"}).join("")+"</select>"+
     '<button type="button" class="sb-btn sb-btn-s sb-ghost" data-var-step="1">التالي</button></div>'}
   function curStep(H,t){return t?(H.v==="r"?5:H.v==="s"?4:3):H.k?2:1}
-  function setVar(n,v){VSEL[n-1]=((v-1+20)%20)+1;try{localStorage.setItem("sb-trn-v"+n,VSEL[n-1])}catch(e){}render()}
+  function setVar(n,v){var L=VS[n-1].length;VSEL[n-1]=((v-1+L)%L)+1;try{localStorage.setItem("sb-trn-v"+n,VSEL[n-1])}catch(e){}render()}
   if(sec){sec.addEventListener("change",function(e){if(e.target.name==="trn-var"){var H=here2(),t=H.t&&LIVE.filter(function(x){return x.n===H.t})[0];setVar(curStep(H,t),+e.target.value)}});
     sec.addEventListener("click",function(e){var b=e.target.closest("[data-var-step]");if(!b)return;var H=here2(),t=H.t&&LIVE.filter(function(x){return x.n===H.t})[0],n=curStep(H,t);setVar(n,VSEL[n-1]+ +b.dataset.varStep)})}
   var TICK=null;
