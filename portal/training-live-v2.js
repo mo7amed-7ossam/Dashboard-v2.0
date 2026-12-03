@@ -350,6 +350,16 @@
     return P}
   function overview3(t){var P=P3(t);return P.head+P.grid(P.cats.map(function(C){return P.catCard(C)}).join(""))+P.test}
   var V3x=[
+    /* (Mohamed 2026-12-03: «مش عارف اقرأ الصفحه او اميزها بعينى ممكن تخليها كولابسد») collapsed categories, larger and clearer:
+       each category a tinted bar (letter, name, «N من M», its own bar); only the first one with work left is open; rows larger with lines between */
+    ["مطويّ وواضح",function(t){var P=P3(t),firstOpen=P.cats.findIndex(function(C){return C.dn<C.its.length});if(firstOpen<0)firstOpen=0;
+      return P.head+'<div style="display:grid;gap:12px">'+P.cats.map(function(C,i){var pp=C.its.length?Math.round(C.dn/C.its.length*100):0,full=C.dn===C.its.length;
+        return '<details class="sb-card" style="padding:0;overflow:hidden"'+(i===firstOpen?" open":"")+'><summary style="display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;align-items:center;gap:14px;padding:18px 20px;cursor:pointer;list-style:none;background:color-mix(in srgb,'+P.c+' 7%,transparent)">'+
+          '<span style="display:grid;place-items:center;width:38px;height:38px;border-radius:11px;font-size:16px;font-weight:700;color:#fff;background:'+(full?GREEN:P.c)+'">'+(full?SV(OKI,18):String.fromCharCode(65+C.g))+"</span>"+
+          '<span style="display:grid;gap:6px;min-width:0"><b style="font-weight:600;font-size:18px">'+esc(C.cn)+'</b><span style="display:block;max-width:320px">'+bar(pp,full?GREEN:P.c)+"</span></span>"+
+          '<span style="font-size:14px;'+mu+'">'+"أنهيت "+C.dn+" من "+C.its.length+"</span>"+
+          '<span style="'+mu+'">'+SV('<path d="m6 9 6 6 6-6"/>',22)+"</span></summary>"+
+          '<ol style="list-style:none;margin:0;padding:6px 10px 10px;display:grid">'+C.its.map(function(x,n){return P.row(x[1],x[0],n+1,{img:60}).replace("<li>",'<li style="border-top:'+(n?"1px solid var(--sb-line)":"0")+'">').replace("font-size:15px;line-height:1.5","font-size:16.5px;line-height:1.5")}).join("")+"</ol></details>"}).join("")+"</div>"+P.test}],
     ["فئات جنب بعض",function(t){return overview3(t)}],
     ["فئات تحت بعض",function(t){var P=P3(t);return P.head+'<div style="display:grid;gap:16px">'+P.cats.map(function(C){return P.catCard(C)}).join("")+"</div>"+P.test}],
     ["تبويبات الفئات",function(t){var P=P3(t),id="tb"+t.id;return P.head+'<section class="sb-card" style="padding:0">'+'<div role="tablist" style="display:flex;gap:6px;padding:10px;border-bottom:1px solid var(--sb-line);overflow-x:auto">'+P.cats.map(function(C,i){return '<label style="display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border-radius:12px;cursor:pointer;white-space:nowrap;font-size:14.5px" class="has-[:checked]:bg-[color:rgba(10,139,160,.14)]"><input type="radio" name="'+id+'"'+(i?"":" checked")+' style="display:none" onchange="var q=this.closest(\'.sb-card\').querySelectorAll(\'[data-tp]\');q.forEach(function(e,k){e.hidden=k!=='+i+'})">'+P.letter(C.g,24)+esc(C.cn)+" "+sm(C.dn+"/"+C.its.length)+"</label>"}).join("")+"</div>"+
