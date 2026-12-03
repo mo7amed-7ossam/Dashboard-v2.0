@@ -396,8 +396,9 @@
     ["مختصر",function(t){var R=rp(t);return '<section class="sb-card" style="display:flex;flex-wrap:wrap;align-items:center;gap:16px;padding:16px 20px;margin-bottom:14px">'+ringBox(R.p,64)+'<div style="flex:1;min-width:200px;display:grid;gap:2px">'+bb(esc(t.n))+sm(R.sc+" من "+R.of+" · "+clock(R.sec*1000)+" · "+verdict(R))+"</div></section>"+'<div style="display:grid;gap:8px">'+R.qa.map(function(x){return '<p style="display:flex;gap:10px;margin:0;font-size:14px"><span style="color:'+(x.ok?GREEN:"var(--sb-bad)")+'">'+SV(x.ok?OKI:'<path d="M6 6l12 12M18 6 6 18"/>',16)+"</span>"+esc(x.q.q)+(x.ok?"":" "+sm("← "+esc(x.q.opts[x.q.ok])))+"</p>"}).join("")+"</div>"+backs(t)}],
     ["تقدّم المحاولات",function(t){var R=rp(t),tr=R.m.tries||1,pts=[R.p]; /* shortcut: only the latest attempt is kept in the mockup; APEX would list every attempt */return box5(bb("أداؤك في «"+esc(t.n)+"»",18)+kpis(t,R))+box5(bb("درجاتك في المحاولات",16)+'<div style="display:flex;align-items:flex-end;gap:14px;height:160px;padding:6px;border-bottom:1px solid var(--sb-line)">'+pts.map(function(p,k){return '<div style="display:grid;justify-items:center;align-content:end;gap:6px;height:100%;width:70px">'+sm(p+"%")+'<span style="width:44px;height:'+Math.round(p*1.1)+'px;border-radius:10px 10px 0 0;background:'+(k===pts.length-1?vc(R):"var(--sb-line2)")+'"></span>'+sm("المحاولة "+tr)+"</div>"}).join("")+"</div>"+sm("المحاولة "+tr+" · عند الربط بالنظام تظهر هنا كل محاولاتك السابقة."))+box5(bb("مراجعة إجاباتك",16)+R.qa.map(qCard).join(""))+backs(t)}]];
 
+  V1=V1.slice(0,1); /* step 1 chosen (Mohamed 2026-12-03: «زى الفل» on «دوائر بحلقة التقدّم»); the other looks go */
   var VS=[V1,V2,V3,V4,V5];
-  function varBar(n){var L=VS[n-1],v=VSEL[n-1];return '<div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:-10px 0 22px;padding:10px 12px;border:1.5px dashed var(--sb-line2);border-radius:16px">'+
+  function varBar(n){var L=VS[n-1],v=VSEL[n-1];if(L.length<2)return "";return '<div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:-10px 0 22px;padding:10px 12px;border:1.5px dashed var(--sb-line2);border-radius:16px">'+
     '<span style="font-size:12.5px;'+mu+'">شكل هذه الخطوة:</span><button type="button" class="sb-btn sb-btn-s sb-ghost" data-var-step="-1">السابق</button>'+
     '<select name="trn-var" aria-label="اختر شكل الخطوة" style="min-width:200px;padding:7px 12px;border-radius:10px;border:1px solid var(--sb-line2);background:rgb(var(--sb-surface));color:inherit;font:inherit;font-size:14px">'+L.map(function(d,i){return '<option value="'+(i+1)+'"'+(v===i+1?" selected":"")+">"+(i+1)+" · "+d[0]+"</option>"}).join("")+"</select>"+
     '<button type="button" class="sb-btn sb-btn-s sb-ghost" data-var-step="1">التالي</button></div>'}
@@ -410,7 +411,7 @@
     if(!LIVE.length){sec.innerHTML='<div class="sb-empty"><b>لا توجد تدريبات منشورة لك الآن</b><p>التدريبات التي تنشرها الإدارة لك تظهر هنا مع موعدها.</p></div>';return}
     if(t&&!H.k)H.k=t.tab;if(H.v!=="s")pause();if(t&&H.v==="r"&&!t.me.sent)H.v=null;if(t&&H.v==="s"&&t.me.sent)H.v="r";
     if(t)opened(t);
-    var n=curStep(H,t),fn=VS[n-1][VSEL[n-1]-1][1];sec.innerHTML=stepper(H,t)+varBar(n)+fn(n>=3?t:H.k);
+    var n=curStep(H,t),fn=(VS[n-1][VSEL[n-1]-1]||VS[n-1][0])[1];sec.innerHTML=stepper(H,t)+varBar(n)+fn(n>=3?t:H.k);
     if(t&&H.v==="s")TICK=setInterval(function(){var c=sec.querySelector("[data-clock]");if(c)c.textContent=clock(elapsed(t.me))},1000);
     if(sc)window.scrollTo({top:sec.getBoundingClientRect().top+scrollY-96})}
   window.addEventListener("hashchange",function(){render(1)});
