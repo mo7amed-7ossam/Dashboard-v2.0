@@ -448,6 +448,11 @@
     if(t)opened(t);
     var n=curStep(H,t),fn=(VS[n-1][VSEL[n-1]-1]||VS[n-1][0])[1];/* (Mohamed 2026-12-03: «امسح» the stepper) a small back link instead; the browser's back works too */
     var back=""; /* (Mohamed 2026-12-03: «شيل الرجوع») */
+    /* (Mohamed 2026-12-03: «فين الشاشات اللى فى النص») the hero's path shows the screens in between and goes back to each */
+    var bc=document.querySelector("#R18999515373606954915 .flex.items-center.gap-2"),kk=H.k||(t&&t.tab);
+    if(bc){var it=[["home-fixed.html","الرئيسية"],["#","التدريب"]];if(n>=2&&kk)it.push(["#k="+encodeURIComponent(kk),kk]);
+      if(t)it.push(["#k="+encodeURIComponent(kk)+"&t="+encodeURIComponent(t.n),t.n]);if(n===4)it.push(["","الجلسة"]);if(n===5)it.push(["","أداؤك"]);
+      bc.innerHTML=it.map(function(x,i){return i===it.length-1?'<span aria-current="page">'+esc(x[1])+"</span>":'<a href="'+x[0]+'">'+esc(x[1])+"</a>"}).join("<span>/</span>")}
     sec.innerHTML=back+varBar(n)+(n===5?apNote(t):"")+fn(n>=3?t:H.k);
     if(t&&H.v==="s")TICK=setInterval(function(){var c=sec.querySelector("[data-clock]");if(c)c.textContent=clock(elapsed(t.me))},1000);
     if(sc)window.scrollTo({top:sec.getBoundingClientRect().top+scrollY-96})}
