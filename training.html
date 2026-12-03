@@ -151,8 +151,8 @@
   <section class="card" id="resBox" style="margin-top:12px"><div class="tb"><table><thead><tr><th>الموظف</th><th>التدريب</th><th>الدرجة</th><th>المحاولات</th><th>قرار المدير المباشر</th></tr></thead><tbody id="rrows"></tbody></table></div></section>
   <p class="note" id="count"></p>
 </div>
-<script src="ui.js?v=1202124900"></script>
-<script src="forms.js?v=1202124900"></script>
+<script src="ui.js?v=1203113500"></script>
+<script src="forms.js?v=1203113500"></script>
 <script>
 var KINDS=["تدريبات السندباد","تدريب OPPEIN","تدريبات خارجية"],KCLS={"تدريب OPPEIN":" op","تدريبات خارجية":" ex"},TABS=["الكل"].concat(KINDS),tab="الكل",
     MK=["ملف PDF","فيديو يوتيوب","فيديو مرفوع"],MAXO=6,
@@ -244,7 +244,7 @@ FORMS.prog=function(src){
               (ok?'<em>الإجابة الصحيحة</em>':'<span></span>')+(q.opts.length>2?xs('data-ro="'+i+':'+j+'"',"حذف الاختيار"):'<span></span>')+'</div>'}).join("")+
             (q.opts.length<MAXO?'<button type="button" class="qadd" data-ao="'+i+'">+ إضافة اختيار</button>':'')+'</div></div>'}
       function drawQ(){var L=P.qs,C=P.cats;
-        bq.innerHTML=head("الأسئلة",L.length?(L.length===1?"سؤال واحد":L.length===2?"سؤالان":L.length+" أسئلة")+" · علّم الدائرة بجوار الإجابة الصحيحة":"")+
+        bq.innerHTML=head("بنك أسئلة الاختبار",(L.length?(L.length===1?"سؤال واحد":L.length===2?"سؤالان":L.length+" أسئلة")+" · علّم الدائرة بجوار الإجابة الصحيحة · ":"")+"لا تظهر للموظف؛ يُختار منها اختبار عشوائي في نهاية التدريب")+
           (C.length?C.map(function(cn,c){var I=[];L.forEach(function(q,i){if(q.g===c)I.push(i)});
             return '<div class="cat"><div class="cath"><span class="qn">'+letter(c)+'</span><b>'+(esc(cn)||'<span class="m">فئة بلا اسم</span>')+'</b><span class="m" style="font-size:var(--t-sm)">'+pl(I.length,"سؤال واحد","سؤالان","أسئلة","سؤالًا")+'</span></div>'+
               '<div class="qg">'+I.map(function(i,n){return qcard(i,n,I.length)}).join("")+'<button type="button" class="qadd" data-add="q" data-c="'+c+'">+ إضافة سؤال في «'+(esc(cn)||letter(c))+'»</button></div></div>'}).join(""):
