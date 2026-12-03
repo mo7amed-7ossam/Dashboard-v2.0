@@ -20,7 +20,7 @@
      mats:[{cv:"onboarding.webp",g:0,k:"ملف PDF",t:"دليل الموظف العام",imp:true},{cv:"workspace.webp",g:1,k:"فيديو يوتيوب",t:"جولة في أنظمة العمل: Sindflow و Odoo"},{cv:"leadership.webp",g:1,k:"ملف PDF",t:"دليل استخدام البوابة"}],
      qs:[{g:0,q:"ما الوسيلة المعتمدة لإثبات الحضور والانصراف؟",opts:["التوقيع الورقي","البصمة أو تطبيق السندباد","إبلاغ المدير شفهيًا"],ok:1},
          {g:0,q:"كم مدة فترة السماح في الحضور؟",opts:["5 دقائق","15 دقيقة","30 دقيقة","ساعة"],ok:1},
-         {g:1,q:"متى يُقدَّم طلب الإجازة السنوية؟",opts:["قبل أسبوع","قبل شهر","قبل شهرين"],ok:2}]},
+         {g:1,q:"متى يُقدَّم طلب الإجازة السنوية؟",opts:["قبل أسبوع","قبل شهر","قبل شهرين"],ok:2},{g:0,q:"أين تجد لائحة الحضور والانصراف المعتمدة؟",opts:["في «المكتبة» على البوابة","لدى زميلك في القسم","في البريد الشخصي"],ok:0},{g:0,q:"من يعتمد طلب الإجازة أولًا؟",opts:["الموارد البشرية","المدير المباشر","مدير الفرع"],ok:1},{g:0,q:"ماذا تفعل إذا تأخرت عن موعد الدوام؟",opts:["لا شيء","تبلغ مديرك المباشر قبل الموعد","تعوّض الوقت دون إبلاغ"],ok:1},{g:0,q:"متى يُطلب منك الإقرار بقراءة مستند؟",opts:["عند صدور مستند مهم أو تحديثه","مرة واحدة في السنة","عند طلب الزملاء"],ok:0},{g:0,q:"أين تُقدَّم الشكاوى والمقترحات؟",opts:["في «الشكاوى والمقترحات» على البوابة","في مجموعة واتساب القسم","شفهيًا فقط"],ok:0},{g:0,q:"هل يمكن إرسال شكوى دون ذكر اسمك؟",opts:["لا","نعم، وتتابعها بالرمز","فقط عبر المدير"],ok:1},{g:1,q:"ما الغرض من نظام Sindflow؟",opts:["متابعة أسطول النقل","تنظيم مهام الموظفين ومتابعتها","إدارة الرواتب"],ok:1},{g:1,q:"أين تحدّث بياناتك الشخصية؟",opts:["في «حسابي» على البوابة","في Sindflow","بإرسال بريد للإدارة"],ok:0},{g:1,q:"كيف تصلك رموز التحقق في البوابة؟",opts:["رسالة بريد","واتساب","مكالمة"],ok:1},{g:1,q:"أين تجد أرقام تواصل زملائك؟",opts:["في «الزملاء» على البوابة","في Odoo","لا توجد"],ok:0},{g:1,q:"ماذا تفعل عند وصول تدريب جديد لك؟",opts:["تتجاهله حتى يُذكَّر بك","تفتحه من الجرس وتنهيه قبل موعده","تطلب إلغاءه"],ok:1},{g:1,q:"ما الذي يحدث بعد إرسال إجابات الاختبار؟",opts:["تظهر النتيجة للجميع","يعتمد المدير المباشر النتيجة","لا يحدث شيء"],ok:1}]},
     {tab:"تدريب OPPEIN",st:"منشور",n:"منتجات مطابخ OPPEIN 2026",x:"الخامات والتشطيبات والملحقات الجديدة قبل وصولها إلى المعارض.",due:"2026-11-26",
      cats:["التصميم","المبيعات"],
      mats:[{cv:"kitchen.jpg",g:0,k:"فيديو مرفوع",t:"خامات الأبواب والأسطح"},{cv:"living.jpg",g:0,k:"فيديو مرفوع",t:"الألوان والتشطيبات"},{cv:"workspace.webp",g:1,k:"ملف PDF",t:"دليل إجراءات المبيعات والتصميم",imp:true}],
@@ -40,8 +40,9 @@
     {"tab": "تدريبات خارجية", "st": "منشور", "n": "القيادة الفعالة للمشرفين", "x": "دورة خارجية للمشرفين: إدارة الفريق، وتوزيع العمل، والتغذية الراجعة.", "due": "2027-01-05", "cats": ["إدارة الفريق", "التغذية الراجعة"], "mats": [{"cv": "leadership.webp", "g": 0, "k": "فيديو يوتيوب", "t": "توزيع العمل حسب نقاط القوة", "src": "https://youtu.be/aqz-KE-bpKQ"}, {"cv": "team.webp", "g": 1, "k": "ملف PDF", "t": "نموذج جلسة التغذية الراجعة", "pf": "training.pdf"}], "qs": [{"g": 0, "q": "ما أساس توزيع المهام؟", "opts": ["الأقدمية", "نقاط قوة كل موظف", "القرعة"], "ok": 1}, {"g": 1, "q": "متى تكون التغذية الراجعة أنفع؟", "opts": ["قريبًا من الموقف", "في نهاية السنة", "أمام الفريق"], "ok": 0}, {"g": 1, "q": "بماذا تبدأ جلسة التغذية الراجعة؟", "opts": ["الخطأ مباشرة", "ما أحسن فيه الموظف", "المقارنة بزملائه"], "ok": 1}]}];
   /* the demo's training cycle: what the dashboard saved in this browser («sb-demo-train») replaces the samples, and the answers
      sent here go back to it («sb-demo-train-res»); see the dashboard's forms.js. shortcut: browser storage stands in for APEX. */
-  try{var J=localStorage.getItem("sb-demo-train");if(J&&!/[?&]trn=0/.test(location.search))TRAIN=(function(a){var sd=localStorage.getItem("sb-demo-train-seed");if(sd!=="2"&&sd!=="3")TRAIN.forEach(function(x){if(!a.some(function(y){return y.n===x.n}))a.push(x)});
-      if(sd!=="3")TRAIN.forEach(function(x){a.forEach(function(y){if(y.n===x.n)(y.mats||[]).forEach(function(m){x.mats.forEach(function(o){if(o.t===m.t&&o.imp)m.imp=true})})})});return a})(JSON.parse(J)).map(function(t){
+  try{var J=localStorage.getItem("sb-demo-train");if(J&&!/[?&]trn=0/.test(location.search))TRAIN=(function(a){var sd=localStorage.getItem("sb-demo-train-seed");if(sd!=="2"&&sd!=="3"&&sd!=="4")TRAIN.forEach(function(x){if(!a.some(function(y){return y.n===x.n}))a.push(x)});
+      if(sd!=="4")TRAIN.forEach(function(x){a.forEach(function(y){if(y.n===x.n&&(y.qs||[]).length<x.qs.length)y.qs=x.qs})});
+      if(sd!=="3"&&sd!=="4")TRAIN.forEach(function(x){a.forEach(function(y){if(y.n===x.n)(y.mats||[]).forEach(function(m){x.mats.forEach(function(o){if(o.t===m.t&&o.imp)m.imp=true})})})});return a})(JSON.parse(J)).map(function(t){
     t.mats=(t.mats||[]).map(function(m){m.cv=/^(blob|data):/.test(m.cv||"")?"team.webp":String(m.cv||"team.webp").split("/").pop(); /* shortcut: a cover uploaded in the mockup lives only in its own page (blob:), so a stock photo stands in */return m});t.cats=t.cats||[];t.qs=t.qs||[];return t})}catch(e){}
   function resAll(){try{return JSON.parse(localStorage.getItem("sb-demo-train-res")||"{}")}catch(e){return {}}}
   var LIVE=TRAIN.filter(function(t){return t.st==="منشور"});
@@ -64,7 +65,7 @@
   function draw(t){var m=t.me;if(!m.draw){var a=t.qs.map(function(q,i){return i});for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),x=a[i];a[i]=a[j];a[j]=x}m.draw=a.slice(0,TN(t))}return m.draw}
   function TQ(t){return draw(t).map(function(j){return [t.qs[j],j]})}
   function steps(t){var o=[];t.cats.forEach(function(c,g){t.mats.forEach(function(m,i){if(m.g===g)o.push({k:"mat",g:g,i:i})})});if(t.qs.length)o.push({k:"test",g:0});return o}
-  function stepDone(t,s){if(s.k==="mat")return t.me.seen.indexOf(s.i)>=0;return draw(t).every(function(j){return t.me.ans[j]!=null})}
+  function stepDone(t,s){if(s.k==="mat")return t.me.seen.indexOf(s.i)>=0;return !!t.me.draw&&t.me.draw.every(function(j){return t.me.ans[j]!=null})}
   function prog(t){var st=steps(t);return t.me.sent?100:Math.round(st.filter(function(s){return stepDone(t,s)}).length/Math.max(1,st.length)*100)}
   function kindOf(t){return KINDS.filter(function(k){return k[0]===t.tab})[0]||KINDS[0]}
   function opened(t){try{var o=JSON.parse(localStorage.getItem("sb-demo-train-open")||"[]");if(o.indexOf(t.n)<0){o.push(t.n);localStorage.setItem("sb-demo-train-open",JSON.stringify(o))}}catch(e){}if(window.sbTrainNotes)window.sbTrainNotes()}
@@ -463,7 +464,7 @@
     if((b=e.target.closest("[data-go-k]")))return go2(b.dataset.goK||null);
     if((b=e.target.closest("[data-go-t]"))){var tt=LIVE.filter(function(x){return x.n===b.dataset.goT})[0];return go2(tt?tt.tab:k,b.dataset.goT)}
     if(!t)return;var m=t.me;
-    if((b=e.target.closest("[data-view]")))return go2(k,t.n,b.dataset.view||null);
+    if((b=e.target.closest("[data-view]"))){if(b.dataset.view==="s"&&!m.sent)draw(t); /* the test is drawn from the bank when the training starts */return go2(k,t.n,b.dataset.view||null)}
     if((b=e.target.closest("[data-cur]"))){m.cur=+b.dataset.cur;return render()}
     if(e.target.closest("[data-prev]")){m.cur=Math.max(0,m.cur-1);return render(1)}
     if((b=e.target.closest("[data-otp]"))){var st0=steps(t)[m.cur];
