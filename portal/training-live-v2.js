@@ -398,7 +398,7 @@
 
   V1=V1.slice(0,1); /* step 1 chosen (Mohamed 2026-12-03: «زى الفل» on «دوائر بحلقة التقدّم»); the other looks go */
   var VS=[V1,V2,V3,V4,V5];
-  function varBar(n){var L=VS[n-1],v=VSEL[n-1];if(L.length<2)return "";return '<div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:-10px 0 22px;padding:10px 12px;border:1.5px dashed var(--sb-line2);border-radius:16px">'+
+  function varBar(n){var L=VS[n-1],v=VSEL[n-1];if(L.length<2)return "";return '<div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 22px;padding:10px 12px;border:1.5px dashed var(--sb-line2);border-radius:16px">'+
     '<span style="font-size:12.5px;'+mu+'">شكل هذه الخطوة:</span><button type="button" class="sb-btn sb-btn-s sb-ghost" data-var-step="-1">السابق</button>'+
     '<select name="trn-var" aria-label="اختر شكل الخطوة" style="min-width:200px;padding:7px 12px;border-radius:10px;border:1px solid var(--sb-line2);background:rgb(var(--sb-surface));color:inherit;font:inherit;font-size:14px">'+L.map(function(d,i){return '<option value="'+(i+1)+'"'+(v===i+1?" selected":"")+">"+(i+1)+" · "+d[0]+"</option>"}).join("")+"</select>"+
     '<button type="button" class="sb-btn sb-btn-s sb-ghost" data-var-step="1">التالي</button></div>'}
@@ -411,7 +411,9 @@
     if(!LIVE.length){sec.innerHTML='<div class="sb-empty"><b>لا توجد تدريبات منشورة لك الآن</b><p>التدريبات التي تنشرها الإدارة لك تظهر هنا مع موعدها.</p></div>';return}
     if(t&&!H.k)H.k=t.tab;if(H.v!=="s")pause();if(t&&H.v==="r"&&!t.me.sent)H.v=null;if(t&&H.v==="s"&&t.me.sent)H.v="r";
     if(t)opened(t);
-    var n=curStep(H,t),fn=(VS[n-1][VSEL[n-1]-1]||VS[n-1][0])[1];sec.innerHTML=stepper(H,t)+varBar(n)+fn(n>=3?t:H.k);
+    var n=curStep(H,t),fn=(VS[n-1][VSEL[n-1]-1]||VS[n-1][0])[1];/* (Mohamed 2026-12-03: «امسح» the stepper) a small back link instead; the browser's back works too */
+    var back=n>1?'<button type="button" class="sb-link" data-step="'+(n===5?3:n-1)+'" style="display:inline-flex;align-items:center;gap:4px;margin:0 0 16px;padding:4px 0;font-size:14px"><span style="display:inline-flex;transform:scaleX(-1)">'+SV(CHEV,16)+"</span>رجوع</button>":"";
+    sec.innerHTML=back+varBar(n)+fn(n>=3?t:H.k);
     if(t&&H.v==="s")TICK=setInterval(function(){var c=sec.querySelector("[data-clock]");if(c)c.textContent=clock(elapsed(t.me))},1000);
     if(sc)window.scrollTo({top:sec.getBoundingClientRect().top+scrollY-96})}
   window.addEventListener("hashchange",function(){render(1)});
