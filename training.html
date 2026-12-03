@@ -151,8 +151,8 @@
   <section class="card" id="resBox" style="margin-top:12px"><div class="tb"><table><thead><tr><th>الموظف</th><th>التدريب</th><th>الدرجة</th><th>المحاولات</th><th>قرار المدير المباشر</th></tr></thead><tbody id="rrows"></tbody></table></div></section>
   <p class="note" id="count"></p>
 </div>
-<script src="ui.js?v=1203113500"></script>
-<script src="forms.js?v=1203113500"></script>
+<script src="ui.js?v=1203121500"></script>
+<script src="forms.js?v=1203121500"></script>
 <script>
 var KINDS=["تدريبات السندباد","تدريب OPPEIN","تدريبات خارجية"],KCLS={"تدريب OPPEIN":" op","تدريبات خارجية":" ex"},TABS=["الكل"].concat(KINDS),tab="الكل",
     MK=["ملف PDF","فيديو يوتيوب","فيديو مرفوع"],MAXO=6,
@@ -194,7 +194,9 @@ function cvOf(m){return m.cv||""}
 function srcFld(m){var k=kindOf(m),up=k===MK[2];
   return up?'<label class="in vup"><input type="file" accept="video/mp4,video/webm" data-vf aria-label="'+k+'"><span>'+(m.vf?'<bdi dir="ltr">'+esc(m.vf)+'</bdi>'+(m.vs?' · '+m.vs+' ميغابايت':''):'اختيار ملف فيديو (حتى '+VMAX+' ميغابايت)')+'</span></label>':
     /* the file is uploaded here, for this training only (Mohamed 2026-11-25): it follows the training's audience, not the library's */
-    k===MK[0]?'<label class="in vup"><input type="file" accept="application/pdf" data-pf aria-label="'+k+'"><span>'+(m.pf?'<bdi dir="ltr">'+esc(m.pf)+'</bdi>'+(m.ps?' · '+m.ps+' ميغابايت':''):'اختيار ملف PDF (حتى '+FMAX+' ميغابايت)')+'</span></label>':
+    k===MK[0]?'<span style="display:grid;gap:6px"><label class="in vup"><input type="file" accept="application/pdf" data-pf aria-label="'+k+'"><span>'+(m.pf?'<bdi dir="ltr">'+esc(m.pf)+'</bdi>'+(m.ps?' · '+m.ps+' ميغابايت':''):'اختيار ملف PDF (حتى '+FMAX+' ميغابايت)')+'</span></label>'+
+      /* (Mohamed 2026-12-03) an important file is acknowledged in the portal with a WhatsApp code */
+      '<label style="display:flex;align-items:center;gap:6px;font-size:12.5px"><input type="checkbox" data-imp'+(m.imp?' checked':'')+'>ملف مهم: يقر الموظف بقراءته برمز واتساب</label></span>':
     '<span class="yt"><input class="in" data-k="src" value="'+esc(m.src)+'" dir="ltr" inputmode="url" '+at("رابط يوتيوب")+'><button type="button" class="ib" data-yt aria-label="معاينة المشغّل" title="معاينة المشغّل"'+(ytId(m.src)?'':' disabled')+'><svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4l13 8-13 8z"/></svg></button></span>'}
 FORMS.prog=function(src){
   var isNew=!src,P=JSON.parse(JSON.stringify(src||{tab:KINDS[0],st:"مسودة",cats:[],mats:[],qs:[]})),read=function(){},A=mkAudience(P.aud);
@@ -264,6 +266,7 @@ FORMS.prog=function(src){
         if(b.dataset.yt!=null){read();ytPreview(P.mats[+b.closest("[data-r]").dataset.r])}});
       bm.addEventListener("input",function(e){if(e.target.dataset.cn!=null){read();drawQ()}if(e.target.dataset.k==="src"){var y=e.target.parentNode.querySelector("[data-yt]");if(y)y.disabled=!ytId(e.target.value)}});
       bm.addEventListener("change",function(e){var r=e.target.closest("[data-r]");if(!r)return;
+        if(e.target.dataset.imp!=null){P.mats[+r.dataset.r].imp=e.target.checked;return}
         if(e.target.dataset.k==="k"){read();drawM()}
         if(e.target.dataset.pf!=null){read();var pf=e.target.files[0],pm=P.mats[+r.dataset.r];
           if(pf&&pf.size>FMAX*1048576){toast("حجم الملف "+Math.round(pf.size/1048576)+" ميغابايت، والحد الأقصى "+FMAX+".");drawM();return}
