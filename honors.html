@@ -44,8 +44,8 @@
     <p class="note">بيانات تجريبية.</p>
   </section>
 </div>
-<script src="ui.js?v=1205111206"></script>
-<script src="forms.js?v=1205111238"></script>
+<script src="ui.js?v=1205122947"></script>
+<script src="forms.js?v=1205122947"></script>
 <script>
 var htab="eom";
 function job(n){var e=EMPS.filter(function(x){return x.name===n})[0];return e?e.job+" — "+e.dept:""}
@@ -53,14 +53,15 @@ function job(n){var e=EMPS.filter(function(x){return x.name===n})[0];return e?e.
 function names(){return actives().map(function(e){return e.name})}
 function amt(v){return '<span class="n">'+Number(v||0).toLocaleString("en-US")+'</span> ر.ع'}
 /* saving a new month moves the month it replaces into the record */
-function archive(kind,old){if(old.month)HONOR.hist.unshift(kind==="eom"?{kind:kind,month:old.month,name:old.name,why:old.why}:{kind:kind,month:old.month,list:old.list})}
+/* one record per month and kind (QA2 L-05): the replaced month takes its slot, and the month now current leaves the record */
+function archive(kind,old,now){HONOR.hist=HONOR.hist.filter(function(h){return h.kind!==kind||(h.month!==old.month&&h.month!==now)});if(old.month)HONOR.hist.unshift(kind==="eom"?{kind:kind,month:old.month,name:old.name,why:old.why}:{kind:kind,month:old.month,list:old.list})}
 FORMS.eom=function(){var x=HONOR.eom;
   return {title:"موظف الشهر",size:"sm",saveLabel:"حفظ",html:
     '<div class="fs"><h3>التكريم</h3>'+two(fld("الموظف",sel("name",names(),x.name),"صورته تُعرض من ملفه في النظام."),fld("الشهر",sel("month",MONTHS,x.month)))+
       fld("سبب التكريم",txt("why",x.why,req("اكتب سبب التكريم")+' rows="3"'),"جملة أو جملتان تظهران للموظفين.")+fld("سبب التكريم بالإنجليزي",txt("en",x.en,'dir="ltr" rows="2"'))+'</div>'+
     '<div class="fs"><h3>الظهور</h3>'+
       sw("show","إظهار في رئيسية البوابة",x.show,"عند الإيقاف تبقى البطاقة محفوظة هنا ولا يراها الموظفون.")+'</div>',
-    save:function(f){if(f.month.value!==x.month)archive("eom",x);
+    save:function(f){if(f.month.value!==x.month)archive("eom",x,f.month.value);
       HONOR.eom={name:f.name.value,month:f.month.value,why:f.why.value.trim(),en:f.en.value.trim(),show:f.show.checked};
       return "تم الحفظ — موظف الشهر "+(f.show.checked?"ظاهر الآن في رئيسية البوابة.":"محفوظ وغير ظاهر للموظفين.")}}};
 FORMS.top=function(){var x=HONOR.top,L=x.list,opts=["—"].concat(names());
@@ -69,8 +70,11 @@ FORMS.top=function(){var x=HONOR.top,L=x.list,opts=["—"].concat(names());
     '<div class="fs"><h3>الترتيب</h3>'+fld("الشهر",sel("month",MONTHS,x.month))+row(0,"المركز الأول")+row(1,"المركز الثاني")+row(2,"المركز الثالث")+'</div>'+
     '<div class="fs"><h3>الظهور</h3>'+sw("show","إظهار في رئيسية البوابة",x.show)+sw("showAmt","إظهار قيمة المبيعات للموظفين",x.showAmt,"عند الإيقاف يرى الموظفون الأسماء والترتيب فقط.")+'</div>',
     check:function(f){var p=[0,1,2].map(function(i){return f["n"+i].value}).filter(function(v){return v!=="—"});
-      return p.some(function(v,i){return p.indexOf(v)!==i})?"لا يمكن تكرار الموظف نفسه في أكثر من مركز.":""},
-    save:function(f){if(f.month.value!==x.month)archive("top",x);
+      if(p.some(function(v,i){return p.indexOf(v)!==i}))return "لا يمكن تكرار الموظف نفسه في أكثر من مركز.";
+      /* a sales figure is a positive number in OMR, up to 10 million (QA2 L-06) */
+      for(var i=0;i<3;i++){var v=f["a"+i].value.trim();if(v&&!(/^\d+(\.\d{1,3})?$/.test(v)&&+v>0&&+v<=1e7)){f["a"+i].focus();return "اكتب قيمة المبيعات رقمًا موجبًا بالريال العماني، حتى 10,000,000."}}
+      return ""},
+    save:function(f){if(f.month.value!==x.month)archive("top",x,f.month.value);
       HONOR.top={month:f.month.value,show:f.show.checked,showAmt:f.showAmt.checked,list:[0,1,2].map(function(i){return {name:f["n"+i].value,amt:+f["a"+i].value||0}}).filter(function(r){return r.name!=="—"})};
       return "تم الحفظ — الأعلى مبيعًا "+(f.show.checked?"ظاهر الآن في رئيسية البوابة.":"محفوظ وغير ظاهر للموظفين.")}}};
 document.addEventListener("click",function(e){

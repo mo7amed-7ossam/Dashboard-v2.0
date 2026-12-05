@@ -24,9 +24,23 @@ function prof(e){profSeed(e);
 function fld(label,html,hint){return '<label class="f"><span>'+label+'</span>'+html+(hint?'<small>'+hint+'</small>':'')+'</label>'}
 function inp(name,val,attrs){return '<input class="in" name="'+name+'" value="'+esc(val)+'" '+(attrs||"")+'>'}
 function txt(name,val,attrs){return '<textarea class="in" name="'+name+'" '+(attrs||"")+'>'+esc(val)+'</textarea>'}
-function sel(name,opts,val){return '<select class="in" name="'+name+'">'+opts.map(function(o){return '<option'+(o===val?' selected':'')+'>'+esc(o)+'</option>'}).join("")+'</select>'}
+/* ph = a required choice: the list starts on «اختر…» and ph is the message when left there (QA2 L-15) */
+function sel(name,opts,val,ph){return '<select class="in" name="'+name+'"'+(ph?' '+req(ph):'')+'>'+(ph?'<option value="">اختر…</option>':'')+opts.map(function(o){return '<option'+(o===val?' selected':'')+'>'+esc(o)+'</option>'}).join("")+'</select>'}
 function sw(name,label,on,hint,attrs){return '<label class="sw"><input type="checkbox" name="'+name+'"'+(on?' checked':'')+' '+(attrs||"")+'><i></i><span><b>'+label+'</b>'+(hint?'<small>'+hint+'</small>':'')+'</span></label>'}
 function req(msg){return 'data-req="'+msg+'"'}
+/* links (QA2 M-02): http(s) with a host, or with rel a page path of the portal such as /requests; the server checks the same in APEX */
+var URL_MSG="أدخل رابطًا يبدأ بـ https://";
+function badUrl(v,rel){v=String(v||"").trim();return !!v&&!/^https?:\/\/[^\s\/?#]+\.[^\s]+$/i.test(v)&&!(rel&&/^\/[^\/\s]\S*$/.test(v))}
+console.assert(badUrl("javascript:alert(1)")&&badUrl("www example com")&&badUrl("//evil.com",1)&&!badUrl("https://sindbadom.com/")&&!badUrl("/requests",1)&&!badUrl(""));
+/* Omani number: 8 digits, the country code 968 allowed in front (QA2 L-02) */
+function badPhone(v){v=String(v||"").replace(/[\s-]/g,"");return !!v&&!/^(\+?968)?\d{8}$/.test(v)}
+/* a picked file must be of the field's type, and a picture under the 5 MB its hint states (QA2 M-03) */
+function badFile(input,file){var acc=(input.accept||"").split(",").map(function(t){return t.trim()}).filter(Boolean),img=/image/.test(input.accept);
+  if(acc.length&&acc.indexOf(file.type)<0)return "نوع الملف «"+file.name+"» غير مقبول. اختر "+(img?"صورة JPG أو PNG أو WEBP.":"ملف PDF.");
+  if(img&&file.size>5*1048576)return "حجم الصورة "+(file.size/1048576).toFixed(1)+" ميغابايت، والحد الأقصى 5 ميغابايت.";
+  return ""}
+/* what a real upload is: its own name and size (QA2 L-15); the page count comes from the server */
+function upMeta(fl){return {file:fl.name,size:Math.max(.1,fl.size/1048576).toFixed(1)+" MB",pages:0}}
 /* file fields: dress every .drop once (icon tile or picture stage + our own button), then show what was picked.
    data-cur on the label = the picture already saved, shown from the start. */
 var DZ_IMG='<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+ICONS.image+'"/></svg>',
@@ -93,7 +107,7 @@ function mkAudience(v){
     f.querySelector("#audCats").innerHTML=order.map(function(g){return '<div class="audg"><span>'+g+'</span><div class="picks">'+groups[g].map(function(c){
       return '<button type="button" class="catb" data-cat="'+esc(c.id)+'" aria-pressed="'+!!a.on[c.id]+'">'+esc(c.label)+'</button>'}).join("")+'</div></div>'}).join("");
     f.querySelector("#audSum").innerHTML='<div class="sumh"><div><small>سيظهر لـ</small><b><span class="n">'+r.see.length+'</span> من '+pl(actives().length,"موظف واحد نشط","موظفَين نشطَين","موظفين نشطين","موظفًا نشطًا")+'</b></div><span class="n sump">'+pc(r.see.length,r.rows.length)+'%</span></div>'+
-      '<div class="track thin"><i style="width:'+pc(r.see.length,EMPS.length)+'%"></i></div>'+
+      '<div class="track thin"><i style="width:'+pc(r.see.length,r.rows.length)+'%"></i></div>'+
       (r.see.length?'<div class="sumc">'+r.cats.map(function(c){return '<span class="chip s">'+esc(c.label)+'</span>'}).join("")+
         (r.add.length?'<span class="chip">+ '+r.add.length+' إضافة فردية</span>':'')+(r.exc.length?'<span class="chip k">− '+r.exc.length+' مستثنى</span>':'')+'</div>'
        :'<div class="err">اختر فئة واحدة على الأقل أو حدّد موظفين من القائمة.</div>');
@@ -122,7 +136,7 @@ function docForm(d){
      document instead of «ما الجديد في الإصدار؟» (his call, same day); for a book it is the book's description and is required. */
   var lay='<div class="fs"><h3>بيانات المستند</h3>'+two(fld("اسم المستند بالعربي",inp("n",d.n,req("اكتب اسم المستند"))),fld("اسم المستند بالإنجليزي",inp("en",d.en,'dir="ltr"')))+
       /* books and references only (Mohamed 2026-11-24): who wrote it, and who uploaded it */
-      '<div class="row2" id="catRow">'+fld("التصنيف",sel("c",CATS,d.c))+'<label class="f" id="bookRow"><span>مؤلف الكتاب</span>'+inp("author",d.author)+'</label></div>'+
+      '<div class="row2" id="catRow">'+fld("التصنيف",sel("c",CATS,d.c,"اختر تصنيف المستند"))+'<label class="f" id="bookRow"><span>مؤلف الكتاب</span>'+inp("author",d.author)+'</label></div>'+
       '<label class="f grow"><span id="bxL">الوصف</span>'+txt("bx",d.bx,'rows="2" maxlength="220" placeholder="سطران على الأكثر، يظهران للموظف تحت اسم المستند."')+'</label>'+
       '<p class="m" id="byL" style="font-size:var(--t-sm)">'+(isNew?'سيُسجَّل الكتاب باسم من رفعه: '+ME+'.':'رفعه: '+esc(d.by||ME)+' · '+ltr(d.up))+'</p></div>'+
     '<div class="fs"><h3>الإقرار والملف</h3>'+two(fld("إقرار القراءة",sel("ack",["مطلوب","غير مطلوب"],d.ack===false?"غير مطلوب":"مطلوب")),
@@ -130,7 +144,7 @@ function docForm(d){
       '<div class="row2 grow2"><div class="f grow"><span>صورة الغلاف</span><label class="drop"'+(d.cv?' data-cur="'+esc(d.cv)+'"':'')+'><b>صورة الغلاف</b><small>JPG أو PNG أو WEBP، أقل من 5 ميغابايت.</small><input type="file" name="cover" accept="image/jpeg,image/png,image/webp"'+(d.cv?'':' data-req="ارفع صورة الغلاف للمستند"')+'></label></div>'+
       (isNew?'<div class="f grow"><span>الملف</span><label class="drop"><b>ملف PDF</b><small>سيكون هذا الملف الإصدار 1.</small><input type="file" name="file" accept="application/pdf" data-req="اختر ملف PDF للمستند"></label></div>':
         /* the file as it stands, built like the upload box beside it: what it is on the stage, what you can do with it under */
-        '<div class="f grow"><span>الملف</span><div class="vnow"><div class="vst">'+ic("doc",22)+'<bdi dir="ltr">'+esc(d.file)+'</bdi><small>'+String(d.size).replace(" MB"," ميغابايت")+' · '+d.pages+' صفحة</small></div>'+
+        '<div class="f grow"><span>الملف</span><div class="vnow"><div class="vst">'+ic("doc",22)+'<bdi dir="ltr">'+esc(d.file)+'</bdi><small>'+String(d.size).replace(" MB"," ميغابايت")+pgTxt(d.pages)+'</small></div>'+
           '<p class="vln"><b>الإصدار الحالي <span class="n">'+d.v+'</span></b><span>آخر تحديث '+dmy(d.up)+'</span></p>'+
           '<div class="vac"><button type="button" class="btn sm k" data-newver>رفع إصدار جديد</button><button type="button" class="btn sm" data-mock="تنزيل «'+esc(d.file)+'»">تنزيل</button></div></div></div>')+'</div></div>';
   return {title:isNew?"مستند جديد":"تعديل مستند",saveLabel:isNew?"إضافة كمستند جديد":"حفظ",html:
@@ -142,11 +156,14 @@ function docForm(d){
       [["author","اكتب اسم مؤلف الكتاب"],["bx","اكتب وصفًا مختصرًا للكتاب"]].forEach(function(k){if(bk)f[k[0]].dataset.req=k[1];else delete f[k[0]].dataset.req})},
     bind:function(f){A.bind(f);function due(){var on=f.ack.value==="مطلوب";f.due.disabled=!on;f.querySelector("#dueL").textContent=on?"آخر موعد للإقرار":"آخر موعد (الإقرار غير مطلوب)";if(on)f.due.dataset.req="حدّد آخر موعد للإقرار";else delete f.due.dataset.req}
       due();f.ack.addEventListener("change",due);
-      var nv=f.querySelector("[data-newver]");if(nv)nv.onclick=function(){if(!f.querySelector("#dirty").hidden){toast("احفظ التغييرات أولًا، ثم ارفع الإصدار الجديد.");return}openForm("docv",d)}},check:function(f){return A.check(f)},
+      var nv=f.querySelector("[data-newver]");if(nv)nv.onclick=function(){if(!f.querySelector("#dirty").hidden){toast("احفظ التغييرات أولًا، ثم ارفع الإصدار الجديد.");return}openForm("docv",d)}},
+    /* a new or changed deadline must be after today (QA2 M-04); an old one already passed still saves on other edits */
+    check:function(f){var v=f.due.value;if(!f.due.disabled&&v&&v!==(d.due||"")&&v<=TODAY){this.checkStep=1;f.due.focus();return "اختر موعدًا بعد اليوم."}
+      this.checkStep=2;return A.check(f)},
     save:function(f){
       var r=A.calc(),ack=f.ack.value==="مطلوب",bk=f.c.value===BOOK,au=bk?f.author.value.trim():"",bx=f.bx.value.trim();
       if(!isNew){d.n=f.n.value;d.c=f.c.value;d.ack=ack;d.due=ack?f.due.value:"";d.aud=A.value();d.author=au;d.bx=bx;if(bk&&!d.by)d.by=ME;if(f.cover.files[0])d.cv=URL.createObjectURL(f.cover.files[0]);}
-      else{var nm=pdfMeta(DOCS.length,1);DOCS.unshift({cv:URL.createObjectURL(f.cover.files[0]),due:ack?f.due.value:"",n:f.n.value,c:f.c.value,v:1,ack:ack,read:0,all:r.see.length,up:"2026-11-22",note:"",file:nm.file,size:nm.size,pages:nm.pages,hist:[],aud:A.value(),author:au,bx:bx,by:bk?ME:""})}
+      else{var nm=upMeta(f.file.files[0]);DOCS.unshift({cv:URL.createObjectURL(f.cover.files[0]),due:ack?f.due.value:"",n:f.n.value,c:f.c.value,v:1,ack:ack,read:0,all:r.see.length,up:"2026-11-22",note:"",file:nm.file,size:nm.size,pages:nm.pages,hist:[],aud:A.value(),author:au,bx:bx,by:bk?ME:"",readers:[]})}
       return "تم الحفظ — المستند ظاهر الآن لـ "+nEmp(r.see.length)+""+(r.exc.length?" (مستثنى "+r.exc.length+")":"")+".";
     }};
 }
@@ -161,7 +178,8 @@ function newsForm(x){
     '<div class="fs grow"><h3>صورة الخبر</h3><label class="drop"'+(x.img?' data-cur="assets/news/'+esc(x.img)+'"':'')+'><b>صورة الغلاف</b><small>JPG أو PNG أو WEBP — أقل من 5 ميغابايت.'+(x.t?" اتركه فارغًا إن لم ترغب في تغيير الصورة الحالية.":"")+'</small><input type="file" name="img" accept="image/jpeg,image/png,image/webp"></label></div></div>'+
     '<div class="fs wide" data-step="2">'+A.html+'</div>',
     steps:["الخبر","لمن يظهر"],isNew:!x.t,
-    init:function(f){A.draw(f)},bind:function(f){A.bind(f)},check:function(f){return A.check(f)},
+    init:function(f){A.draw(f)},bind:function(f){A.bind(f)},
+    check:function(f){if(badUrl(f.u.value)){this.checkStep=1;f.u.focus();return URL_MSG}this.checkStep=2;return A.check(f)},
     save:function(f){var o=x,r=A.calc();if(!x.t)NEWS.unshift(x);
       o.t=f.t.value;o.x=f.x.value;o.u=f.u.value.trim();o.ub=o.u?f.ub.value.trim():"";o.cat=f.cat.value;o.st=f.pub.value;o.date=o.date||"2026-11-22";o.aud=A.value();o.ack=f.ackn.value==="مطلوب";o.seen=o.seen||0;
       if(f.main.value!=="لا")NEWS.forEach(function(k){k.main=k===o});else o.main=false;
@@ -197,7 +215,7 @@ function openDoc(doc){var d=dlg("drawer md di"),R=docRead(doc),A=audCalc(audStat
     '<div class="dih wide">'+cover(doc.cv)+'<div><b>'+esc(doc.n)+'</b>'+(doc.en?'<span class="m" dir="ltr">'+esc(doc.en)+'</span>':'')+(doc.bx?'<p>'+esc(doc.bx)+'</p>':'')+'</div><span class="chip s">'+esc(doc.c)+'</span></div>'+
     '<div class="fs"><h3>الرفع</h3><dl class="dd">'+row("رفعه",esc(by))+row("تاريخ الرفع",dmy(first))+row("المؤلف",esc(doc.author))+row("آخر تحديث",dmy(doc.up))+
       row("الحالة",doc.st?esc(doc.st):"منشور في مكتبة البوابة")+'</dl></div>'+
-    '<div class="fs"><h3>الملف</h3><dl class="dd">'+row("اسم الملف",'<bdi dir="ltr">'+esc(doc.file)+'</bdi>')+row("الحجم",String(doc.size).replace(" MB"," ميغابايت"))+row("الصفحات",doc.pages+" صفحة")+
+    '<div class="fs"><h3>الملف</h3><dl class="dd">'+row("اسم الملف",'<bdi dir="ltr">'+esc(doc.file)+'</bdi>')+row("الحجم",String(doc.size).replace(" MB"," ميغابايت"))+row("الصفحات",doc.pages?doc.pages+" صفحة":"")+
       row("الإصدار الحالي",'<span class="n">'+doc.v+'</span>'+(H.length?' · قبله '+(H.length===1?"إصدار واحد":H.length===2?"إصداران":H.length+" إصدارات"):''))+row("صورة الغلاف",doc.cv?"مرفوعة":"غير مرفوعة")+'</dl></div>'+
     '<div class="fs"><h3>إقرار القراءة</h3><dl class="dd">'+row("الإقرار",doc.ack?"مطلوب":"غير مطلوب")+(doc.ack?row("آخر موعد",doc.due?dmy(doc.due)+' '+dueTxt(doc.due):"بدون موعد")+row("قرأوا وأقرّوا",'<span class="n">'+R.done+'</span> من <span class="n">'+R.all+'</span>'):'')+'</dl></div>'+
     '<div class="fs"><h3>لمن يظهر</h3><dl class="dd">'+row("الموجَّه إليهم",'<span class="n">'+A.see.length+'</span> من '+pl(actives().length,"موظف واحد نشط","موظفَين نشطَين","موظفين نشطين","موظفًا نشطًا")+'')+row("الفئات",A.cats.map(function(c){return esc(c.label)}).join("، ")||"بالاختيار")+
@@ -213,8 +231,9 @@ function linkForm(arr,kindNew,kindEdit,place){return function(s){s=s||{};return 
     two(fld("الوصف بالعربي",txt("x",s.x)),fld("الوصف بالإنجليزي",txt("xen",s.xen,'dir="ltr"')))+
     fld("الرابط",inp("u",s.u,'dir="ltr" inputmode="url" placeholder="https://"'),"بدون رابط سيظهر للموظف بشارة «الرابط قريبًا». رابط صفحة من البوابة يظهر بشارة «داخل البوابة».")+'</div>'+
   '<div class="fs"><h3>الشكل</h3>'+fld("الأيقونة",sel("icon",ICON_NAMES,s.icon||"رابط"))+colorFld(s.color)+'</div>',
+  check:function(f){if(badUrl(f.u.value,1)){f.u.focus();return URL_MSG}},
   save:function(f){var o=s;if(!s.n)arr.push(s);
-    o.n=f.n.value;o.en=f.en.value;o.x=f.x.value;o.xen=f.xen.value;o.u=f.u.value.trim();o.icon=f.icon.value;o.color=pickColor(f);
+    o.n=f.n.value.trim().replace(/\s+/g," ");o.en=f.en.value.trim();o.x=f.x.value;o.xen=f.xen.value;o.u=f.u.value.trim();o.icon=f.icon.value;o.color=pickColor(f);
     if(o.st!=="مخفي")o.st=(o.u||o.inner)?"ظاهر":"الرابط قريبًا";
     return "تم الحفظ — «"+o.n+"» "+(o.st==="مخفي"?"مخفي من البوابة.":"ظاهر في "+place+".")}}}}
 /* home reminder: text only (label, title, one line) and an optional link behind «التفاصيل» */
@@ -223,6 +242,7 @@ function slideForm(s){s=s||{};var isNew=!s.n;return {title:isNew?"تذكير ج�
     two(fld("العنوان بالعربي",inp("n",s.n,req("اكتب عنوان التذكير")+' maxlength="60"'),"سطر واحد قصير، حتى 60 حرفًا."),fld("العنوان بالإنجليزي",inp("en",s.en,'dir="ltr" maxlength="60"')))+
     two(fld("السطر التوضيحي بالعربي",inp("x",s.x,'maxlength="110"')),fld("السطر التوضيحي بالإنجليزي",inp("xen",s.xen,'dir="ltr" maxlength="110"')))+'</div>'+
   '<div class="fs"><h3>زر «التفاصيل»</h3>'+fld("الرابط (اختياري)",inp("u",s.u,'dir="ltr" inputmode="url" placeholder="https://"'),"بدون رابط لا يظهر زر «التفاصيل» في التذكير.")+'</div>',
+  check:function(f){if(badUrl(f.u.value)){f.u.focus();return URL_MSG}},
   save:function(f){if(isNew){SLIDES.push(s);s.st="ظاهر"}
     s.tag=f.tag.value.trim();s.n=f.n.value;s.en=f.en.value;s.x=f.x.value;s.xen=f.xen.value;s.u=f.u.value.trim();
     return "تم الحفظ — «"+s.n+"» "+(s.st==="مخفي"?"مخفي من البوابة.":"ظاهر في رئيسية البوابة.")}}}
@@ -236,6 +256,7 @@ var FORMS={slide:slideForm,
     '<div class="fs"><h3>روابط المتاجر</h3>'+fld("رابط Google Play",inp("gp",a.gp,'dir="ltr" inputmode="url" placeholder="https://play.google.com/..."'))+
       fld("رابط App Store",inp("as",a.as,'dir="ltr" inputmode="url" placeholder="https://apps.apple.com/..."'),"يظهر الزر للموظف للمتجر الذي له رابط فقط.")+'</div>'+
     '<div class="fs"><h3>الشكل</h3>'+colorFld(a.color)+'</div>',
+    check:function(f){var b=badUrl(f.gp.value)?f.gp:badUrl(f.as.value)?f.as:null;if(b){b.focus();return URL_MSG}},
     save:function(f){var o=a;if(!a.n)APPS.push(a);
       o.n=f.n.value;o.en=f.en.value;o.who=f.who.value;o.x=f.x.value;o.gp=f.gp.value.trim();o.as=f.as.value.trim();o.color=pickColor(f);o.st=o.st||"ظاهر";
       o.s=o.gp&&o.as?"Google Play + App Store":o.as?"App Store":o.gp?"Google Play":"بدون رابط";
@@ -255,7 +276,7 @@ var FORMS={slide:slideForm,
       /* direct manager = the leader of the employee's department, employees sit directly under him (Mohamed 2026-11-24).
          So it is shown, not chosen: it follows the department field. */
       two('<div class="f"><span>المدير المباشر</span><output class="in" id="mgrOut" style="display:block">'+esc(mgrOf(e,e.dept))+'</output><small>يتحدّد من القسم، ويتغيّر بتغييره.</small></div>',
-        (canLead?sw("lead","مدير مباشر للقسم",e.lead||mgrOf(e,e.dept)==="هو المدير المباشر للقسم","يصبح هذا الموظف المدير المباشر لقسمه بدل المدير الحالي."):""))+'</div>'+
+        (canLead?sw("lead","مدير مباشر للقسم",mgrOf(e,e.dept)==="هو المدير المباشر للقسم","يصبح هذا الموظف المدير المباشر لقسمه بدل المدير الحالي."):""))+'</div>'+
     '<div class="elist">'+
       '<div class="erow"><div><b>الدور والصلاحيات</b><span class="m" id="roleLine">'+roleLine()+'</span></div><button type="button" class="btn sm" data-perms>تعديل الصلاحيات</button></div>'+
       '<details class="edet"><summary class="erow"><div><b>اكتمال الملف الشخصي</b><span class="m">'+(P.miss.length?'ينقصه '+(P.miss.length===1?'بند واحد':P.miss.length===2?'بندان':P.miss.length+' بنود')+': '+esc(P.miss.slice(0,2).join("، "))+(P.miss.length>2?' …':''):'كل البنود مكتملة')+'</span></div>'+prog(P.done,P.all,"بنود مكتملة")+'<span class="btn sm"><span class="o">عرض</span><span class="c">إخفاء</span></span></summary>'+
@@ -271,7 +292,13 @@ var FORMS={slide:slideForm,
       f.dept.addEventListener("input",function(){f.querySelector("#mgrOut").textContent=mgrOf(e,f.dept.value)});
       f.addEventListener("click",function(ev){
       if(ev.target.closest("[data-perms]"))openPerms(e,function(){f.querySelector("#roleLine").innerHTML=roleLine()})})},
-    save:function(f){e.name=f.name.value;e.en=f.en.value;e.phone=f.phone.value;e.cphone=f.cphone.value;e.li=f.li.value.trim();e.site=f.site.value.trim();e.dept=f.dept.value;e.job=f.job.value;if(f.lead)e.lead=f.lead.checked;
+    check:function(f){var b=badPhone(f.phone.value)?f.phone:badPhone(f.cphone.value)?f.cphone:null;
+      if(b){b.focus();return "اكتب الرقم من 8 أرقام، ويجوز أن يسبقه رمز الدولة 968."}
+      b=badUrl(f.li.value)?f.li:badUrl(f.site.value)?f.site:null;if(b){b.focus();return URL_MSG}},
+    /* the department leader is kept by name in D.depts only, which the switch and the list chip both read (QA2 M-09, M-10) */
+    save:function(f){var old=e.name,n=f.name.value.trim();D.depts.forEach(function(d){if(d.lead===old)d.lead=n});
+      e.name=n;e.en=f.en.value;e.phone=f.phone.value.trim();e.cphone=f.cphone.value.trim();e.li=f.li.value.trim();e.site=f.site.value.trim();e.dept=f.dept.value;e.job=f.job.value;
+      if(f.lead){D.depts.forEach(function(d){if(d.lead===n&&(d.name!==e.dept||!f.lead.checked))d.lead=""});if(f.lead.checked)D.depts.forEach(function(d){if(d.name===e.dept)d.lead=n})}
       return "تم حفظ بيانات "+e.name+"."}}}
 };
 FORMS.sys=linkForm(SYS,"نظام جديد","تعديل نظام","صفحة «الأنظمة»");
@@ -280,7 +307,7 @@ FORMS.link=linkForm(LINKS,"رابط جديد","تعديل رابط","أسفل ص
 /* Roles and permissions: a window of its own, saved by its own button. A role switches its permissions on;
    anything changed by hand is an exception for this employee and is kept when the role changes. */
 var PERM_GROUPS=[["لوحة التحكم",[15,0,14]],["الموظفون",[1,2,3]],["محتوى البوابة",[11,12,13]],["ملفات الموظفين",[5,6,7]],["الطلبات والإقرارات",[8,9,10]],["الحسابات والأدوار",[4,16]]];
-var ROLE_HINT={"بدون دور":"لا يدخل لوحة التحكم","الموارد البشرية":"الموظفون وملفاتهم والمحتوى","الإدارة":"المتابعة واعتماد الطلبات","مدير النظام":"جميع الصلاحيات"};
+var ROLE_HINT={"بدون دور":"لا يدخل لوحة التحكم","الموارد البشرية":"الموظفون وملفاتهم والمحتوى","الإدارة":"المتابعة والتقارير فقط","مدير النظام":"جميع الصلاحيات"};
 function roleOf(e){return ROLES.indexOf(e.role)<0?"بدون دور":e.role}
 function permGranted(r,i){return r==="مدير النظام"||(r==="الموارد البشرية"&&!!PERMS[i][1])||(r==="الإدارة"&&!!PERMS[i][2])}
 function permCount(r,ov){return PERMS.filter(function(p,i){return ov&&ov[i]!=null?ov[i]:permGranted(r,i)}).length}
@@ -343,7 +370,7 @@ function openForm(kind,data){
   if(F.steps)go(1);
   f.addEventListener("input",function(ev){
     if(F.init)F.init(f);
-    if(ev.target.type==="file"){var dl=ev.target.closest(".drop");if(dl)pickedFile(dl,ev.target.files[0])}
+    if(ev.target.type==="file"){var dl=ev.target.closest(".drop"),pk=ev.target.files[0],no=pk&&badFile(ev.target,pk);if(no){ev.target.value="";pk=null;toast(no)}if(dl)pickedFile(dl,pk)}
     if(ev.target.type!=="search"&&ev.target.name!=="audonly")f.querySelector("#dirty").hidden=false;
     if(ev.target.name==="colorX")f.querySelectorAll("[name=color]").forEach(function(r){r.checked=false});
   });
@@ -356,16 +383,16 @@ function openForm(kind,data){
     if(a==="ask")box.innerHTML='<p class="err" style="width:100%">لا يمكن التراجع عن الحذف: سيبقى الموظف في القائمة «بدون حساب» وعليه التسجيل من جديد.</p><button type="button" class="btn sm r" data-acc="del">حذف الحساب</button><button type="button" class="btn sm" data-acc="back">إلغاء</button>';
     if(a==="askPurge")box.innerHTML='<p class="err" style="width:100%">لا يمكن التراجع عن الحذف: سيُحذف الموظف وحسابه وبياناته من القائمة، وعليه التسجيل من جديد إن عاد.</p><button type="button" class="btn sm r" data-acc="purge">حذف الموظف نهائيًا</button><button type="button" class="btn sm" data-acc="back">إلغاء</button>';
     if(a==="askReject"){box.innerHTML='<label class="f" style="width:100%"><span>سبب الرفض (يُرسل للموظف)</span><input class="in" name="why" aria-label="سبب الرفض"></label><button type="button" class="btn sm r" data-acc="reject">رفض التسجيل</button><button type="button" class="btn sm" data-acc="back">إلغاء</button>';f.why.focus()}
-    if(a==="approve"||a==="reject"){data.st=a==="approve"?"نشط":"مرفوض";if(D.reqs.length){D.reqs.pop();shell()}d.close();if(window.render)render();toast(a==="approve"?"تم اعتماد حساب "+data.name+".":"تم رفض تسجيل "+data.name+".")}
+    /* no rejection without a reason (QA2 H-02) */
+    if(a==="reject"&&!f.why.value.trim()){var wl=f.why.closest(".f");if(!wl.querySelector(".err"))wl.insertAdjacentHTML("beforeend",'<small class="err">اكتب سبب الرفض ليصل إلى الموظف.</small>');f.why.setAttribute("aria-invalid","true");f.why.focus();return}
+    if(a==="approve"||a==="reject"){data.st=a==="approve"?"نشط":"مرفوض";if(a==="reject")data.why=f.why.value.trim();dropReq(data.name);shell();d.close();if(window.render)render();toast(a==="approve"?"تم اعتماد حساب "+data.name+".":"تم رفض تسجيل "+data.name+".")}
     if(a==="back"){d.close();openForm(kind,data)}
     if(a==="del"){data.st="بدون حساب";data.last="—";d.close();if(window.render)render();toast("تم حذف حساب "+data.name+".")}
     if(a==="purge"){EMPS.splice(EMPS.indexOf(data),1);d.close();if(window.render)render();toast("تم حذف "+data.name+" نهائيًا.")}
     if(a==="stop"||a==="start"){data.st=a==="stop"?"موقوف":"نشط";d.close();if(window.render)render();toast(a==="stop"?"تم إيقاف حساب "+data.name+".":"تم تفعيل حساب "+data.name+".")}
   });
   /* closing with unsaved changes asks first (UX review 2026-11-25: ×, «إلغاء» and Esc used to drop the work silently) */
-  function leave(){if(f.querySelector("#dirty").hidden){d.close();return}
-    var a=dlg("ask");a.innerHTML='<h2>تجاهل التغييرات؟</h2><p>لم تُحفظ التغييرات في هذه النافذة، وسيضيع ما كتبته إن أغلقتها.</p><div class="acts"><button class="btn r" data-yes>تجاهل التغييرات</button><button class="btn" data-close>متابعة التعديل</button></div>';
-    a.querySelector("[data-yes]").onclick=function(){a.close();d.close()};a.showModal();a.querySelector("[data-close]").focus()}
+  function leave(){if(f.querySelector("#dirty").hidden){d.close();return}askDiscard(function(){d.close()})}
   d.oncancel=function(ev){ev.preventDefault();leave()};
   f.addEventListener("submit",function(ev){
     ev.preventDefault();var bad=missing(f.querySelectorAll("[data-req]"));
@@ -380,8 +407,14 @@ function openForm(kind,data){
 function dlg(cls){
   var d=$("panel");if(!d){d=document.createElement("dialog");d.id="panel";document.body.appendChild(d);
     d.addEventListener("click",function(ev){if(ev.target.closest("[data-close]"))d.close()})}
-  d.className=cls;return d;
+  d.className=cls;d.oncancel=null;return d;
 }
+/* «تجاهل التغييرات؟» in a dialog of its own, so it can sit over a drawer or over a #panel window without wiping it (QA2 L-09) */
+function askDiscard(yes){var a=$("askd");if(!a){a=document.createElement("dialog");a.id="askd";document.body.appendChild(a)}a.className="ask";
+  a.innerHTML='<h2>تجاهل التغييرات؟</h2><p>لم تُحفظ التغييرات في هذه النافذة، وسيضيع ما كتبته إن أغلقتها.</p><div class="acts"><button class="btn r" data-yes>تجاهل التغييرات</button><button class="btn" data-no>متابعة التعديل</button></div>';
+  a.querySelector("[data-yes]").onclick=function(){a.close();yes()};a.querySelector("[data-no]").onclick=function(){a.close()};a.showModal();a.querySelector("[data-no]").focus()}
+/* leaving the page while an open window has unsaved changes asks first (QA2 L-11) */
+window.addEventListener("beforeunload",function(e){var d=$("drawer");if(d&&d.open&&!d.querySelector("#dirty").hidden){e.preventDefault();e.returnValue=""}});
 /* one panel for "who has / has not" lists: document readers and news confirmations. item.sent marks the reminder as sent. */
 /* The one window for "who did it and who did not" (documents, news, training). o: title, name of the item,
    doneLabel / restLabel, done / rest (employees), item (keeps .sent). Not-yet comes first because that is who needs
@@ -407,13 +440,14 @@ function peoplePanel(o){
   }
   draw();d.showModal();
 }
-/* shortcut: both lists are cut from the sample EMPS by the stored counts, replace with DOCUMENT_READ_CONFIRMATIONS (and its news equivalent) when built in APEX */
-/* who a document is directed to and how many of them acknowledged it: one source for the library row and the «من قرأ» window
-   shortcut: the sample read/all ratio is applied to the audience; in APEX both come from the confirmations table */
-function docRead(doc){var P=audCalc(audState(doc.aud)).see.map(function(r){return r.e});return {people:P,all:P.length,done:Math.min(P.length,Math.round(P.length*doc.read/(doc.all||1)))}}
+/* who a document is directed to and which of them acknowledged it: one source for the library row, the «من قرأ» window and
+   the acknowledgements page (QA2 M-11). doc.readers is seeded in ui.js; in APEX it is DOCUMENT_READ_CONFIRMATIONS */
+function docRead(doc){var P=audCalc(audState(doc.aud)).see.map(function(r){return r.e}),rd=doc.readers||[],
+    yes=P.filter(function(e){return rd.indexOf(e.name)>-1});
+  return {people:P,all:P.length,done:yes.length,yes:yes,no:P.filter(function(e){return rd.indexOf(e.name)<0})}}
 function openReaders(doc){
-  var R=docRead(doc),n=R.done;
-  peoplePanel({title:"من قرأ المستند",name:doc.n+" · الإصدار "+doc.v,item:doc,done:R.people.slice(0,n),rest:R.people.slice(n),
+  var R=docRead(doc);
+  peoplePanel({title:"من قرأ المستند",name:doc.n+" · الإصدار "+doc.v,item:doc,done:R.yes,rest:R.no,
     restLabel:"لم يقرأوا بعد",doneLabel:"قرأوا وأقرّوا",noRest:"الجميع قرأ هذا المستند.",noDone:"لم يقرأ أحد بعد."});
 }
 /* who saw a news item, for every published item (Mohamed 2026-11-24: «مين اطلع على الخبر»). With «تأكيد الاطلاع» on,
@@ -439,7 +473,7 @@ FORMS.docv=function(d){return {title:"رفع إصدار جديد",size:"sm",save
     fld("ما الجديد في هذا الإصدار؟",txt("note","",'rows="2" '+req("اكتب ما تغيّر في هذا الإصدار")),"يظهر للموظف مع الإصدار الجديد.")+
     (d.ack?sw("reack","طلب الإقرار من جديد",true,"يُطلب من كل من وُجِّه إليه المستند أن يقرأ الإصدار الجديد ويُقرّ به."):'')+'</div>',
   save:function(f){d.hist=(d.hist||[]).concat([{v:d.v,up:d.up,note:d.note||"",file:d.file,size:d.size,pages:d.pages}]);d.v++;d.note=f.note.value.trim();d.up=TODAY;
-    var um=pdfMeta(DOCS.indexOf(d),d.v);d.file=um.file;d.size=um.size;d.pages=um.pages;var re=d.ack&&f.reack.checked;if(re)d.read=0;
+    var um=upMeta(f.file.files[0]);d.file=um.file;d.size=um.size;d.pages=um.pages;var re=d.ack&&f.reack.checked;if(re){d.read=0;d.readers=[]}
     return "تم رفع الإصدار "+d.v+" من «"+d.n+"»"+(re?"، وطُلب الإقرار به من جديد.":".")}}};
 var DEL={doc:["المستند","يُزال من مكتبة البوابة بكل إصداراته وإقرارات قراءته."],slide:["التذكير","سيُزال من رئيسية البوابة."],news:["الخبر","سيُزال من رئيسية البوابة."],sys:["النظام","سيُزال من صفحة «الأنظمة» بالبوابة."],app:["التطبيق","سيُزال من صفحة «الأنظمة» بالبوابة."],link:["الرابط","سيُزال من أسفل صفحة «الأنظمة» بالبوابة."]};
 /* buttons: data-form / data-del / data-hide / data-move = set name, data-i = index in that set; data-readers = index in DOCS, data-seen = index in NEWS */
@@ -473,11 +507,17 @@ function demoLoad(){try{var j=localStorage.getItem("sb-demo-train");if(j&&window
   TRAIN.length=0;a.forEach(function(x){TRAIN.push(x)})}}catch(e){}}
 function demoSave(){try{if(window.TRAIN)localStorage.setItem("sb-demo-train",JSON.stringify(TRAIN))}catch(e){}}
 function demoRes(n){try{return (JSON.parse(localStorage.getItem("sb-demo-train-res")||"{}"))[n]||null}catch(e){return null}}
+/* the portal keeps the answers by training name, so a rename carries them over (QA2 M-07).
+   shortcut: name as key because the portal demo reads it that way; APEX keys results by TRAINING_ID */
+function demoRename(a,b){try{var r=JSON.parse(localStorage.getItem("sb-demo-train-res")||"{}");if(a!==b&&r[a]){r[b]=r[a];delete r[a];localStorage.setItem("sb-demo-train-res",JSON.stringify(r))}}catch(e){}}
+/* another tab saved the trainings: take its list before this one writes again (QA2 M-08) */
+window.addEventListener("storage",function(e){if(e.key==="sb-demo-train"&&window.TRAIN){demoLoad();if(window.render)render()}});
 demoLoad();
 function results(p){var see=audCalc(audState(p.aud)).see,q=p.qs.length;
   return see.map(function(e,i){var fin=i<p.done,sc=fin?Math.max(0,q-[0,1,0,2,1,0][i%6]):null,ld=fin?(sc<q/2?LEAD[2]:LEAD[i%2]):"";
-    var em=e.e||e;if(em.name===DEMO_ME){var r=demoRes(p.n);return r?{e:em,sc:r.sc,ld:LEAD[1],tries:r.tries}:{e:em,sc:null,ld:"",tries:0}}
-    return {e:em,sc:sc,ld:ld,tries:fin&&i%4===3?2:fin?1:0}})}
+    /* of = how many questions the training had when this person answered (QA2 M-06) */
+    var em=e.e||e;if(em.name===DEMO_ME){var r=demoRes(p.n);return r?{e:em,sc:r.sc,of:r.of||q,ld:LEAD[1],tries:r.tries}:{e:em,sc:null,of:q,ld:"",tries:0}}
+    return {e:em,sc:sc,of:q,ld:ld,tries:fin&&i%4===3?2:fin?1:0}})}
 
 /* ---- alerts (alerts.html): one window, two steps: what is sent and how, then who gets it ---- */
 var ATPL={"تذكير بمستند":["تذكير بقراءة مستند","نذكّركم بقراءة «#» والإقرار به من مكتبة البوابة."],"تذكير بخبر":["تذكير بالاطلاع على خبر","نذكّركم بالاطلاع على خبر «#» وتأكيد الاطلاع عليه."],
@@ -516,6 +556,7 @@ function alertForm(x){
     check:function(f){
       if(!f.push.checked&&!f.wa.checked){this.checkStep=1;return "اختر طريقة إرسال واحدة على الأقل: إشعار في البوابة أو واتساب."}
       if(f.when.value===AWHEN[1]&&!f.at.value){this.checkStep=1;return "حدّد تاريخ ووقت الإرسال."}
+      if(f.when.value===AWHEN[1]&&f.at.value!==String(x.at||"").replace(" ","T")&&f.at.value.slice(0,10)<TODAY){this.checkStep=1;return "اختر موعد إرسال لم يمضِ بعد."}
       this.checkStep=2;return A.check(f)},
     save:function(f){var o=x,n=A.calc().see.length,w=f.when.value;if(isNew)ALERTS.unshift(o);
       o.kind=f.kind.value;o.ref=alertRefs(o.kind).length?f.ref.value:"";o.t=f.t.value;o.ten=f.ten.value;o.x=f.x.value;o.xen=f.xen.value;o.ch={push:f.push.checked,wa:f.wa.checked};o.aud=A.value();
@@ -566,7 +607,7 @@ FORMS.odept=function(d){var isNew=!d;d=d||{};var team=isNew?[]:inDept(d.name),NO
     two(fld("نوع القسم",sel("type",DTYPES,d.type||DTYPES[0]),"تُعرض لموظفي القسم وظائف هذا النوع."),fld("الفرع",sel("branch",BRANCHES,d.branch||BRANCHES[0]),"يتبع موظفو القسم هذا الفرع."))+
     fld("المدير المباشر",sel("lead",uniq([NONE].concat(team.filter(function(e){return e.st==="نشط"}).map(function(e){return e.name}),d.lead?[d.lead]:[])),d.lead||NONE),
       d.lead&&!team.some(function(e){return e.name===d.lead})?"المدير الحالي «"+esc(d.lead)+"» ليس من موظفي هذا القسم. يبقى كما هو ما لم تغيّره.":team.length?"يُختار من موظفي القسم النشطين، وتصله طلبات موظفيه في البوابة.":"أضف موظفين إلى القسم أولًا، ثم اختر مديرهم المباشر من بينهم.")+'</div>',
-  check:function(f){var n=f.name.value.trim();return D.depts.some(function(x){return x!==d&&x.name===n})?"يوجد قسم بهذا الاسم.":""},
+  check:function(f){var n=f.name.value.trim();return D.depts.some(function(x){return x!==d&&norm(x.name)===norm(n)})?"يوجد قسم بهذا الاسم.":""},
   save:function(f){var n=f.name.value.trim(),old=d.name;if(isNew){d={read:0,pend:0,late:0,people:0};D.depts.push(d)}
     /* shortcut: a rename follows the employees here; saved audiences that name the department are re-pointed in APEX by id */
     if(old&&old!==n)EMPS.forEach(function(e){if(e.dept===old)e.dept=n});
@@ -578,7 +619,7 @@ FORMS.obr=function(b){var isNew=!b;b=b||{};
     two(fld("المدينة",inp("city",b.city,req("اكتب المدينة"))),fld("هاتف الفرع",inp("phone",b.phone,'dir="ltr" inputmode="tel"')))+
     two(fld("العنوان بالعربي",inp("addr",b.addr,req("اكتب عنوان الفرع"))),fld("العنوان بالإنجليزي",inp("addrEn",b.addrEn,'dir="ltr"')))+
     fld("الموقع على الخريطة",inp("map",b.map,'dir="ltr" inputmode="url" placeholder="https://maps.app.goo.gl/..."'),"الصق رابط الموقع من خرائط Google. يفتحه الموظف من صفحة «الشركة» بزر «الموقع».")+'</div>',
-  check:function(f){var n=f.n.value.trim(),m=f.map.value.trim();return BRS.some(function(x){return x!==b&&x.n===n})?"يوجد فرع بهذا الاسم.":m&&!/^https?:\/\/\S+$/.test(m)?"رابط الموقع يجب أن يبدأ بـ https://":""},
+  check:function(f){var n=f.n.value.trim(),m=f.map.value.trim();return BRS.some(function(x){return x!==b&&norm(x.n)===norm(n)})?"يوجد فرع بهذا الاسم.":m&&!/^https?:\/\/\S+$/.test(m)?"رابط الموقع يجب أن يبدأ بـ https://":""},
   save:function(f){var n=f.n.value.trim(),old=b.n;if(isNew)BRS.push(b);
     if(old&&old!==n){D.depts.forEach(function(d){if(d.branch===old)d.branch=n});EMPS.forEach(function(e){if(e.branch===old)e.branch=n})}
     b.n=n;b.en=f.en.value.trim();b.city=f.city.value.trim();b.phone=f.phone.value.trim();b.addr=f.addr.value.trim();b.addrEn=f.addrEn.value.trim();b.map=f.map.value.trim();syncOrg();
@@ -586,8 +627,8 @@ FORMS.obr=function(b){var isNew=!b;b=b||{};
 FORMS.ojob=function(j){var isNew=!j;j=j||{};
   return {title:isNew?"وظيفة جديدة":"تعديل وظيفة",size:"sm",saveLabel:"حفظ الوظيفة",html:
   '<div class="fs">'+two(fld("اسم الوظيفة بالعربي",inp("n",j.n,req("اكتب اسم الوظيفة"))),fld("اسم الوظيفة بالإنجليزي",inp("en",j.en,'dir="ltr"')))+
-    fld("نوع القسم",sel("type",DTYPES,j.type||DTYPES[0]),"تظهر هذه الوظيفة لموظفي الأقسام من هذا النوع فقط.")+'</div>',
-  check:function(f){var n=f.n.value.trim();return JOBL.some(function(x){return x!==j&&x.n===n})?"توجد وظيفة بهذا الاسم.":""},
+    fld("نوع القسم",sel("type",DTYPES,j.type,"اختر نوع القسم"),"تظهر هذه الوظيفة لموظفي الأقسام من هذا النوع فقط.")+'</div>',
+  check:function(f){var n=f.n.value.trim();return JOBL.some(function(x){return x!==j&&norm(x.n)===norm(n)})?"توجد وظيفة بهذا الاسم.":""},
   save:function(f){var n=f.n.value.trim(),old=j.n;if(isNew)JOBL.push(j);
     if(old&&old!==n)EMPS.forEach(function(e){if(e.job===old)e.job=n});
     j.n=n;j.en=f.en.value.trim();j.type=f.type.value;syncOrg();

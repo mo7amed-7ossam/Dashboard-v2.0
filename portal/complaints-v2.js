@@ -50,23 +50,23 @@
       '<fieldset class="v2c-f"><legend>النوع</legend><div class="v2c-kinds">'+[["شكوى","مشكلة تحتاج إلى حل",IC.flag],["مقترح","فكرة تحسّن العمل",IC.bulb]].map(function(k){return '<label><input type="radio" name="kind" value="'+k[0]+'"'+(S.kind===k[0]?" checked":"")+'><span><i>'+k[2]+"</i><b>"+k[0]+"</b><small>"+k[1]+"</small></span></label>"}).join("")+"</div></fieldset>"+
       '<fieldset class="v2c-f"><legend>التصنيف</legend><div class="v2c-chips">'+CATS.map(function(c){return '<label><input type="radio" name="cat" value="'+c+'"'+(S.cat===c?" checked":"")+"><span>"+c+"</span></label>"}).join("")+"</div>"+
         (S.err==="cat"?'<p class="v2c-err" role="alert">اختر تصنيف الرسالة.</p>':"")+"</fieldset>"+
-      '<div class="v2c-f"><label for="v2c-x" class="v2c-lb">'+(S.kind==="مقترح"?"مقترحك":"شكواك")+'</label><textarea id="v2c-x" name="x" rows="6" maxlength="'+MAX+'" placeholder="'+(S.kind==="مقترح"?"ما الفكرة، وكيف تفيد العمل؟":"ماذا حدث، وأين، ومنذ متى؟")+'"'+(S.err==="x"?' aria-invalid="true"':"")+">"+esc(S.x)+"</textarea>"+
-        '<div class="v2c-cnt"><span>'+(S.err==="x"?'<b class="v2c-err" role="alert">اكتب '+MIN+" حرفًا على الأقل.</b>":"")+'</span><small><bdi dir="ltr">'+n+" / "+MAX+"</bdi></small></div></div>"+
+      '<div class="v2c-f"><label for="v2c-x" class="v2c-lb">'+(S.kind==="مقترح"?"مقترحك":"شكواك")+'</label><textarea id="v2c-x" name="x" rows="6" maxlength="'+MAX+'" placeholder="'+(S.kind==="مقترح"?"ما الفكرة، وكيف تفيد العمل؟":"ماذا حدث، وأين، ومنذ متى؟")+'"'+(S.err==="x"?' aria-invalid="true" aria-describedby="v2c-xe"':"")+">"+esc(S.x)+"</textarea>"+
+        '<div class="v2c-cnt"><span>'+(S.err==="x"?'<b class="v2c-err" id="v2c-xe" role="alert">اكتب '+MIN+" حرفًا على الأقل.</b>":"")+'</span><small><bdi dir="ltr">'+n+" / "+MAX+"</bdi></small></div></div>"+
       '<fieldset class="v2c-f"><legend>الإرسال</legend><div class="v2c-who">'+[["0","دون اسم","لا يعرف أحد من أرسلها، والرد يصلك بالرمز فقط.",IC.lock],["1","باسمي","يظهر اسمك للموارد البشرية، فيمكنها التواصل معك.",IC.user]].map(function(o){return '<label><input type="radio" name="who" value="'+o[0]+'"'+((S.named?"1":"0")===o[0]?" checked":"")+'><span><i>'+o[3]+"</i><b>"+o[1]+"</b><small>"+o[2]+"</small></span></label>"}).join("")+"</div></fieldset>"+
       '<div class="v2c-row"><button type="button" class="v2c-btn" data-act="send">'+IC.send+"إرسال</button>"+(S.named?"":'<span class="v2c-anon">'+IC.lock+"رسالة دون اسم</span>")+"</div></div></section>"}
 
   function steps(st){var k=STEPS.indexOf(st);return '<ol class="v2c-steps">'+STEPS.map(function(s,i){return '<li class="'+(i<k?"v2c-past":i===k?"v2c-now":"")+'"><i></i><span>'+s+"</span></li>"}).join("")+"</ol>"}
   function one(code){var m=DB[code];
     if(!m)return '<div class="v2c-miss" role="alert">لا توجد رسالة بالرمز <bdi dir="ltr">'+esc(code)+"</bdi>. تأكد من كتابته كما وصلك.</div>";
-    return '<article class="v2c-msg"><header><span class="v2c-kind v2c-k-'+(m.kind==="مقترح"?"s":"c")+'">'+m.kind+"</span><span>"+m.cat+" · "+m.at+'</span><bdi dir="ltr">'+code+"</bdi></header>"+
+    return '<article class="v2c-msg"><header><span class="v2c-kind v2c-k-'+(m.kind==="مقترح"?"s":"c")+'">'+esc(m.kind)+"</span><span>"+esc(m.cat)+" · "+esc(m.at)+'</span><bdi dir="ltr">'+esc(code)+"</bdi></header>"+
       steps(m.st)+'<p class="v2c-stx">'+STX[m.st]+"</p><blockquote>"+esc(m.x)+"</blockquote>"+
       (m.reply?'<div class="v2c-reply"><b>'+IC.reply+"رد الموارد البشرية</b><p>"+esc(m.reply)+"</p></div>":'<p class="v2c-note">لا يوجد رد بعد. سيظهر هنا عند كتابته.</p>')+"</article>"}
 
   function side(){
     var list=mine.map(function(c){var m=DB[c]||{kind:"",cat:"",st:"جديدة",at:"اليوم"};
-      return '<li><button type="button" data-act="track" data-code="'+c+'"'+(S.open===c?' aria-current="true"':"")+'><span class="v2c-kind v2c-k-'+(m.kind==="مقترح"?"s":"c")+'">'+(m.kind||"رسالة")+'</span><span class="v2c-li"><b>'+(m.cat||"—")+"</b><small>"+m.at+(m.reply?" · وصل رد":"")+'</small></span><span class="v2c-st v2c-st'+STEPS.indexOf(m.st)+'"><span class="v2c-dots" aria-hidden="true">'+STEPS.map(function(x,i){return '<i class="'+(i<STEPS.indexOf(m.st)?"ok":i===STEPS.indexOf(m.st)?(m.st==="مغلقة"?"ok":"now"):"")+'"></i>'}).join("")+"</span>"+m.st+"</span></button></li>"}).join("");
+      return '<li><button type="button" data-act="track" data-code="'+esc(c)+'"'+(S.open===c?' aria-current="true"':"")+'><span class="v2c-kind v2c-k-'+(m.kind==="مقترح"?"s":"c")+'">'+esc(m.kind||"رسالة")+'</span><span class="v2c-li"><b>'+esc(m.cat||"—")+"</b><small>"+esc(m.at)+(m.reply?" · وصل رد":"")+'</small></span><span class="v2c-st v2c-st'+STEPS.indexOf(m.st)+'"><span class="v2c-dots" aria-hidden="true">'+STEPS.map(function(x,i){return '<i class="'+(i<STEPS.indexOf(m.st)?"ok":i===STEPS.indexOf(m.st)?(m.st==="مغلقة"?"ok":"now"):"")+'"></i>'}).join("")+"</span>"+m.st+"</span></button></li>"}).join("");
     return '<div class="v2c-side"><section class="v2c-track"><span class="v2c-tk">'+IC.lock+'</span><h2>تابع رسالتك</h2><p>اكتب الرمز الذي وصلك عند الإرسال لترى حالتها ورد الموارد البشرية.</p><div id="v2c-find" class="v2c-find" role="search"><label for="v2c-code" class="v2c-vh">رمز المتابعة</label>'+
-      '<input id="v2c-code" dir="ltr" autocomplete="off" placeholder="SH-0000" value="'+(S.open||"")+'"><button type="button" class="v2c-ghost" data-act="find">'+IC.search+"عرض</button></div></section>"+
+      '<input id="v2c-code" dir="ltr" autocomplete="off" placeholder="SH-0000" value="'+esc(S.open||"")+'"><button type="button" class="v2c-ghost" data-act="find">'+IC.search+"عرض</button></div></section>"+
       (S.open?one(S.open):"")+
       '<section class="v2c-card"><h3>رسائلي <small>على هذا الجهاز</small></h3>'+(mine.length?'<ul class="v2c-mine">'+list+"</ul>":'<p class="v2c-note">لم ترسل رسائل من هذا الجهاز. الرموز التي ترسلها تُحفظ هنا لتعود إليها.</p>')+"</section></div>"}
 
@@ -103,13 +103,15 @@
     if(t.name==="kind"){S.kind=t.value;render()}else if(t.name==="cat"){S.cat=t.value;if(S.err==="cat")S.err="";render()}else if(t.name==="who"){S.named=t.value==="1";render()}});
   sec.addEventListener("input",function(e){if(e.target.id==="v2c-r"){H.draft=e.target.value;return}if(e.target.id!=="v2c-x")return;S.x=e.target.value;var c=sec.querySelector(".v2c-cnt bdi");if(c)c.textContent=S.x.trim().length+" / "+MAX});
   /* no <form> here: APEX wraps the whole page in one, and a nested form is dropped by the parser (its submit would post the APEX page) */
-  function find(){var v=sec.querySelector("#v2c-code").value.trim().toUpperCase();S.open=v||null;render()}
+  /* QA2 EXP-31: after a rebuild, focus lands on what changed instead of falling to <body> */
+  function land(sel){var el=sec.querySelector(sel);if(!el)return;if(!/^(A|BUTTON|INPUT|TEXTAREA)$/.test(el.tagName))el.setAttribute("tabindex","-1");el.focus()}
+  function find(){var v=sec.querySelector("#v2c-code").value.trim().toUpperCase();S.open=v||null;render();land(S.open?".v2c-msg,.v2c-miss":"#v2c-code")}
   sec.addEventListener("keydown",function(e){if(e.key==="Enter"&&e.target.id==="v2c-code"){e.preventDefault();find()}});
   function send(){
     S.err=!S.cat?"cat":S.x.trim().length<MIN?"x":"";
     if(S.err){render();var f=sec.querySelector(S.err==="cat"?'input[name="cat"]':"#v2c-x");if(f)f.focus();return}
     var code=newCode();DB[code]={kind:S.kind,cat:S.cat,at:"اليوم",st:"جديدة",x:S.x.trim(),named:S.named};
-    mine.unshift(code);save(code);S.sent={code:code,kind:S.kind,named:S.named};S.x="";S.cat="";S.open=null;render();
+    mine.unshift(code);save(code);S.sent={code:code,kind:S.kind,named:S.named};S.x="";S.cat="";S.open=null;render();land(".v2c-done h2");
     sec.scrollIntoView({block:"start",behavior:"smooth"})}
   sec.addEventListener("click",function(e){var b=e.target.closest("[data-act]");if(!b)return;var a=b.dataset.act;
     if(a==="htab"){H.tab=b.dataset.v;render();sec.querySelector('[data-act=htab][data-v="'+H.tab+'"]').focus();return}
@@ -122,8 +124,8 @@
       if(r)mm.reply=r;if(mm.st==="جديدة")mm.st="قيد المراجعة";if(a==="hclose")mm.st="مغلقة";H.err="";H.draft=mm.reply||"";save(H.sel);render();
       var t=sec.querySelector(".v2c-idet");if(t){t.setAttribute("tabindex","-1");t.focus()}return}
     if(a==="send")send();else if(a==="find")find();
-    else if(a==="again"){S.sent=null;render()}
-    else if(a==="track"){S.open=b.dataset.code;render();var m=sec.querySelector(".v2c-msg");if(m&&innerWidth<1000)m.scrollIntoView({block:"start",behavior:"smooth"})}
+    else if(a==="again"){S.sent=null;render();land('input[name="kind"]:checked')}
+    else if(a==="track"){S.open=b.dataset.code;render();land(".v2c-msg");var m=sec.querySelector(".v2c-msg");if(m&&innerWidth<1000)m.scrollIntoView({block:"start",behavior:"smooth"})}
     else if(a==="copy"){var t=S.sent&&S.sent.code;try{navigator.clipboard.writeText(t)}catch(x){}b.innerHTML=IC.ok+"نُسخ الرمز"}});
   console.assert(STEPS.indexOf("مغلقة")===2&&/^SH-\d{4}$/.test(newCode()));
 })();

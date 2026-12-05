@@ -61,11 +61,15 @@ var COMPL=[
    Read state is kept per browser in localStorage "sb-read"; the first three start unread. */
 var NOTES=[
   {id:"n8",ic:"cap",tone:"bad",t:"ينتهي موعد تدريب «منتجات مطابخ OPPEIN 2026» بعد 4 أيام",x:"لم يُجب عن أسئلته نصف الموجَّه لهم.",at:"اليوم 08:50",go:"training.html"},
-  {id:"n7",ic:"users",t:"سجّل سالم الحارثي حسابًا جديدًا",x:"العمليات، فرع صلالة. بانتظار اعتمادك.",at:"اليوم 08:41",go:"employees.html"},
-  {id:"n6",ic:"doc",t:"طلب سلفة جديد من عمر صادق",x:"50 ر.ع على قسط واحد. بانتظار قرارك.",at:"أمس 15:40",go:"requests.html"},
-  {id:"n5",ic:"users",t:"سجّلت ريم البلوشي حسابًا جديدًا",x:"التسويق، المكتب الرئيسي. بانتظار اعتمادك.",at:"أمس 16:05",go:"employees.html"},
-  {id:"n4",ic:"clock",tone:"bad",t:"8 إقرارات قراءة تجاوزت آخر موعد لها",x:"أكثرها في العمليات والعذيبة.",at:"أمس 09:00",go:"acks.html",read:1},
-  {id:"n3",ic:"check",tone:"ok",t:"اكتملت إقرارات الموارد البشرية",x:"16 من 16 قرأوا المستندات المطلوبة.",at:"2026-11-20",go:"acks.html",read:1},
+  {id:"n7",ic:"users",t:"سجّل سالم الحارثي حسابًا جديدًا",x:"العمليات، فرع صلالة. بانتظار اعتمادك.",at:"اليوم 08:41",go:"employees.html",live:function(){return D.reqs.some(function(r){return r.name==="سالم الحارثي"})}},
+  {id:"n6",ic:"doc",t:"طلب سلفة جديد من عمر صادق",x:"50 ر.ع على قسط واحد. بانتظار قرارك.",at:"أمس 15:40",go:"requests.html",live:function(){return REQS.some(function(r){return r.no==="REQ-1047"&&r.st==="قيد الإجراء"&&!r.hr})}},
+  {id:"n5",ic:"users",t:"سجّلت ريم البلوشي حسابًا جديدًا",x:"التسويق، المكتب الرئيسي. بانتظار اعتمادك.",at:"أمس 16:05",go:"employees.html",live:function(){return D.reqs.some(function(r){return r.name==="ريم البلوشي"})}},
+  /* counts come from the acknowledgements themselves (QA2 L-13), worked out when the bell is drawn */
+  {id:"n4",ic:"clock",tone:"bad",at:"أمس 09:00",go:"acks.html",read:1,live:function(){var l=ACKS.reduce(function(n,a){return n+a.late},0);if(!l)return false;
+    var top=D.depts.filter(function(d){return d.late}).sort(function(a,b){return b.late-a.late}).slice(0,2).map(function(d){return d.name});
+    this.t=pl(l,"إقرار قراءة واحد تجاوز آخر موعد له","إقرارا قراءة تجاوزا آخر موعد لهما","إقرارات قراءة تجاوزت آخر موعد لها","إقرارًا تجاوزت آخر موعد لها");this.x=(top.length>1?"أكثرها في "+top.join(" و"):"كلها في "+top[0])+".";return true}},
+  {id:"n3",ic:"check",tone:"ok",t:"اكتملت إقرارات الموارد البشرية",at:"2026-11-20",go:"acks.html",read:1,live:function(){var d=D.depts.filter(function(x){return x.name==="الموارد البشرية"})[0];if(!d||d.pend||!d.read)return false;
+    this.x=d.read+" من "+d.read+" إقرارات مطلوبة قُرئت.";return true}},
   {id:"n2",ic:"bell",t:"نُشر خبر «إجازة اليوم الوطني العماني»",x:"يظهر لجميع الموظفين ويتطلب تأكيد الاطلاع.",at:"2026-11-12",go:"news.html",read:1}
 ];
 function noteRead(){var r={};try{r=JSON.parse(localStorage.getItem("sb-read")||"{}")}catch(e){}NOTES.forEach(function(n){if(n.read&&r[n.id]==null)r[n.id]=1});return r}
@@ -85,6 +89,8 @@ var HONOR={
 };
 /* the only decision taken in this dashboard: HR on an advance the team leader already approved (Mohamed, 2026-11-23) */
 function hrQueue(){return REQS.filter(function(r){return r.type==="سلفة"&&r.st==="قيد الإجراء"&&!r.hr}).length}
+/* a registration decided anywhere leaves the waiting list by name, not by position (QA2 H-01) */
+function dropReq(name){D.reqs=D.reqs.filter(function(r){return r.name!==name})}
 var EMPS=[
   {name:"محمد حسام",mail:"mohamed.hegazy@sindbad.om",no:142,dept:"التسويق",job:"مطور ويب",branch:"المكتب الرئيسي",role:"مدير النظام",st:"نشط",last:"2026-11-22 09:58"},
   {name:"مصطفى علاء",mail:"info@sindbad.om",no:21,dept:"التسويق",job:"مدير التسويق",branch:"المكتب الرئيسي",role:"مدير النظام",st:"نشط",last:"2026-11-15 18:01"},
@@ -182,17 +188,25 @@ var DOCS=[
 /* sample version history for the mockup */
 var VNOTES=["أول إصدار.","تحديث سياسة الحضور والانصراف.","إضافة قسم البوابة الداخلية وتعديل أرقام التواصل.","مراجعة سنوية."];
 function pdfMeta(k,v){return {file:"sindbad-doc-"+(k+1)+"-v"+v+".pdf",size:((k*37+v*53)%40/10+0.6).toFixed(1)+" MB",pages:(k*7+v*5)%28+4}}
-function pdfChip(m){return '<span class="pdfrow"><span class="pdf" aria-hidden="true">PDF</span><span><span class="ltr">'+esc(m.file)+'</span><small>'+m.size.replace(" MB"," ميغابايت")+' · '+m.pages+' صفحة</small></span></span>'}
+/* a real upload has no page count until the server reads it, so the pages part is left out then */
+function pgTxt(p){return p?' · '+p+' صفحة':''}
+function pdfChip(m){return '<span class="pdfrow"><span class="pdf" aria-hidden="true">PDF</span><span><span class="ltr">'+esc(m.file)+'</span><small>'+m.size.replace(" MB"," ميغابايت")+pgTxt(m.pages)+'</small></span></span>'}
 DOCS.forEach(function(d,k){d.note=VNOTES[Math.min(d.v,VNOTES.length)-1];var m=pdfMeta(k,d.v);d.file=m.file;d.size=m.size;d.pages=m.pages;d.hist=[];
   for(var i=1;i<d.v;i++){var h=pdfMeta(k,i);d.hist.push({v:i,up:"2026-0"+(5+i)+"-1"+i,note:VNOTES[i-1],file:h.file,size:h.size,pages:h.pages})}});
 (function(){var all=DOCS.filter(function(d){return d.ack}).length;
   actives().forEach(function(e){var s=ACK_SEED[e.name]||[0,0];ACKS.push({name:e.name,dept:e.dept,done:Math.min(s[0],all),all:all,late:s[1],rem:s[2]||""})});
   D.depts.forEach(function(d){var A=ACKS.filter(function(a){return a.dept===d.name});
     d.read=A.reduce(function(n,a){return n+a.done},0);d.pend=A.reduce(function(n,a){return n+a.all-a.done},0);
-    d.late=A.reduce(function(n,a){return n+a.late},0);d.people=A.filter(function(a){return a.all>a.done}).length})})();
+    d.late=A.reduce(function(n,a){return n+a.late},0);d.people=A.filter(function(a){return a.all>a.done}).length});
+  /* who read each document, seeded once from the same sample (QA2 M-11): the library and the acknowledgements count the same people.
+     shortcut: a document read by the first n of its list; in APEX both read DOCUMENT_READ_CONFIRMATIONS */
+  DOCS.filter(function(d){return d.ack}).forEach(function(d,k){d.readers=ACKS.filter(function(a){return a.done>k}).map(function(a){return a.name})})})();
 /* Arabic number agreement: 1 one, 2 two (the caller's case), 3–10 many (plural), 11+ sing (accusative singular) */
 function pl(n,one,two,many,sing){return n===0?"لا "+many:n===1?one:n===2?two:n+" "+(n%100>=3&&n%100<=10?many:sing||many)}
 function nEmp(n){return pl(n,"موظف واحد","موظفَين","موظفين","موظفًا")}
+/* one spelling for search and duplicate checks (QA2 L-03, L-07): hamza forms, taa marbuta, diacritics, tatweel, case, spaces */
+function norm(s){return String(s==null?"":s).replace(/[ً-ٰٟـ]/g,"").replace(/[أإآ]/g,"ا").replace(/ة/g,"ه").replace(/ى/g,"ي").toLowerCase().replace(/\s+/g," ").trim()}
+console.assert(norm(" أحمَد  ") ===norm("احمد")&&norm("MOHAMED")==="mohamed"&&norm("البشريـة")===norm("البشريه"));
 function totals(){
   var t={read:0,pend:0,late:0,people:0};
   D.depts.forEach(function(d){t.read+=d.read;t.pend+=d.pend;t.late+=d.late;if(!d.sent)t.people+=d.people});
@@ -217,7 +231,7 @@ function shell(){
   function sideLink(p){return '<a href="'+p[0]+'" title="'+p[1]+'"'+(p[0]===here?' aria-current="page"':'')+'><em>'+ic(p[3],18)+'</em><span>'+p[1]+'</span>'+(count(p[0])?'<i>'+count(p[0])+'</i>':'')+'</a>'}
   var all=NAV.reduce(function(a,g){return a.concat(g.items||[g])},[]),title=(all.filter(function(p){return p[0]===here})[0]||all[0])[1],total=all.reduce(function(t,p){return t+count(p[0])},0);
   var grp=NAV.filter(function(g){return g.items&&g.items.some(function(p){return p[0]===here})})[0];
-  var rd=noteRead(),unread=NOTES.filter(function(n){return !rd[n.id]}).length;
+  var NL=NOTES.filter(function(n){return !n.live||n.live()}),rd=noteRead(),unread=NL.filter(function(n){return !rd[n.id]}).length;
   $("top").className="top";
   $("top").innerHTML='<a class="pill brand" href="index.html" aria-label="السندباد — نظرة عامة"><span class="logo"></span></a>'+
     '<button class="pill navbtn" type="button" data-navsheet>'+ic("list",18)+'<span>'+title+'</span>'+(total?'<b>'+total+'</b>':'')+CHEV+'</button>'+
@@ -226,7 +240,7 @@ function shell(){
     '<button class="pill tool" id="themeBtn" type="button"></button>'+
     '<div class="pop-w"><button class="pill tool" type="button" data-pop="bellPop" aria-label="التنبيهات'+(unread?"، "+unread+" غير مقروءة":"")+'" title="التنبيهات">'+ic("bell")+(unread?'<i class="dot n">'+unread+'</i>':'')+'</button>'+
       '<div class="pop bell" id="bellPop" hidden><header><h3>التنبيهات</h3>'+(unread?'<span class="unc"><span class="n">'+unread+'</span> غير مقروءة</span><button type="button" class="lnk" data-readall>تعليم الكل كمقروء</button>':'<span class="unc">كلها مقروءة</span>')+'</header>'+
-      '<div class="nlist">'+NOTES.map(function(n){var u=!rd[n.id];return '<a class="al'+(u?' un':'')+(n.tone?' '+n.tone:'')+'" href="'+n.go+'" data-note="'+n.id+'"><em>'+ic(n.ic,17)+'</em><span><b>'+n.t+'</b><small>'+n.x+'</small><time>'+n.at+'</time></span>'+(u?'<i class="und" title="غير مقروء"></i>':'')+'</a>'}).join("")+'</div></div></div>'+
+      '<div class="nlist">'+NL.map(function(n){var u=!rd[n.id];return '<a class="al'+(u?' un':'')+(n.tone?' '+n.tone:'')+'" href="'+n.go+'" data-note="'+n.id+'"><em>'+ic(n.ic,17)+'</em><span><b>'+n.t+'</b><small>'+n.x+'</small><time>'+n.at+'</time></span>'+(u?'<i class="und" title="غير مقروء"></i>':'')+'</a>'}).join("")+'</div></div></div>'+
     '<div class="pop-w"><button class="pill user" type="button" data-pop="userPop" aria-label="حسابي"><span class="av" aria-hidden="true">م</span><div><b>محمد حسام</b><small>مدير النظام</small></div></button>'+
       '<div class="pop" id="userPop" hidden><b>محمد حسام</b><div class="m">'+ltr("mohamed.hegazy@sindbad.om")+'</div><div class="menu"><a href="portal/">عرض البوابة <span class="m">نسخة العرض</span></a><button type="button" id="themeItem">الوضع الداكن</button><button type="button" data-mock="تسجيل الخروج من لوحة التحكم">تسجيل الخروج</button></div></div></div>';
   /* Side navigation, fifth pass (checked in Mohamed's own Chrome, 1536x826 at 125%): the icon rail was cut off at the
@@ -264,7 +278,7 @@ function shell(){
   /* opening a notification marks it read; "mark all" keeps the menu open so the change is seen */
   $("bellPop").addEventListener("click",function(e){
     var n=e.target.closest("[data-note]");if(n)markRead([n.dataset.note]);
-    if(e.target.closest("[data-readall]")){markRead(NOTES.map(function(x){return x.id}));shell();$("bellPop").hidden=false}});
+    if(e.target.closest("[data-readall]")){markRead(NL.map(function(x){return x.id}));shell();$("bellPop").hidden=false}});
   setTheme(document.documentElement.getAttribute("data-theme")==="dark");
   $("themeBtn").addEventListener("click",function(){setTheme(document.documentElement.getAttribute("data-theme")!=="dark")});
   $("themeItem").addEventListener("click",function(){setTheme(document.documentElement.getAttribute("data-theme")!=="dark")});

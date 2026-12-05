@@ -39,11 +39,11 @@
     <p class="note" id="count"></p>
   </section>
 </div>
-<script src="ui.js?v=1205111206"></script>
-<script src="forms.js?v=1205111238"></script>
+<script src="ui.js?v=1205122947"></script>
+<script src="forms.js?v=1205122947"></script>
 <script>
 var KIND=[["docs","المستندات"],["news","الأخبار"],["tr","التدريب"],["prof","الملف الشخصي"]],tab="all",sel={},open={},SENT={};
-function plural(n,one,two,many){return n===1?one:n===2?two:n+" "+many}
+function plural(n,one,two,many,sing){return pl(n,one,two,many,sing)}
 function has(x,k){return k==="docs"?x.docs:k==="news"?x.news.length:k==="tr"?x.tr.length+x.redo.length:x.prof.length}
 function remOf(x){return SENT[x.name]||x.rem||""}
 function can(x){return !remOf(x)}
@@ -59,11 +59,11 @@ document.addEventListener("input",function(e){var t=e.target;
   if(t.id==="all"){sel={};if(t.checked)vis(remList()).filter(can).forEach(function(x){sel[x.name]=1});render()}
   if(t.dataset.pick){if(t.checked)sel[t.dataset.pick]=1;else delete sel[t.dataset.pick];render()}});
 function kinds(x){var o=[];
-  if(x.docs)o.push('<span class="chip s">'+plural(x.docs,"مستند لم يُقرأ","مستندان لم يُقرآ","مستندات لم تُقرأ")+'</span>'+(x.late?'<span class="chip bad">'+plural(x.late,"متأخر","متأخران","متأخرة")+'</span>':''));
-  if(x.news.length)o.push('<span class="chip s">'+plural(x.news.length,"خبر لم يؤكَّد","خبران لم يؤكَّدا","أخبار لم تؤكَّد")+'</span>');
-  if(x.tr.length)o.push('<span class="chip s">'+plural(x.tr.length,"تدريب لم يُنجز","تدريبان لم يُنجزا","تدريبات لم تُنجز")+'</span>'+(x.tr.some(function(t){return t.over})?'<span class="chip bad">انتهى الموعد</span>':''));
+  if(x.docs)o.push('<span class="chip s">'+plural(x.docs,"مستند لم يُقرأ","مستندان لم يُقرآ","مستندات لم تُقرأ","مستندًا لم يُقرأ")+'</span>'+(x.late?'<span class="chip bad">'+plural(x.late,"متأخر","متأخران","متأخرة","متأخرًا")+'</span>':''));
+  if(x.news.length)o.push('<span class="chip s">'+plural(x.news.length,"خبر لم يؤكَّد","خبران لم يؤكَّدا","أخبار لم تؤكَّد","خبرًا لم يؤكَّد")+'</span>');
+  if(x.tr.length)o.push('<span class="chip s">'+plural(x.tr.length,"تدريب لم يُنجز","تدريبان لم يُنجزا","تدريبات لم تُنجز","تدريبًا لم يُنجز")+'</span>'+(x.tr.some(function(t){return t.over})?'<span class="chip bad">انتهى الموعد</span>':''));
   if(x.redo.length)o.push('<span class="chip">إعادة اختبار مطلوبة</span>');
-  if(x.prof.length)o.push('<span class="chip s">ملف شخصي ينقصه '+plural(x.prof.length,"بند","بندان","بنود")+'</span>');
+  if(x.prof.length)o.push('<span class="chip s">ملف شخصي ينقصه '+plural(x.prof.length,"بند","بندان","بنود","بندًا")+'</span>');
   return '<div class="kinds">'+o.join("")+'</div>'}
 function detail(x){var r=[];
   if(x.docs)r.push(['مستندات لم يقرأها',x.docs+' من المطلوب'+(x.late?' · <span class="bad">'+x.late+' تجاوزت آخر موعد</span>':'')+' · <a href="acks.html">التفاصيل في إقرارات القراءة</a>']);
@@ -80,7 +80,9 @@ function render(){
     ["","doc","ملفات شخصية ناقصة",n("prof"),"موظفون ينقص ملفهم بنود"]].map(function(k){
     return '<div class="tile '+k[0]+'"><header><span>'+k[2]+'</span><span class="ico">'+ic(k[1],18)+'</span></header><div class="big">'+k[3]+'</div><footer>'+k[4]+'</footer></div>'}).join("");
   $("tabs").innerHTML='<button data-tab="all" aria-pressed="'+(tab==="all")+'">الكل<b>'+L.length+'</b></button>'+KIND.map(function(k){return '<button data-tab="'+k[0]+'" aria-pressed="'+(tab===k[0])+'">'+k[1]+'<b>'+n(k[0])+'</b></button>'}).join("");
-  var list=vis(L),ns=Object.keys(sel).length,cn=list.filter(can).length;
+  /* only rows on screen stay selected, so a send never reaches hidden people (QA2 M-01) */
+  var list=vis(L);Object.keys(sel).forEach(function(k){if(!list.some(function(x){return x.name===k}))delete sel[k]});
+  var ns=Object.keys(sel).length,cn=list.filter(can).length;
   $("all").checked=cn>0&&ns===cn;$("all").disabled=!cn;
   $("send").disabled=!ns;$("send").textContent=ns?"إرسال تذكير للمحددين ("+ns+")":"إرسال تذكير للمحددين";
   $("rows").innerHTML=list.length?list.map(function(x){var rm=remOf(x),nm=esc(x.name);

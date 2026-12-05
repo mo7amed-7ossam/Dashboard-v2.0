@@ -10,6 +10,9 @@
   /* the company Dashboard is for HR and management only (role-v2.js); no portal role in the mockup is one, so it never shows here.
      APEX: the card's region query filters it by the user's role (hiding is not security) */
   if(!/^(hr|mgmt)$/.test(window.SB_ROLE))[].forEach.call(grid.querySelectorAll(":scope>a"),function(c){if(c.querySelector("h3").textContent.trim()==="Dashboard")c.remove()});
+  /* QA2 item 19: the note's sentence about Dashboard goes with the card (shown to HR and management only, role-v2.js css) */
+  [].forEach.call(document.querySelectorAll("p>span"),function(s){var t=s.textContent,i=t.indexOf(" Dashboard هو");if(i<0)return;
+    s.textContent=t.slice(0,i);var d=document.createElement("span");d.setAttribute("data-sb-dashboard","");d.textContent=t.slice(i);s.appendChild(d)});
   var cards=[].slice.call(grid.querySelectorAll(":scope>a"));
   function name(c){return c.querySelector("h3").textContent.trim()}
   /* what the home tile needs from a card */

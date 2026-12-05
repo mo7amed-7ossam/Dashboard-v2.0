@@ -64,7 +64,7 @@
   /* Mohamed 2026-12-05: the employee never sees the test size, and the score only after the manager approves */
   function redoNote(t){var m=t.me;return m.redo&&!m.sent?'<div role="status" style="display:grid;gap:4px;padding:12px 16px;border-radius:14px;text-align:start;background:color-mix(in srgb,#C98A12 13%,transparent)">'+
     '<b style="font-weight:500;font-size:14.5px;color:#C98A12">طلب مديرك المباشر إعادة الاختبار</b>'+(m.redo.note?'<span style="font-size:14px">«'+esc(m.redo.note)+"»</span>":"")+
-    '<span style="font-size:13px;'+muted+'">راجع المواد عند الحاجة، ثم ابدأ الاختبار من جديد بأسئلة مختارة عشوائيًا. تُحفظ محاولتك السابقة.</span></div>':""}
+    '<span style="font-size:13px;'+muted+'">راجع المواد عند الحاجة، ثم ابدأ الاختبار من جديد بأسئلة مختارة عشوائيًا.</span></div>':""}
   function sentTxt(t){return t.me.ap?"نتيجتك: "+t.me.sent[0]+" من "+t.me.sent[1]:"أرسلت إجاباتك · بانتظار الاعتماد"}
   function TN(t){return Math.min(5,t.qs.length)} /* shortcut: the test is 5 questions (or the whole bank if smaller); the dashboard should set it per training */
   function draw(t){var m=t.me;if(!m.draw){var a=t.qs.map(function(q,i){return i});for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),x=a[i];a[i]=a[j];a[j]=x}m.draw=a.slice(0,TN(t))}return m.draw}
@@ -114,6 +114,15 @@
   LIVE.forEach(function(t){var r=resAll()[t.n];t.me.acc=0;t.me.t0=null;t.me.cur=0;if(r){t.me.leaves=r.leaves||0;t.me.ans=r.ans||{};t.me.ap=r.st==="معتمد";t.me.draw=r.draw||Object.keys(r.ans||{}).map(Number);t.me.time=r.sec||0;t.me.at=r.at;t.me.seen=t.mats.map(function(m,i){return i});
     /* Mohamed 2026-12-05: «خلّي طلب الإعادة يظهر عند الموظف» — the leader asked for a retake: the test opens again with a new draw */
     if(r.st==="إعادة الاختبار"){t.me.redo={note:r.note||""};t.me.sent=null;t.me.ans={};t.me.draw=null;t.me.ap=false}}});
+  /* QA2 EXP-11: a reload continues the same attempt: the same draw, answers, leaves, clock and step. A reload during the test
+     counts as one leave (the page was left). shortcut: browser storage stands in for the server's attempt row. */
+  var RUN="sb-v2-train-run";
+  function saveRun(){try{var o={};LIVE.forEach(function(t){var m=t.me;if(m.sent||!(m.draw||m.acc||m.t0))return;
+      o[t.n]={tries:m.tries||0,draw:m.draw||null,ans:m.ans,leaves:m.leaves||0,testOk:!!m.testOk,cur:m.cur,seen:m.seen,acc:elapsed(m),run:!!m.t0,at:Date.now()}});
+    localStorage.setItem(RUN,JSON.stringify(o))}catch(e){}}
+  try{var RS=JSON.parse(localStorage.getItem(RUN)||"{}");LIVE.forEach(function(t){var s=RS[t.n],m=t.me;
+    if(!s||m.sent||s.tries!==(m.tries||0)||(s.draw&&!s.draw.every(function(j){return t.qs[j]})))return; /* an attempt that no longer fits (sent, retaken, bank changed) is dropped */
+    m.draw=s.draw;m.ans=s.ans||{};m.leaves=s.leaves||0;m.testOk=!!s.testOk;m.cur=s.cur||0;m.seen=s.seen||m.seen;m.acc=(s.acc||0)+(s.run?Date.now()-s.at:0)})}catch(e){}
   function here2(){var H=here(),v=/[#&]v=([sr])/.exec(location.hash);H.v=v?v[1]:null;return H}
   function go2(k,t,v){var h=[k?"k="+encodeURIComponent(k):"",t?"t="+encodeURIComponent(t):"",v?"v="+v:""].filter(Boolean).join("&");if(location.hash.slice(1)===h)return render(1);location.hash=h;if(!h)render(1)}
   function clock(ms){var s=Math.round(ms/1000),m=Math.floor(s/60);return (m<10?"0":"")+m+":"+(s%60<10?"0":"")+s%60}
@@ -162,8 +171,10 @@
   function ackBox(t,i){var x=t.mats[i];if(!x.imp)return "";var ok=t.me.seen.indexOf(i)>=0;
     return ok?'<p class="sb-note" style="margin:14px 0 0"><span>أقررت بقراءة هذا الملف برمز التحقق.</span></p>':
       '<div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-top:14px;padding:14px 16px;border-radius:14px;background:color-mix(in srgb,#C98A12 12%,transparent)"><span style="display:grid;gap:2px"><b style="font-weight:500;font-size:14.5px">ملف مهم</b><span style="font-size:13.5px">لا يُحتسب مقروءًا حتى تقر بقراءته برمز يصلك على واتساب.</span></span><button type="button" class="sb-btn" data-otp="ack">أقر بالقراءة</button><p class="sb-err" data-ackerr role="alert" style="flex-basis:100%;margin:0"></p></div>'}
-  function testGate(t,i){return '<div style="display:grid;justify-items:center;gap:12px;padding:26px 10px;text-align:center"><span style="color:#0A8BA0">'+SV(QI,40)+'</span><h3 style="margin:0;font-family:Alexandria,sans-serif;font-weight:400;font-size:22px">طلب الاختبار</h3>'+
-      '<p style="margin:0;font-size:14px;'+muted+'">اختبار بأسئلة تُختار عشوائيًا من محتوى التدريب. يصلك رمز تحقق على واتساب لتبدأ.</p><button type="button" class="sb-btn sb-btn-l" data-otp="test">اطلب الاختبار</button>'+(i?'<button type="button" class="sb-btn sb-ghost sb-btn-s" data-prev>السابق</button>':"")+"</div>"}
+  /* Mohamed 2026-12-05 (QA2 EXP-43): every material first (opened; an important PDF acknowledged), then the test */
+  function matsAll(t){return t.mats.every(function(x,i){return t.me.seen.indexOf(i)>=0})}
+  function testGate(t,i){var ok=matsAll(t);return '<div style="display:grid;justify-items:center;gap:12px;padding:26px 10px;text-align:center"><span style="color:#0A8BA0">'+SV(QI,40)+'</span><h3 style="margin:0;font-family:Alexandria,sans-serif;font-weight:400;font-size:22px">طلب الاختبار</h3>'+
+      '<p style="margin:0;font-size:14px;'+muted+'">اختبار بأسئلة تُختار عشوائيًا من محتوى التدريب. يصلك رمز تحقق على واتساب لتبدأ.</p><button type="button" class="sb-btn sb-btn-l" data-otp="test"'+(ok?"":' disabled aria-describedby="tg-h"')+'>اطلب الاختبار</button>'+(ok?"":'<p id="tg-h" style="margin:0;font-size:13.5px;color:#C98A12">أكمل المواد أولًا لتتمكن من طلب الاختبار.</p>')+(i?'<button type="button" class="sb-btn sb-ghost sb-btn-s" data-prev>السابق</button>':"")+"</div>"}
   function otp(title,text,ok,done){var g=document.createElement("dialog");g.className="sb-dlg";g.style.width="min(460px,calc(100vw - 32px))";g.setAttribute("aria-labelledby","otp-h");
     g.innerHTML='<header><h2 id="otp-h">'+esc(title)+'</h2><button type="button" class="sb-icon" data-x aria-label="إغلاق">'+SV('<path d="M6 6l12 12M18 6 6 18"/>',18)+"</button></header>"+
       '<p style="margin:0 0 12px;font-size:14px">'+text+'</p><p style="margin:0 0 10px;font-size:13px;'+muted+'" aria-live="polite">أرسلنا الرمز إلى واتساب <bdi dir="ltr">+968 •••• 7722</bdi></p>'+
@@ -179,10 +190,13 @@
     '<span style="display:inline-flex;align-items:center;gap:8px;font-weight:600;color:var(--sb-bad)"><span style="width:9px;height:9px;border-radius:50%;background:var(--sb-bad)"></span>الاختبار تحت المراقبة</span>'+
     '<span style="'+muted+'">مغادرة الصفحة أو فتح نافذة أخرى تُسجَّل، والنسخ غير متاح.</span><b style="margin-inline-start:auto;font-weight:500">مرات المغادرة: <span data-leaves>'+n+"</span></b></div>"}
   function watching(){var H=here2();return WATCH&&H.v==="s"&&WATCH.n===H.t&&WATCH.me.testOk&&!WATCH.me.sent&&steps(WATCH)[WATCH.me.cur]&&steps(WATCH)[WATCH.me.cur].k==="test"}
-  document.addEventListener("visibilitychange",function(){if(document.hidden&&watching()){WATCH.me.leaves=(WATCH.me.leaves||0)+1;var l=document.querySelector("[data-leaves]");if(l)l.textContent=WATCH.me.leaves}
-    else if(!document.hidden&&watching())toast("سُجّلت مغادرتك لصفحة الاختبار ("+WATCH.me.leaves+").")});
+  var AWAY=false;
+  function away(){if(AWAY||!watching())return;AWAY=true;WATCH.me.leaves=(WATCH.me.leaves||0)+1;var l=document.querySelector("[data-leaves]");if(l)l.textContent=WATCH.me.leaves;saveRun()}
+  function back(){if(!AWAY)return;AWAY=false;if(watching())toast("سُجّلت مغادرتك لصفحة الاختبار ("+WATCH.me.leaves+").")}
+  document.addEventListener("visibilitychange",function(){if(document.hidden)away();else back()});
+  window.addEventListener("blur",away);window.addEventListener("focus",back);
   ["copy","cut","contextmenu"].forEach(function(ev){document.addEventListener(ev,function(e){if(watching()&&e.target.closest&&e.target.closest('[data-sb="training"]')){e.preventDefault()}})});
-  function toast(msg){var d=document.createElement("div");d.setAttribute("role","alert");d.textContent=msg;d.style.cssText="position:fixed;inset-inline:16px;bottom:24px;margin:auto;max-width:440px;z-index:99;padding:12px 16px;border-radius:14px;text-align:center;font-size:14px;color:#fff;background:#B23A3A";document.body.appendChild(d);setTimeout(function(){d.remove()},3500)}
+  function toast(msg,ok){var d=document.createElement("div");d.setAttribute("role",ok?"status":"alert");d.textContent=msg;d.style.cssText="position:fixed;inset-inline:16px;bottom:24px;margin:auto;max-width:440px;z-index:99;padding:12px 16px;border-radius:14px;text-align:center;font-size:14px;color:#fff;background:"+(ok?"#08343B":"#B23A3A");document.body.appendChild(d);setTimeout(function(){d.remove()},3500)}
   function sessionStep(t){var m=t.me,st=steps(t),N=st.length+1,i=Math.min(m.cur,N-1),s=st[i];if(!m.t0)m.t0=Date.now();
     var rail='<ol style="list-style:none;margin:0;padding:0;display:grid;gap:2px">'+st.map(function(x,j){var ok=stepDone(t,x),on=j===i,lbl=x.k==="mat"?t.mats[x.i].t:"الاختبار";
         return '<li><button type="button" data-cur="'+j+'" style="display:grid;grid-template-columns:24px minmax(0,1fr);align-items:center;gap:10px;width:100%;padding:9px 8px;border:0;border-radius:10px;background:'+(on?"color-mix(in srgb,var(--sb-link) 12%,transparent)":"none")+';color:inherit;font:inherit;text-align:start;cursor:pointer">'+
@@ -199,7 +213,7 @@
       main='<small style="font-size:12.5px;color:'+(vid?"#7B61C9":"#C4503E")+'">'+(vid?"فيديو":"ملف PDF")+" · "+esc(t.cats[s.g])+'</small><h3 style="margin:2px 0 14px;font-size:19px;font-weight:500">'+esc(x.t)+"</h3>"+
         (vid?'<video controls playsinline src="'+VID+'" poster="'+IMG+x.cv+'" style="display:block;width:100%;aspect-ratio:16/9;border-radius:16px;background:#000"></video>':'<iframe src="'+PDF+'#view=FitH" title="'+esc(x.t)+'" style="display:block;width:100%;height:min(62vh,560px);border:1px solid var(--sb-line);border-radius:14px;background:#fff"></iframe>')+
         ackBox(t,s.i)+'<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:16px">'+(i?'<button type="button" class="sb-btn sb-ghost" data-prev>السابق</button>':"<span></span>")+next+"</div>"}
-    else if(!m.testOk){main=testGate(t,i)}
+    else if(!m.testOk||!matsAll(t)){main=testGate(t,i)}
     else{var qs=TQ(t);
       main=proctorBar(t)+'<small style="font-size:12.5px;color:#0A8BA0">الاختبار · أسئلة مختارة عشوائيًا</small><h3 style="margin:2px 0 16px;font-size:19px;font-weight:500">أجب عن الأسئلة التالية'+"</h3>"+qs.map(function(x,n){var q=x[0],j=x[1];
           return '<fieldset class="sb-field" style="margin:0 0 18px"><legend style="margin-bottom:10px;font-size:15px;color:rgb(var(--sb-ink))">'+(n+1)+". "+esc(q.q)+'</legend><div style="display:grid;gap:8px">'+q.opts.map(function(o,k){return '<label class="sb-opt"><input type="radio" name="q'+j+'" value="'+k+'"'+(m.ans[j]===k?" checked":"")+"><i></i>"+esc(o)+"</label>"}).join("")+"</div></fieldset>"}).join("")+
@@ -365,7 +379,7 @@
       '<button type="button" '+attr+' style="position:absolute;inset:11px;display:grid;place-content:center;justify-items:center;gap:2px;border:0;border-radius:50%;font:inherit;cursor:pointer;'+fill+'" class="hover:brightness-110">'+inner+"</button></span>"+
       '<b style="font-weight:500;font-size:13.5px">'+label+"</b>"+(sub?'<small style="margin-top:-6px;font-size:12px;'+mu+'">'+sub+"</small>":"")+"</span>"}
     var orbMain=orb('data-view="'+(m.sent?"r":"s")+'"',ring(p,104,c),(m.sent?SV(OKI,26):SV('<path d="M9 7v10l8-5Z"/>',26))+'<b style="font-family:Alexandria,sans-serif;font-weight:400;font-size:17px">'+p+"%</b>","color:#fff;background:"+c,m.sent?"عرض أدائك":p||m.acc?"أكمل التدريب":"ابدأ التدريب",done+" من "+st.length+" مكتمل");
-    var orbTest=t.qs.length&&!m.sent?orb('data-testpop','<svg width="104" height="104" viewBox="0 0 104 104" aria-hidden="true"><circle cx="52" cy="52" r="48" fill="none" stroke="#0A8BA0" stroke-width="3"/></svg>',
+    var orbTest=t.qs.length&&!m.sent?orb('data-testpop aria-label="ابدأ الاختبار"','<svg width="104" height="104" viewBox="0 0 104 104" aria-hidden="true"><circle cx="52" cy="52" r="48" fill="none" stroke="#0A8BA0" stroke-width="3"/></svg>',
       SV(QI,24)+'<b style="font-weight:600;font-size:13px;line-height:1.35">ابدأ<br>الاختبار</b>',"color:#fff;background:#0A8BA0","الاختبار","برمز واتساب"):"";
     P.head='<section style="display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:18px 28px;padding:4px 2px;margin-bottom:24px" class="max-[700px]:!grid-cols-1 max-[700px]:justify-items-center max-[700px]:text-center">'+
       '<div style="display:grid;gap:8px;min-width:0">'+P.title+redoNote(t)+(m.sent?"":'<span style="font-size:14px;'+mu+'">التالي: '+esc(nextStep(t)||"الاختبار")+"</span>")+"</div>"+
@@ -458,7 +472,7 @@
     else if(s.k==="mat"){var x=t.mats[s.i],vid=/فيديو/.test(x.k);if(!x.imp&&m.seen.indexOf(s.i)<0)m.seen.push(s.i);P.head=x.t;P.kind=(vid?"فيديو":"ملف PDF")+" · "+t.cats[s.g];
       P.media=vid?'<video controls playsinline src="'+VID+'" poster="'+IMG+x.cv+'" style="display:block;width:100%;aspect-ratio:16/9;border-radius:16px;background:#000"></video>':'<iframe src="'+PDF+'#view=FitH" title="'+esc(x.t)+'" style="display:block;width:100%;height:min(62vh,560px);border:1px solid var(--sb-line);border-radius:14px;background:#fff"></iframe>';
       P.main='<small style="font-size:12.5px;color:'+(vid?"#7B61C9":"#C4503E")+'">'+esc(P.kind)+'</small><h3 style="margin:2px 0 14px;font-size:19px;font-weight:500">'+esc(x.t)+"</h3>"+P.media+ackBox(t,s.i)+nav()}
-    else if(!m.testOk){P.head="الاختبار";P.kind="الاختبار";P.main=testGate(t,i)}
+    else if(!m.testOk||!matsAll(t)){P.head="الاختبار";P.kind="الاختبار";P.main=testGate(t,i)}
     else{var qs=TQ(t);P.head="الاختبار";P.kind="الاختبار · أسئلة مختارة عشوائيًا";
       P.main=proctorBar(t)+'<small style="font-size:12.5px;color:#0A8BA0">'+esc(P.kind)+'</small><h3 style="margin:2px 0 16px;font-size:19px;font-weight:500">أجب عن الأسئلة التالية'+"</h3>"+qs.map(function(x,n){var q=x[0],j=x[1];return '<fieldset class="sb-field" style="margin:0 0 18px"><legend style="margin-bottom:10px;font-size:15px;color:rgb(var(--sb-ink))">'+(n+1)+". "+esc(q.q)+'</legend><div style="display:grid;gap:8px">'+q.opts.map(function(o,k){return '<label class="sb-opt"><input type="radio" name="q'+j+'" value="'+k+'"'+(m.ans[j]===k?" checked":"")+"><i></i>"+esc(o)+"</label>"}).join("")+"</div></fieldset>"}).join("")+nav()}
     return P}
@@ -552,6 +566,8 @@
       var t=W[x[1]%W.length];if(!t)return;var d=t.qs.map(function(q,j){return j}).slice(0,TN(t)),a={};
       d.forEach(function(j,n){var q=t.qs[j];a[j]=x[6][n]?q.ok:(q.ok+1)%q.opts.length});
       TEAMR.push({id:"tr"+i,name:x[0],t:t,at:x[2],sec:x[3],leaves:x[4],tries:x[5],draw:d,ans:a,dec:i===2?{ok:true,at:"2026-11-29"}:null})})})();
+  /* QA2 EXP-31: after a decision the focus goes to the next result waiting, or to the list's heading */
+  function landTeam(){var n=sec.querySelector("[data-tr-ok]")||sec.querySelector("[data-team-h]");if(n){if(!n.matches("button"))n.tabIndex=-1;n.focus()}}
   function trScore(r){return r.draw.filter(function(j){return r.ans[j]===r.t.qs[j].ok}).length}
   function teamResults(){if(!LEAD)return "";var P=TEAMR.filter(function(r){return !r.dec}),D=TEAMR.filter(function(r){return r.dec});
     function row(r){var sc=trScore(r),of=r.draw.length,p=Math.round(sc/of*100),c=p>=80?GREEN:p>=60?"#C98A12":"var(--sb-bad)";
@@ -563,7 +579,7 @@
           (r.dec?'<span class="sb-tag" style="color:'+(r.dec.ok?GREEN:"#C98A12")+'">'+(r.dec.ok?"اعتمدت النتيجة":"طلبت إعادة الاختبار")+"</span>"+'<button type="button" class="sb-btn sb-btn-s sb-ghost" data-tr-view="'+r.id+'">الإجابات</button>':
             '<button type="button" class="sb-btn sb-btn-s sb-ghost" data-tr-view="'+r.id+'">مراجعة الإجابات</button><button type="button" class="sb-btn sb-btn-s sb-ghost" data-tr-redo="'+r.id+'">طلب إعادة الاختبار</button><button type="button" class="sb-btn sb-btn-s" data-tr-ok="'+r.id+'">اعتماد النتيجة</button>')+
         "</span></li>"}
-    return '<section class="sb-card" style="padding:18px 20px 8px;margin-bottom:22px"><div style="display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 12px;margin-bottom:8px">'+bb("نتائج فريقي",17)+sm(P.length?(P.length===1?"نتيجة واحدة":P.length===2?"نتيجتان":P.length+" نتائج")+" بانتظار قرارك. يرى الموظف درجته وإجاباته الصحيحة بعد اعتمادك.":"لا توجد نتائج بانتظار قرارك.")+"</div>"+
+    return '<section class="sb-card" style="padding:18px 20px 8px;margin-bottom:22px" data-team-h><div style="display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 12px;margin-bottom:8px">'+bb("نتائج فريقي",17)+sm(P.length?(P.length===1?"نتيجة واحدة":P.length===2?"نتيجتان":P.length+" نتائج")+" بانتظار قرارك. يرى الموظف درجته وإجاباته الصحيحة بعد اعتمادك.":"لا توجد نتائج بانتظار قرارك.")+"</div>"+
       '<ul style="list-style:none;margin:0;padding:0">'+P.concat(D).map(row).join("")+"</ul></section>"}
   function trDialog(r){var g=document.createElement("dialog");g.className="sb-dlg";g.style.width="min(640px,calc(100vw - 32px))";g.setAttribute("aria-labelledby","tr-h");
     g.innerHTML='<header><h2 id="tr-h">إجابات '+esc(r.name)+'</h2><button type="button" class="sb-icon" data-x aria-label="إغلاق">'+SV('<path d="M6 6l12 12M18 6 6 18"/>',18)+"</button></header>"+
@@ -573,11 +589,11 @@
     document.body.appendChild(g);g.addEventListener("click",function(e){if(e.target===g||e.target.closest("[data-x]"))g.close()});g.addEventListener("close",function(){g.remove()});g.showModal()}
   function trRedo(r){var g=document.createElement("dialog");g.className="sb-dlg";g.style.width="min(460px,calc(100vw - 32px))";g.setAttribute("aria-labelledby","trr-h");
     g.innerHTML='<header><h2 id="trr-h">طلب إعادة الاختبار</h2><button type="button" class="sb-icon" data-x aria-label="إغلاق">'+SV('<path d="M6 6l12 12M18 6 6 18"/>',18)+"</button></header>"+
-      '<p style="margin:0 0 12px;font-size:14px">يُطلب من '+esc(r.name)+" إعادة اختبار «"+esc(r.t.n)+"» بأسئلة جديدة، وتُحفظ محاولته الحالية.</p>"+
+      '<p style="margin:0 0 12px;font-size:14px">يُطلب من '+esc(r.name)+" إعادة اختبار «"+esc(r.t.n)+"» بأسئلة جديدة.</p>"+
       '<label class="sb-field"><span>ملاحظة للموظف (اختيارية)</span><textarea class="sb-input" rows="3" placeholder="مثال: راجع قسم التخزين الآمن ثم أعد الاختبار."></textarea></label>'+
       '<footer style="display:flex;gap:10px;margin-top:16px"><button type="button" class="sb-btn" data-ok>إرسال الطلب</button><button type="button" class="sb-btn sb-ghost" data-x>إلغاء</button></footer>';
     document.body.appendChild(g);g.addEventListener("click",function(e){if(e.target===g||e.target.closest("[data-x]"))g.close();
-      if(e.target.closest("[data-ok]")){r.dec={ok:false,at:"2026-12-05",note:g.querySelector("textarea").value.trim()};g.close();render();toast("طلبت من "+r.name+" إعادة الاختبار، وسيصله إشعار بذلك.")}});
+      if(e.target.closest("[data-ok]")){r.dec={ok:false,at:"2026-12-05",note:g.querySelector("textarea").value.trim()};g.close();render();landTeam();toast("طلبت من "+r.name+" إعادة الاختبار، وأُرسل إشعار بذلك.",1)}});
     g.addEventListener("close",function(){g.remove()});g.showModal()}
   function render(sc){if(!sec)return;var H=here2(),t=H.t&&LIVE.filter(function(x){return x.n===H.t})[0];clearInterval(TICK);
     if(!LIVE.length){sec.innerHTML='<div class="sb-empty"><b>لا توجد تدريبات منشورة لك الآن</b><p>التدريبات التي تنشرها الإدارة لك تظهر هنا مع موعدها.</p></div>';return}
@@ -592,13 +608,13 @@
       bc.innerHTML=it.map(function(x,i){return i===it.length-1?'<span aria-current="page">'+esc(x[1])+"</span>":'<a href="'+x[0]+'">'+esc(x[1])+"</a>"}).join("<span>/</span>")}
     sec.innerHTML=back+varBar(n)+(n===1?teamResults():"")+(n===5?apNote(t):"")+fn(n>=3?t:H.k);
     if(t&&H.v==="s")TICK=setInterval(function(){var c=sec.querySelector("[data-clock]");if(c)c.textContent=clock(elapsed(t.me))},1000);
-    if(sc)window.scrollTo({top:sec.getBoundingClientRect().top+scrollY-96})}
+    if(sc)window.scrollTo({top:sec.getBoundingClientRect().top+scrollY-96});saveRun()}
   window.addEventListener("hashchange",function(){render(1)});
-  if(sec){sec.addEventListener("change",function(e){var r=e.target,H=here2(),t=H.t&&LIVE.filter(function(x){return x.n===H.t})[0];if(t&&r.name&&r.name.charAt(0)==="q")t.me.ans[+r.name.slice(1)]=+r.value});
+  if(sec){sec.addEventListener("change",function(e){var r=e.target,H=here2(),t=H.t&&LIVE.filter(function(x){return x.n===H.t})[0];if(t&&r.name&&r.name.charAt(0)==="q"){t.me.ans[+r.name.slice(1)]=+r.value;saveRun()}});
     sec.addEventListener("click",function(e){var H=here2(),t=H.t&&LIVE.filter(function(x){return x.n===H.t})[0],b,k=H.k||(t&&t.tab);
     if((b=e.target.closest("[data-tr-view],[data-tr-ok],[data-tr-redo]"))){var id=b.dataset.trView||b.dataset.trOk||b.dataset.trRedo,r=TEAMR.filter(function(x){return x.id===id})[0];if(!r)return;
       if(b.dataset.trView)return trDialog(r);if(b.dataset.trRedo)return trRedo(r);
-      r.dec={ok:true,at:"2026-12-05"};render();return toast("اعتمدت نتيجة "+r.name+"، وتظهر له درجته وإجاباته الصحيحة الآن.")}
+      r.dec={ok:true,at:"2026-12-05"};render();landTeam();return toast("اعتمدت نتيجة "+r.name+"، وأصبحت الدرجة والإجابات الصحيحة ظاهرة في البوابة.",1)}
     if((b=e.target.closest("[data-step]"))){var n=+b.dataset.step;return n===1?go2():n===2?go2(k):n===3?go2(k,H.t):n===4?go2(k,H.t,"s"):go2(k,H.t,"r")}
     if((b=e.target.closest("[data-go-k]")))return go2(b.dataset.goK||null);
     if((b=e.target.closest("[data-go-t]"))){var tt=LIVE.filter(function(x){return x.n===b.dataset.goT})[0];return go2(tt?tt.tab:k,b.dataset.goT)}
@@ -609,16 +625,17 @@
     if(e.target.closest("[data-prev]")){m.cur=Math.max(0,m.cur-1);return render(1)}
     if((b=e.target.closest("[data-otp]"))){var st0=steps(t)[m.cur];
       if(b.dataset.otp==="ack"&&st0&&st0.k==="mat"){var mi=st0.i;return otp("إقرار بالقراءة","أقر بأنني قرأت «"+esc(t.mats[mi].t)+"» كاملًا وفهمت ما ورد فيه.","أقر بالقراءة",function(){if(m.seen.indexOf(mi)<0)m.seen.push(mi);try{var ak=JSON.parse(localStorage.getItem("sb-demo-train-ack")||"{}");ak[t.n+"#"+t.mats[mi].t]=TODAY;localStorage.setItem("sb-demo-train-ack",JSON.stringify(ak))}catch(_){}render()})}
+      if(b.dataset.otp==="test"&&!matsAll(t))return;
       if(b.dataset.otp==="test")return otp("طلب الاختبار","بعد التحقق يبدأ الاختبار ويُحتسب وقتك حتى ترسل إجاباتك.","ابدأ الاختبار",function(){m.testOk=true;render()});return}
     if(e.target.closest("[data-testpop]")){var stz=steps(t),tz=stz.length-1,md=stz.slice(0,tz).every(function(x){return stepDone(t,x)});
       var g=document.createElement("dialog");g.className="sb-dlg";g.style.width="min(480px,calc(100vw - 32px))";g.setAttribute("aria-labelledby","tp-h");
       g.innerHTML='<header><h2 id="tp-h">الاختبار</h2><button type="button" class="sb-icon" data-x aria-label="إغلاق">'+SV('<path d="M6 6l12 12M18 6 6 18"/>',18)+'</button></header>'+
         '<div style="display:grid;justify-items:center;gap:12px;padding:6px 4px 4px;text-align:center"><span style="display:grid;place-items:center;width:64px;height:64px;border-radius:50%;color:#0A8BA0;background:color-mix(in srgb,#0A8BA0 12%,transparent)">'+SV(QI,30)+"</span>"+
         '<p style="margin:0;font-size:15px;line-height:1.8">أسئلة عشوائية من محتوى التدريب، يُطلب الاختبار برمز يصلك على واتساب، ويُحتسب وقتك حتى ترسل إجاباتك.</p>'+
-        (md?"":'<p style="margin:0;font-size:13.5px;color:#C98A12">لم تُنهِ كل المواد بعد؛ يمكنك طلب الاختبار الآن أو العودة إليها.</p>')+"</div>"+
-        '<footer style="display:flex;gap:10px;justify-content:center;margin-top:18px"><button type="button" class="sb-btn" data-go>اطلب الاختبار</button><button type="button" class="sb-btn sb-ghost" data-x>إلغاء</button></footer>';
+        (md?"":'<p id="tp-w" style="margin:0;font-size:13.5px;color:#C98A12">أكمل المواد أولًا لتتمكن من طلب الاختبار.</p>')+"</div>"+
+        '<footer style="display:flex;gap:10px;justify-content:center;margin-top:18px"><button type="button" class="sb-btn" data-go'+(md?"":' disabled aria-describedby="tp-w"')+'>اطلب الاختبار</button><button type="button" class="sb-btn sb-ghost" data-x>إلغاء</button></footer>';
       document.body.appendChild(g);g.addEventListener("close",function(){g.remove()});
-      g.addEventListener("click",function(ev){if(ev.target===g||ev.target.closest("[data-x]"))return g.close();if(ev.target.closest("[data-go]")){g.close();
+      g.addEventListener("click",function(ev){if(ev.target===g||ev.target.closest("[data-x]"))return g.close();if(ev.target.closest("[data-go]")&&md){g.close();
         otp("طلب الاختبار","بعد التحقق يبدأ الاختبار ويُحتسب وقتك حتى ترسل إجاباتك.","ابدأ الاختبار",function(){draw(t);m.testOk=true;m.leaves=0;m.cur=tz;try{document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen()}catch(_){}go2(k,t.n,"s")})}});g.showModal();return}
     if(e.target.closest("[data-next]")){var s=steps(t)[m.cur];if(s&&s.k==="mat"&&t.mats[s.i].imp&&m.seen.indexOf(s.i)<0){var ae=sec.querySelector("[data-ackerr]");if(ae)ae.textContent="أقر بقراءة الملف أولًا، ثم انتقل إلى الخطوة التالية.";return}if(s&&s.k==="test"&&!stepDone(t,s)){var er=sec.querySelector(".sb-err[data-q]")||document.createElement("p");er.className="sb-err";er.setAttribute("data-q","");er.textContent="أجب عن كل أسئلة الاختبار أولًا.";e.target.closest("[data-next]").parentNode.before(er);return}
       m.cur++;return render(1)}
@@ -627,6 +644,7 @@
     if(e.target.closest("[data-approve]")){try{var al=resAll();if(al[t.n]){al[t.n].st="معتمد";localStorage.setItem("sb-demo-train-res",JSON.stringify(al))}}catch(_){}m.ap=true;return render()}
     if(e.target.closest("[data-finish]")){if(draw(t).filter(function(j){return m.ans[j]==null}).length>0)return;pause();
       m.sent=[TQ(t).filter(function(x){return m.ans[x[1]]===x[0].ok}).length,TN(t)];m.tries=(m.tries||0)+1;m.ap=false;m.redo=null;m.testOk=false;try{document.fullscreenElement&&document.exitFullscreen()}catch(_){}m.time=Math.round(m.acc/1000);m.at=new Date().toISOString();
+      saveRun(); /* sent: saveRun leaves it out, so the attempt in progress is cleared */
       try{var all=resAll();all[t.n]={sc:m.sent[0],of:m.sent[1],tries:m.tries,at:m.at,sec:m.time,ans:m.ans,draw:m.draw,st:"بانتظار الاعتماد",leaves:m.leaves||0};localStorage.setItem("sb-demo-train-res",JSON.stringify(all))}catch(_){}
       return go2(k,t.n,"r")}})}
   /* the page's subtitle; and from the bell: training.html#trn=<name> opens that training */

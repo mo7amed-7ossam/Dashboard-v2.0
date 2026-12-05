@@ -45,8 +45,8 @@
     <p class="note" id="count"></p>
   </section>
 </div>
-<script src="ui.js?v=1205111206"></script>
-<script src="forms.js?v=1205111238"></script>
+<script src="ui.js?v=1205122947"></script>
+<script src="forms.js?v=1205122947"></script>
 <script>
 var TABS=["الكل","منشور","مسودة"],tab="الكل";
 function state(x){return x.st==="مسودة"?"مسودة":"منشور"}
@@ -61,7 +61,7 @@ function render(){
   $("news").innerHTML=list.length?list.map(function(x){var i=NEWS.indexOf(x),a=audCount(x.aud),draft=x.st==="مسودة";
     return '<article class="nr'+(x.main?' main':'')+(draft?' draft':'')+'"><div class="thumb'+(x.img?' has':'')+'">'+(x.img?'<img src="assets/news/'+esc(x.img)+'" alt="" loading="lazy">':'بدون صورة')+'</div>'+
       '<div class="nb"><h3>'+esc(x.t)+(x.main?'<span class="chip">الخبر الرئيسي</span>':'')+(draft?'<span class="chip d">مسودة</span>':'')+'</h3><p>'+esc(x.x)+'</p>'+
-      '<div class="nm"><span class="chip s">'+esc(x.cat)+'</span><span>'+ltr(x.date)+'</span>'+(x.u?'<span class="chip s">'+ic("link",12)+' رابط</span>':'')+'<span>يظهر لـ <span class="n">'+a+'</span> من <span class="n">'+EMPS.length+'</span></span>'+
+      '<div class="nm"><span class="chip s">'+esc(x.cat)+'</span><span>'+ltr(x.date)+'</span>'+(x.u?'<span class="chip s">'+ic("link",12)+' رابط</span>':'')+'<span>يظهر لـ <span class="n">'+a+'</span> من <span class="n">'+actives().length+'</span></span>'+
         '</div></div>'+(draft?'':prog(Math.min(seenOf(x),a),a,x.ack?"اطّلعوا وأكّدوا":"اطّلعوا"))+
       '<div class="na">'+(draft?'':'<button class="btn sm" data-seen="'+i+'">من اطّلع</button>')+'<button class="btn sm" data-form="news" data-i="'+i+'">تعديل</button><button class="btn sm" data-del="news" data-i="'+i+'">حذف</button></div></article>'}).join(""):
     '<p class="empty" style="padding:18px">'+(NEWS.length?'لا توجد أخبار بهذه الشروط. جرّب تغيير البحث أو الحالة.':'لا توجد أخبار بعد. أضف أول خبر من «خبر جديد».')+'</p>';

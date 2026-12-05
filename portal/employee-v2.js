@@ -9,7 +9,7 @@
   var P=window.SB_PEOPLE||[],ME="يوسف ناصر";
   /* sample links (the real ones come from each employee's «روابطي المهنية») */
   var LINKS={"يوسف ناصر":{linkedin:"linkedin.com/in/demo-user"},"ريم البلوشي":{portfolio:"behance.net/reem-design"},
-    "خالد سعيد":{linkedin:"linkedin.com/in/khalid-saeed"},"شيماء الهنائية":{linkedin:"linkedin.com/in/shaima-kitchens",portfolio:"shaima-designs.com"}};
+    "خالد سعيد":{linkedin:"linkedin.com/in/mostafa-alaa"},"شيماء الهنائية":{linkedin:"linkedin.com/in/shaima-kitchens",portfolio:"shaima-designs.com"}};
   var PHOTO={"يوسف ناصر":"static/profile_0.jpg"};
   function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
   function I(d){return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+d+"</svg>"}

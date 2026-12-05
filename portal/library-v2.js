@@ -37,11 +37,12 @@
   if(/[?&]docs=long/.test(q))DOCS.unshift(D(99,"دليل إجراءات خدمة ما بعد البيع والتركيب والصيانة الدورية للمطابخ وخزائن الملابس في جميع الفروع","اللوائح",7,"2026-11-29","3.1 MB",{ack:1,due:"2026-11-30",nw:"تحديث شامل لمراحل الاستلام والتركيب والصيانة، وإضافة نماذج التوقيع الإلكتروني للعميل، وتعديل مسؤوليات كل قسم عند تأخر القطع أو تلفها أثناء النقل."}));
   /* acknowledgements made in the mockup are kept for this browser so «حسابي» reads the same (profile-v2.js reads «sb-v2-acked»);
      on the portal both read DOCUMENT_READ_CONFIRMATIONS for the current version */
-  var ACK_KEY="sb-v2-acked";function acked(){try{return JSON.parse(localStorage.getItem(ACK_KEY)||"{}")}catch(e){return {}}}
+  /* a newly activated account (role-v2.js «new»): nothing acknowledged yet, a week to read what is required; then its own
+     acknowledgements (its own key, QA2 EXP-07) */
+  if(window.SB_ROLE==="new")DOCS.forEach(function(d){if(d.ack){d.done=null;d.due="2026-12-07"}});
+  var ACK_KEY=window.SB_ACK_KEY||"sb-v2-acked";function acked(){try{return JSON.parse(localStorage.getItem(ACK_KEY)||"{}")}catch(e){return {}}}
   (function(){var a=acked();DOCS.forEach(function(d){var k=d.n+"#"+d.v;if(a[k]&&!d.done)d.done=a[k]})})();
   var doc0=(/(?:^|[?&])doc=(\d+)(?:&|$)/.exec(q)||[])[1];
-  /* a newly activated account (role-v2.js «new»): nothing acknowledged yet, a week to read what is required */
-  if(window.SB_ROLE==="new")DOCS.forEach(function(d){if(d.ack){d.done=null;d.due="2026-12-07"}});
   var S={cat:"",qy:""};
   /* «?cat=اللوائح» from the footer's quick links opens on that category (autopilot 2026-11-30) */
   (function(m){var c=m?decodeURIComponent(m[1]):"";CATS.forEach(function(x){if(x[0]===c)S.cat=c})})(/[?&]cat=([^&]*)/.exec(q)),PDF="static/sample-doc.pdf";
@@ -155,5 +156,5 @@
     K.addEventListener("close",function(){clearInterval(timer);K.remove();K=null;var b=V&&V.querySelector('[data-act="ack"]');if(b)b.focus()});
     K.addEventListener("click",function(e){var b=e.target.closest("[data-act]");if(!b)return;
       if(b.dataset.act==="verify")verify();else if(b.dataset.act==="resend")send();else if(b.dataset.act==="cancel")K.close()})}
-  if(doc0)openDoc(+doc0);
+  if(doc0&&window.SB_ROLE!=="pending")openDoc(+doc0); /* QA2 EXP-01: a deep link never opens over «حسابك قيد المراجعة» */
 })();

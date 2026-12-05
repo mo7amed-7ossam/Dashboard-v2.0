@@ -27,7 +27,7 @@
     PERF.items.forEach(function(i){if(i.total)i.done=i.k==="file"?1:0;else i.v=100})}
 
   /* the two open acknowledgements of the sample, when made in «المكتبة» (mockup: «sb-v2-acked», as in «حسابي») */
-  (function(){var k={};try{k=JSON.parse(localStorage.getItem("sb-v2-acked")||"{}")}catch(e){}
+  (function(){var k={};try{k=JSON.parse(localStorage.getItem(window.SB_ACK_KEY||"sb-v2-acked")||"{}")}catch(e){}
     var n=["لائحة الحضور والانصراف#3","سياسة السرية وحماية البيانات#1"].filter(function(x){return k[x]}).length;
     PERF.items.forEach(function(i){if(i.k==="ack")i.done=Math.min(i.total,i.done+n)})})();
   function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}

@@ -21,8 +21,18 @@
   /* 2026-12-05: on again for the team leader only (his team's leave and early-leave decisions, results, «فريقي»);
      HR and management stay in the dashboard. */
   window.SB_ADMIN_IN_PORTAL=r==="lead";
-  console.assert(ok("new")&&ok("lead")&&!ok("hr"));
-  var css='html:not([data-role=hr]):not([data-role=mgmt]) [data-sb-dashboard]{display:none!important}'+
+  /* QA2 2026-12-05 (EXP-07): a newly activated account keeps its own acknowledgements (like «sb-compl-mine-new»);
+     emp, lead and pending are the same signed-in employee in the demo */
+  window.SB_ACK_KEY="sb-v2-acked"+(r==="new"?"-new":"");
+  /* QA2 (EXP-34): the team leader's team, one list for «حسابي», «طلباتي» and «مركز التدريب» (all in التسويق, colleagues-v2.js).
+     APEX: EMPLOYEES of the department whose TEAM_LEADER_ID is the session employee */
+  window.SB_TEAM=[{n:"عمر فاروق",j:"منسق تسويق"},{n:"ريم البلوشي",j:"مصممة جرافيك"},{n:"عمر فاروق",j:"أخصائي تسويق رقمي"}];
+  /* QA2 (EXP-04/05): Arabic-Indic digits (٠-٩, and Persian ۰-۹) typed in a code or phone field become Latin before any check */
+  window.sbDigits=function(s){return String(s==null?"":s).replace(/[٠-٩۰-۹]/g,function(d){return d.charCodeAt(0)%16})};
+  console.assert(window.sbDigits("١٢٣۴x9")==="1234x9");
+  document.addEventListener("input",function(e){var i=e.target;
+    if(i.matches&&i.matches('input[inputmode="numeric"],input[type="tel"]')){var v=window.sbDigits(i.value);if(v!==i.value)i.value=v}},true);
+  console.assert(ok("new")&&ok("lead")&&!ok("hr"));  var css='html:not([data-role=hr]):not([data-role=mgmt]) [data-sb-dashboard]{display:none!important}'+
     '.v2role{position:fixed;inset-inline-end:16px;bottom:16px;z-index:2147483001;display:flex;align-items:center;gap:8px;padding:6px 6px 6px 14px;padding-inline:14px 6px;border-radius:99px;background:rgba(14,34,38,.92);color:#E7F1F2;font:13px/1.2 inherit;box-shadow:0 6px 24px rgba(0,0,0,.25);backdrop-filter:blur(8px)}'+
     '.v2role label{white-space:nowrap;opacity:.8}.v2role select{min-height:36px;padding:0 12px;border-radius:99px;border:1px solid rgba(255,255,255,.2);background:#0A7F92;color:#fff;font:inherit;cursor:pointer}'+
     '.v2role select:focus-visible{outline:2px solid #70CDDD;outline-offset:2px}'+
@@ -32,6 +42,7 @@
     '.v2wait small{display:block;margin-top:14px;font-size:13.5px;opacity:.6;line-height:1.8}.v2wait a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;margin-top:22px;padding:0 22px;border-radius:99px;border:1px solid rgba(112,205,221,.45);color:#E7F1F2;text-decoration:none;font-weight:600}'+
     '.v2wait a:hover{border-color:#70CDDD}.v2wait a:focus-visible{outline:2px solid #70CDDD;outline-offset:2px}'+
     'html[data-role=pending] body{overflow:hidden}'+
+    '.v2skip{position:fixed;top:-80px;inset-inline-start:16px;z-index:2147483002;padding:10px 18px;border-radius:12px;background:#08343B;color:#fff;font-weight:600;text-decoration:none}.v2skip:focus{top:12px;outline:2px solid #70CDDD;outline-offset:2px}'+
     '@media (max-width:1023px){.v2role{bottom:84px}html:not([data-role=pending]) .v2role{position:static;width:max-content;max-width:calc(100% - 32px);margin:16px auto 0}footer::after{content:"";display:block;height:80px}}'; /* above the mobile bottom bar */
   /* QA 2026-12-05: on a phone the demo switch sits at the end of the footer, in the page flow, so it never covers content
      (the pending screen keeps it fixed on top, the only way out of that state) */
@@ -44,6 +55,8 @@
       /* QA 2026-12-05 (TC-PEND-02): the page behind is out of reach for Tab and screen readers; only the demo switch stays usable */
       [].forEach.call(document.body.children,function(c){c.inert=true;c.setAttribute("aria-hidden","true")});
       document.body.appendChild(w);w.querySelector("a").focus()}
+    /* QA2 (EXP-36): a skip link, the first stop of Tab, past the header to the page's content */
+    var mn=document.getElementById("main");if(mn&&r!=="pending"){mn.tabIndex=-1;var sk=document.createElement("a");sk.className="v2skip";sk.href="#main";sk.textContent="الانتقال إلى المحتوى";document.body.prepend(sk)}
     var b=document.createElement("div");b.className="v2role";
     b.innerHTML='<label for="v2role-s">حالة الحساب</label><select id="v2role-s">'+ROLES.map(function(x){return '<option value="'+x[0]+'"'+(x[0]===r?" selected":"")+">"+x[1]+"</option>"}).join("")+"</select>";
     (r!=="pending"&&document.querySelector("footer")||document.body).appendChild(b); /* pending: the footer is inert */

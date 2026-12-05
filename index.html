@@ -92,15 +92,16 @@ a.tile.acc:hover{outline-color:transparent;filter:brightness(1.04)}
   </div>
   <p class="note">نموذج تصميم: الأرقام والأسماء للعرض فقط.</p>
 </div>
-<script src="ui.js?v=1205111206"></script>
-<script src="forms.js?v=1205111238"></script>
+<script src="ui.js?v=1205122947"></script>
+<script src="forms.js?v=1205122947"></script>
 <script>
 document.addEventListener("click",function(e){
   var b=e.target.closest("button");if(!b)return;
   if(b.dataset.remind==="all"){var n=totals().people;D.depts.forEach(function(d){if(d.pend)d.sent=true});render();toast("تم إرسال تذكير بالإقرارات لـ "+nEmp(n)+".")}
   else if(b.dataset.remind){var d=D.depts[b.dataset.remind];d.sent=true;render();toast("تم إرسال تذكير لـ "+nEmp(d.people)+" في "+d.name+".")}
-  if(b.dataset.approve){var a=D.reqs.splice(b.dataset.approve,1)[0];render();shell();toast("تم اعتماد حساب "+a.name+".")}
-  if(b.dataset.reject){var r=D.reqs.splice(b.dataset.reject,1)[0];render();shell();toast("تم رفض طلب "+r.name+".")}
+  if(b.dataset.approve){var a=D.reqs[b.dataset.approve],ae=EMPS.filter(function(e){return e.name===a.name})[0];if(ae)ae.st="نشط";dropReq(a.name);render();shell();toast("تم اعتماد حساب "+a.name+".")}
+  /* no rejection without a reason (QA2 H-01): «رفض» opens the employee window on its reason field */
+  if(b.dataset.reject){var re=EMPS.filter(function(e){return e.name===D.reqs[b.dataset.reject].name})[0];if(re){openForm("emp",re);$("drawer").querySelector('[data-acc="askReject"]').click()}}
 });
 function render(){
   var t=totals(),n=D.reqs.length,hr=hrQueue(),inTime=t.pend-t.late,act=EMPS.filter(function(e){return e.st==="نشط"});
@@ -143,7 +144,7 @@ function render(){
   $("allBtn").innerHTML=t.people?'<button class="btn sm" data-remind="all">إرسال تذكير بالإقرارات ('+nEmp(t.people)+')</button>':'';
   $("rows").innerHTML=D.depts.map(function(d,i){var all=d.read+d.pend,p=pc(d.read,all);
     return '<tr><td><b>'+esc(d.name)+'</b><small>'+esc(d.lead)+'</small></td><td class="n">'+d.read+' / '+all+'</td>'+
-      '<td class="full"><span class="st '+(p===100?'done">مكتمل':d.late?'late">'+d.late+' متأخر':'">منتظم')+'</span></td>'+
+      '<td class="full"><span class="st '+(p===100?'done">مكتمل':d.late?'late">'+pl(d.late,"متأخر واحد","متأخران","متأخرون","متأخرًا"):'">منتظم')+'</span></td>'+
       '<td class="end full">'+(d.pend?(d.sent?'<button class="btn sm" disabled>أُرسل التذكير</button>':'<button class="btn sm" data-remind="'+i+'">إرسال تذكير</button>'):'')+'</td></tr>'}).join("");
 }
 </script>

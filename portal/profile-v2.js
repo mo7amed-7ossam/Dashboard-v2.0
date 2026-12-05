@@ -90,7 +90,7 @@
       ["13 نوفمبر",[["ok","أقررت بقراءة «إجراءات تسليم الطلبيات»","12:05 م"],["ok","أقررت بقراءة «سياسة الإجازات»","11:48 ص"]]]],
     /* QA 2026-12-05: the role follows the demo switch (role-v2.js); admin roles and their permission count live in the dashboard */
     perms:window.SB_ROLE==="lead"?{role:"قائد الفريق",on:["تقديم الطلبات","الاطلاع على المكتبة والتدريب","اعتماد طلبات الفريق","مراجعة نتائج تدريب الفريق"]}:{role:"موظف",on:["تقديم الطلبات","الاطلاع على المكتبة والتدريب"]},
-    team:[{n:"خالد سعيد",j:"مدير التسويق",file:[8,8],ack:[9,9]},{n:"عمر فاروق",j:"أخصائي تسويق رقمي",file:[6,8],ack:[8,9]},{n:"يوسف ناصر",j:"مطور ويب",file:[3,8],ack:[7,9]}],
+    team:(window.SB_TEAM||[]).map(function(m){return {n:m.n,j:m.j}}), /* QA2 EXP-34: the same team as «طلباتي» and «مركز التدريب» (role-v2.js) */
     created:"12 نوفمبر 2026",since:"سنتان وثمانية أشهر",
     /* the last six months' scores (Mohamed 2026-11-29: «تقييم اخر شهور + الشارات الحاليه و السابقه»), oldest first.
        APEX: one row per employee and month in a monthly scores table (not in Dev yet) */
@@ -102,7 +102,7 @@
   if(q&&q[1]==="new"){X.perf.score=null;X.hist=[];X.badges={now:[],before:[]};X.acks=X.acks.map(function(a){return {n:a.n,v:a.v,st:"wait",due:a.due}});X.ackDone=0;X.team=[];
     X.act=[["اليوم",[["ok","فعّلت حسابك وسجّلت دخولك لأول مرة","8:40 ص"]]]];X.created="1 ديسمبر 2026";X.since="أقل من شهر"}
   /* an acknowledgement made in «المكتبة» (mockup: this browser's «sb-v2-acked», name#version) shows here too */
-  (function(){var k={};try{k=JSON.parse(localStorage.getItem("sb-v2-acked")||"{}")}catch(e){}
+  (function(){var k={};try{k=JSON.parse(localStorage.getItem(window.SB_ACK_KEY||"sb-v2-acked")||"{}")}catch(e){}
     X.acks.forEach(function(a){var at=k[a.n+"#"+String(a.v).replace(/\D/g,"")];if(at&&a.st!=="done"){a.st="done";a.at=at.split("-").reverse().map(Number).join(" ").replace(/ (\d+) /,function(m,mo){return " "+["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"][mo-1]+" "});X.ackDone++}})})();
   if(q&&q[1]==="done"){X.acks=X.acks.map(function(a){return {n:a.n,v:a.v,st:"done",at:a.at||"20 نوفمبر 2026"}});X.ackDone=X.ackTotal}
   var GR=[[90,"ممتاز"],[75,"جيد جدًا"],[60,"جيد"]];
@@ -289,7 +289,7 @@
   function hrDlg(item){var items=["الاسم باللغة العربية","الاسم باللغة الإنجليزية","الرقم المدني","الرقم الوظيفي","البريد الإلكتروني","المسمى الوظيفي","القسم","الفرع","المدير المباشر"];
     if(item&&items.indexOf(item)<0)items.unshift(item);
     dlg("مراسلة الموارد البشرية","يصلك الرد في الإشعارات وعلى واتساب.",
-      fld("الموضوع",'<select class="sb-input" name="s"><option value="">استفسار عام</option>'+items.map(function(x){return "<option"+(x===item?" selected":"")+">تصحيح «"+x+"»</option>"}).join("")+"</select>")+
+      fld("الموضوع",'<select class="sb-input" name="s"><option value="">استفسار عام</option>'+items.map(function(x){return "<option"+(x===item?" selected":"")+">تصحيح «"+esc(x)+"»</option>"}).join("")+"</select>")+
       fld("الرسالة",'<textarea class="sb-input" name="m" rows="4" placeholder="'+(item?"اكتب البيان الصحيح، وأرفق ما يثبته إن وُجد.":"اكتب سؤالك أو طلبك.")+'"></textarea>'),
       "إرسال",function(g){if(g.querySelector("[name=m]").value.trim().length<5)return "اكتب رسالتك أولًا.";toast("أُرسلت رسالتك إلى الموارد البشرية.")})}
   /* password: the current one, a new one of 8+ characters typed twice; each can be shown */
@@ -347,6 +347,7 @@
     if(f){var g=f.closest(".v2p-g");if(g&&g.hidden){CUR=g.dataset.g;render();f=document.getElementById(id)}f.scrollIntoView({behavior:"smooth",block:"start"})}}
   /* the hero is outside the section: one listener for both */
   /* mockup state changes: the page answers every action, and each can be undone (nothing is saved) */
+  function refocus(f){var b=document.querySelector('[data-act="edit"][data-f="'+f+'"]');if(b)b.focus()}
   function find(n){return E.docs.filter(function(d){return d.n===n})[0]}
   document.addEventListener("click",function(e){var b=e.target.closest("[data-act]");if(!b||!b.closest('[data-sb="profile"],.v2p-hero'))return;var a=b.dataset.act,n=b.dataset.n;
     if(a.indexOf("go-")===0)return go("v2p-"+a.slice(3));
@@ -355,10 +356,11 @@
     if(a==="badges")return badgesDlg();
     if(a==="link")return linkDlg(b.dataset.k);  /* the personal links (plinks), one form each */
     if(a==="edit"){EDIT=b.dataset.f;EERR="";render();var i=document.getElementById("v2p-ed");if(i){i.focus();i.select()}return}
-    if(a==="ecancel"){EDIT=null;EERR="";return render()}
-    if(a==="esave"){var v=(document.getElementById("v2p-ed").value||"").replace(/\D/g,"");
-      if(!/^[79]\d{7}$/.test(v)){EERR="أدخل رقمًا عمانيًا من 8 أرقام يبدأ بـ 7 أو 9.";render();return document.getElementById("v2p-ed").focus()}
-      var old=E.phone;E.phone=v;EDIT=null;EERR="";render();return toast("حُفظ رقم الهاتف المحمول الجديد.",function(){E.phone=old})}
+    if(a==="ecancel"){var f0=EDIT;EDIT=null;EERR="";render();return refocus(f0)}
+    /* QA2: Arabic-Indic digits count (EXP-05); a wrong number stays in the field to correct (item 20); focus returns to «تعديل» (EXP-31) */
+    if(a==="esave"){var raw=document.getElementById("v2p-ed").value||"",v=(window.sbDigits?sbDigits(raw):raw).replace(/\D/g,"");
+      if(!/^[79]\d{7}$/.test(v)){EERR="أدخل رقمًا عمانيًا من 8 أرقام يبدأ بـ 7 أو 9.";render();var ed=document.getElementById("v2p-ed");ed.value=raw;return ed.focus()}
+      var old=E.phone,f1=EDIT;E.phone=v;EDIT=null;EERR="";render();refocus(f1);return toast("حُفظ رقم الهاتف المحمول الجديد.",function(){E.phone=old})}
     if(a==="photo")return photoDlg();
     if(a==="hr"){var kvr=b.closest(".v2p-kv");return hrDlg(kvr&&kvr.firstChild?kvr.firstChild.textContent:"")}
     if(a==="pass")return passDlg();

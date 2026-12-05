@@ -62,7 +62,7 @@ html.v2l-lock{overflow:hidden}
 .v2l-page{display:grid;gap:12px;align-content:start;width:min(420px,80%);aspect-ratio:1/1.35;padding:36px 32px;border-radius:4px;background:#fff;color:#122A2E;box-shadow:0 10px 30px rgba(0,0,0,.35)}
 .v2l-page span{font-family:Alexandria,sans-serif;font-size:16px;text-align:center;margin-bottom:10px}
 .v2l-page i{height:8px;border-radius:4px;background:#E3E9EA}.v2l-page i:nth-child(3n){width:70%}
-.v2l-open{position:absolute;top:12px;inset-inline-end:12px;display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:99px;font-size:12.5px;color:#fff;background:rgba(0,0,0,.45)}
+.v2l-open{position:absolute;bottom:12px;inset-inline-end:12px; /* QA2: off the PDF viewer's title bar */display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:99px;font-size:12.5px;color:#fff;background:rgba(0,0,0,.45)}
 .v2l-open svg{width:14px;height:14px}
 .v2l-foot{display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:14px 20px;border-top:1px solid var(--sb-line)}
 .v2l-chk{display:flex;align-items:center;gap:10px;margin-inline-end:auto;font-size:14px;cursor:pointer}

@@ -4,8 +4,8 @@
 (function(){
   var sec=document.querySelector('[data-sb="policies"]');if(!sec)return;
   var DOC={id:3,n:"دليل الموظف العام",v:3,up:"5 نوفمبر 2026",size:"871 KB",done:"14 نوفمبر 2026"};
-  if(window.SB_ROLE==="new")DOC.done=""; /* a newly activated account has not acknowledged it yet */
-  else try{var a=JSON.parse(localStorage.getItem("sb-v2-acked")||"{}");if(a[DOC.n+"#"+DOC.v])DOC.done=DOC.done||a[DOC.n+"#"+DOC.v]}catch(e){}
+  if(window.SB_ROLE==="new")DOC.done=""; /* a newly activated account has not acknowledged it yet; its own key (role-v2.js) */
+  try{var a=JSON.parse(localStorage.getItem(window.SB_ACK_KEY||"sb-v2-acked")||"{}");if(a[DOC.n+"#"+DOC.v])DOC.done=DOC.done||a[DOC.n+"#"+DOC.v]}catch(e){}
   var PARTS=[["hours","الدوام والحضور","ساعات العمل، البصمة، فترة السماح"],["penalty","حاسبة الجزاءات","احسب أثر التأخير أو الغياب"],
     ["leave","الإجازات","الأنواع، ومتى تقدّم الطلب"],["conduct","السلوك والانضباط","السرية والمظهر والتعامل"],
     ["perf","الأداء والتقييم","المؤشرات، والتقييم، والزيادة السنوية"],["exit","إنهاء الخدمة","فترة الإخطار والمستحقات"]];

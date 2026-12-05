@@ -61,6 +61,12 @@
   function setLang(l){lang=l;put("sb_lang",l);translate()}
   function setTheme(t){theme=t;if(t==="light")root.dataset.theme="light";else delete root.dataset.theme;put("sb_theme",t);translate()}
 
+  /* QA2 2026-12-05 (EXP-04/05): Arabic-Indic digits typed in the phone or a code field become Latin before Live's checks and the
+     \D strips below run (capture phase = first). Same helper as role-v2.js sbDigits, which this page does not load. */
+  function latin(s){return String(s).replace(/[٠-٩۰-۹]/g,function(d){return d.charCodeAt(0)%16})}
+  console.assert(latin("٩١x")==="91x");
+  document.addEventListener("input",function(e){var i=e.target;
+    if(i.matches&&i.matches('input[inputmode="numeric"],input[type="tel"]')){var v=latin(i.value);if(v!==i.value)i.value=v}},true);
   function omani(v){return /^[79]\d{7}$/.test(v)}
   console.assert(omani("91234567")&&omani("71234567")&&!omani("81234567")&&!omani("9123456")&&!omani("+96891234567"));
 
@@ -145,6 +151,7 @@
     code.addEventListener("input",function(){code.value=code.value.replace(/\D/g,"");if(!msg.hidden)say("")});
     $("v2-otp-ok").addEventListener("click",function(){
       if(code.value.length<6){say("أدخل الرمز كاملًا: 6 أرقام.");code.focus();return}
+      if(tries<=0){say("تجاوزت عدد المحاولات. اطلب رمزًا جديدًا.");code.focus();return} /* QA2 EXP-06: the lock holds until «إعادة إرسال الرمز» */
       if(code.value==="000000"){tries--;say(tries>0?"الرمز غير صحيح. تحقق منه وحاول مرة أخرى.":"تجاوزت عدد المحاولات. اطلب رمزًا جديدًا.");code.focus();code.setSelectionRange(6,6);return} /* 000000 = the wrong-code case, to show the state */
       clearTimeout(timer);step(2);translate();$("v2-otp-login").focus()});
     code.addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();$("v2-otp-ok").click()}});

@@ -513,3 +513,6 @@ html[dir=ltr] .sb-switch input:checked+i::after{transform:translateX(16px)}
   .cl-type li{grid-template-columns:1fr;gap:4px}
   .cl-grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,var(--w,150px)),1fr))}
 }
+
+/* QA2 2026-12-05 (item 20): small buttons are still a thumb's size on a phone */
+@media (max-width:640px){.sb-btn-s{min-height:44px}}

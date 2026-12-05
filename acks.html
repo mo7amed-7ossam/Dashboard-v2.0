@@ -26,7 +26,7 @@
     <p class="note">«تحديد الكل» يحدّد الظاهرين المؤهلين للتذكير فقط. يستلم الموظف رسالة واحدة تضم جميع مستنداته · بيانات تجريبية</p>
   </section>
 </div>
-<script src="ui.js?v=1205111206"></script>
+<script src="ui.js?v=1205122947"></script>
 <script>
 var TABS=["الكل","لديهم إقرارات معلّقة","مكتمل"],tab="لديهم إقرارات معلّقة",sel={},open={};
 var AD=DOCS.filter(function(d){return d.ack});
@@ -52,14 +52,16 @@ function render(){
   $("stats").innerHTML=[["acc","check","نسبة الإقرار",pc(d,a)+"%",'<span class="chip">'+d+' من '+a+'</span> للموظفين النشطين'],["","clock","لم تُقرأ بعد",a-d,"إقرار مطلوب"],["bad","clock","متأخر",l,"تجاوز آخر موعد للإقرار"],["","doc","مستندات تتطلب إقرارًا",AD.length,"من "+pl(DOCS.length,"مستند واحد","مستندَين","مستندات","مستندًا")+" في المكتبة"]].map(function(k){
     return '<div class="tile '+k[0]+'"><header><span>'+k[2]+'</span><span class="ico">'+ic(k[1],18)+'</span></header><div class="big">'+k[3]+'</div><footer>'+k[4]+'</footer></div>'}).join("");
   $("tabs").innerHTML=TABS.map(function(s){return '<button data-tab="'+s+'" aria-pressed="'+(s===tab)+'">'+s+'</button>'}).join("");
-  var list=vis(),n=Object.keys(sel).length,can=list.filter(ok).length;
+  /* only rows on screen stay selected, so a send never reaches hidden people (QA2 M-01) */
+  var list=vis();Object.keys(sel).forEach(function(i){if(!list.some(function(a){return a.i===+i}))delete sel[i]});
+  var n=Object.keys(sel).length,can=list.filter(ok).length;
   $("all").checked=can>0&&n===can;$("all").disabled=!can;
   $("send").disabled=!n;$("send").textContent=n?"إرسال تذكير للمحددين ("+n+")":"إرسال تذكير للمحددين";
   $("rows").innerHTML=list.length?list.map(function(x){var left=x.all-x.done;
     return '<tr><td>'+(left?'<label class="ck"><input type="checkbox" data-pick="'+x.i+'" aria-label="تحديد '+esc(x.name)+'"'+(sel[x.i]?' checked':'')+(ok(x)?'':' disabled')+'></label>':'')+'</td>'+
       '<td><div class="who">'+av(x.name)+'<div><b>'+esc(x.name)+'</b><small>'+esc(x.dept)+'</small></div></div></td>'+
       '<td class="full">'+prog(x.done,x.all,"مستندات قرأها")+'</td>'+
-      '<td class="full">'+(x.late?'<span class="st late">'+x.late+' متأخر</span>':left?'<span class="st">ضمن المهلة</span>':'<span class="st done">مكتمل</span>')+'</td>'+
+      '<td class="full">'+(x.late?'<span class="st late">'+pl(x.late,"متأخر واحد","متأخران","متأخرون","متأخرًا")+'</span>':left?'<span class="st">ضمن المهلة</span>':'<span class="st done">مكتمل</span>')+'</td>'+
       '<td class="hide m">'+(x.rem||'—')+'</td>'+
       '<td class="end full"><button class="btn sm" data-open="'+x.i+'" aria-expanded="'+!!open[x.i]+'">'+(open[x.i]?'إخفاء المستندات':'المستندات')+'</button> '+(left?(x.rem?'<button class="btn sm" disabled>أُرسل '+esc(x.rem)+'</button>':'<button class="btn sm" data-one="'+x.i+'">إرسال تذكير</button>'):'')+'</td></tr>'+
       (open[x.i]?'<tr class="det"><td colspan="6" class="full"><div class="dl">'+docsOf(x).map(function(d){return '<span><b>'+esc(d.n)+'</b> <span class="m">· الإصدار '+d.v+'</span></span><span class="st '+(d.read?'done">قرأ وأقرّ':d.late?'late">متأخر':'">بانتظار الإقرار')+'</span><span class="m">'+(d.read?ltr("2026-11-1"+(d.v+2)):'—')+'</span>'}).join("")+'</div></td></tr>':'')}).join(""):

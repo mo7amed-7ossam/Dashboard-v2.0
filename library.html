@@ -42,8 +42,8 @@ button.lnk:hover{color:var(--teal);text-decoration:underline}
     <p class="note" id="count"></p>
   </section>
 </div>
-<script src="ui.js?v=1205111206"></script>
-<script src="forms.js?v=1205111238"></script>
+<script src="ui.js?v=1205122947"></script>
+<script src="forms.js?v=1205122947"></script>
 <script>
 var tab="الكل",openV={};
 document.addEventListener("click",function(e){var b=e.target.closest("button[data-tab]");if(b){tab=b.dataset.tab;render()}
@@ -67,7 +67,7 @@ function render(){
   function over(d){var R=docRead(d);return d.ack&&d.due&&d.due<TODAY&&R.done<R.all}
   var list=DOCS.filter(function(d){return (tab==="الكل"||d.c===tab)&&(!ao||d.ack)&&(!lo||over(d))&&(!q||d.n.indexOf(q)>-1)});
   $("rows").innerHTML=list.length?list.map(function(d){var k=DOCS.indexOf(d),R=docRead(d),op=!!openV[k],open='data-doc="'+k+'"';
-    return '<tr><td class="full"><div class="who">'+cover(d.cv)+'<div><button class="lnk" '+open+' title="بيانات المستند">'+esc(d.n)+'</button>'+(d.author?'<small>تأليف '+esc(d.author)+' · رفعه '+esc(d.by||"—")+'</small>':'')+(d.bx?'<small class="bx">'+esc(d.bx)+'</small>':'')+'<small>'+ltr(d.file)+' · '+d.size.replace(" MB"," ميغابايت")+' · '+d.pages+' صفحة</small></div></div></td>'+
+    return '<tr><td class="full"><div class="who">'+cover(d.cv)+'<div><button class="lnk" '+open+' title="بيانات المستند">'+esc(d.n)+'</button>'+(d.author?'<small>تأليف '+esc(d.author)+' · رفعه '+esc(d.by||"—")+'</small>':'')+(d.bx?'<small class="bx">'+esc(d.bx)+'</small>':'')+'<small>'+ltr(d.file)+' · '+d.size.replace(" MB"," ميغابايت")+pgTxt(d.pages)+'</small></div></div></td>'+
       '<td><span class="chip s">'+esc(d.c)+'</span></td>'+
       '<td class="hide"><button class="btn sm vbtn" data-vrow="'+k+'" aria-expanded="'+op+'">'+(op?'إخفاء الإصدارات':vtxt(d.v))+'</button><small class="up">آخر تحديث '+dmy(d.up)+'</small></td>'+
       '<td class="full">'+(d.ack?prog(R.done,R.all,"قرأوا وأقرّوا"):'<span class="m">غير مطلوب</span>')+'</td>'+

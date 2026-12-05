@@ -57,8 +57,8 @@
   <div class="cl" id="list"></div>
   <p class="note" id="count"></p>
 </div>
-<script src="ui.js?v=1205111206"></script>
-<script src="forms.js?v=1205111238"></script>
+<script src="ui.js?v=1205122947"></script>
+<script src="forms.js?v=1205122947"></script>
 <script>
 var TABS=["جديدة","قيد المراجعة","مغلقة","الكل"],tab="جديدة",CLS={"قيد المراجعة":"","مغلقة":"done"};
 function kindOf(c){return c.kind||"شكوى"}
@@ -68,13 +68,19 @@ function cnt(s){return COMPL.filter(function(c){return s==="الكل"||c.st===s}
 function days(a){return Math.max(0,Math.round((new Date(TODAY)-new Date(a.slice(0,10)))/864e5))}
 function openC(c){
   var d=dlg("drawer md cw");
-  d.innerHTML='<form novalidate style="display:contents"><div class="dr-h"><h2>'+kindOf(c)+' <span class="ltr m">'+c.code+'</span></h2><button type="button" class="xbtn" data-close aria-label="إغلاق" title="إغلاق">×</button></div><div class="dr-b">'+
+  d.innerHTML='<form novalidate style="display:contents"><div class="dr-h"><h2>'+kindOf(c)+' <span class="ltr m">'+c.code+'</span></h2><button type="button" class="xbtn" data-leave aria-label="إغلاق" title="إغلاق">×</button></div><div class="dr-b">'+
     '<div><div class="cm" style="margin-bottom:8px"><span class="chip'+(c.kind?'':' bad')+'">'+kindOf(c)+'</span><span class="chip s">'+esc(c.cat)+'</span>'+sender(c)+'<span>وصلت '+ltr(c.at)+'</span></div><p class="quote">'+esc(c.x)+'</p></div>'+
     '<div><h3>الحالة</h3><div class="picks">'+["جديدة","قيد المراجعة","مغلقة"].map(function(s){return '<label><input type="radio" name="st" value="'+s+'"'+(s===c.st?' checked':'')+'><span>'+s+'</span></label>'}).join("")+'</div></div>'+
     '<label class="f"><h3>الرد على صاحب الرسالة</h3><textarea class="in" name="reply" placeholder="يظهر هذا الرد لمن يفتح الرسالة برمز المتابعة.">'+esc(c.reply||"")+'</textarea><small>'+(c.by?'ذكر المرسل اسمه، ويظهر له الرد عند فتح رسالته.':'لا يُرسل إشعار باسم الموظف، لأن هويته غير معروفة للنظام.')+'</small></label>'+
     '<label class="f"><h3>ملاحظة داخلية</h3><textarea class="in" name="note" placeholder="للإدارة فقط، ولا تظهر للموظف.">'+esc(c.note||"")+'</textarea></label></div>'+
-    '<div class="dr-f"><span class="anon dirty" style="margin-inline-end:auto">'+(c.by?'المرسل: '+esc(c.by):'المرسل مجهول')+'</span><button type="button" class="btn" data-close>إلغاء</button><button class="btn k">حفظ</button></div></form>';
-  d.querySelector("form").addEventListener("submit",function(ev){ev.preventDefault();var f=ev.target,was=c.st;
+    '<div class="dr-f"><span class="anon dirty" style="margin-inline-end:auto">'+(c.by?'المرسل: '+esc(c.by):'المرسل مجهول')+'</span><button type="button" class="btn" data-leave>إلغاء</button><button class="btn k">حفظ</button></div></form>';
+  /* closing with a typed reply asks first (QA2 L-09) */
+  var dirty=false,fm=d.querySelector("form");fm.addEventListener("input",function(){dirty=true});
+  function leave(){if(dirty)askDiscard(function(){d.close()});else d.close()}
+  d.querySelectorAll("[data-leave]").forEach(function(b){b.onclick=leave});d.oncancel=function(ev){ev.preventDefault();leave()};
+  fm.addEventListener("submit",function(ev){ev.preventDefault();var f=ev.target,was=c.st;
+    /* closing tells the sender the outcome, so it needs a reply (QA2 L-08) */
+    if(f.st.value==="مغلقة"&&!f.reply.value.trim()){var rl=f.reply.closest(".f");if(!rl.querySelector(".err"))rl.insertAdjacentHTML("beforeend",'<small class="err">اكتب ردًّا لصاحب الرسالة قبل إغلاقها.</small>');f.reply.setAttribute("aria-invalid","true");f.reply.focus();return}
     c.st=f.st.value;c.reply=f.reply.value.trim();c.note=f.note.value.trim();d.close();render();
     toast("تم الحفظ — "+kindOf(c)+" "+c.code+" «"+c.st+"»"+(c.reply?"، والرد ظاهر لصاحبها.":"."))});
   d.showModal();

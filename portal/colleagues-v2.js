@@ -5,6 +5,7 @@
    APEX: EMPLOYEES (name, photo, email, job, department → branch) where the account is approved; leader = DEPARTMENTS.TEAM_LEADER_ID.
    Test: ?people=0. */
 (function(){
+  /* QA2 EXP-33/34: the signed-in employee and his department as «حسابي» shows them (profile-v2.js BASE), the team as role-v2.js SB_TEAM */
   var ME="يوسف ناصر",MYDEP="التسويق";
   /* [name, job, department, branch, email, leader?] */
   var P=[["أحمد الشحي","مسؤول مبيعات ميدانية","مبيعات المعبيلة","المعبيلة","sales1@example.com"],["أسماء الحارثية","ممثلة خدمة العملاء","خدمات ما بعد البيع","المكتب الرئيسي","care1@example.com"],
@@ -13,11 +14,12 @@
     ["راشد البلوشي","مدير الحسابات","المحاسبة","المكتب الرئيسي","accounts@example.com",1],["ريم البلوشي","مصممة جرافيك","التسويق","المكتب الرئيسي","design@example.com"],
     ["سالم الريامي","مدير خدمات ما بعد البيع","خدمات ما بعد البيع","المكتب الرئيسي","aftersales@example.com",1],["سيف بن راشد","مدير العمليات","العمليات","المكتب الرئيسي","operations@example.com",1],
     ["شيماء الهنائية","مصممة مطابخ","مبيعات العذيبة","العذيبة","sales7@example.com"],["عبدالله الفارسي","مسؤول مبيعات ميدانية","مبيعات صحار","صحار","sales9@example.com"],
-    ["علي بن سيف","مدير الموارد البشرية","الموارد البشرية","المكتب الرئيسي","hr@example.com",1],["عمر فاروق","مدير فرع","مبيعات عبري","عبري","ibri@example.com",1],
+    ["علي بن سيف","مدير الموارد البشرية","الموارد البشرية","المكتب الرئيسي","hr@example.com",1],["سعيد الغافري","مدير فرع","مبيعات عبري","عبري","ibri@example.com",1],
     ["فهد المعشني","مدير فرع","مبيعات صلالة","صلالة","salalah@example.com",1],["ليلى الرواحية","أخصائية موارد بشرية","الموارد البشرية","المكتب الرئيسي","hr2@example.com"],
     ["مازن الكندي","مدير فرع","مبيعات العذيبة","العذيبة","azaiba@example.com",1],["ناصر بن حمد","المدير العام","الإدارة العامة","المكتب الرئيسي","gm@example.com",1],
     ["هلال العامري","مدير فرع","مبيعات إبراء","إبراء","ibra@example.com",1],["يوسف الهنائي","مدير فرع","مبيعات المعبيلة","المعبيلة","mabela@example.com",1],
-    ["يوسف ناصر","مطور ويب","التسويق","المكتب الرئيسي","demo.user@example.com"]];
+    ["يوسف ناصر","مطور ويب","التسويق","المكتب الرئيسي","demo.user@example.com"],["عمر فاروق","منسق تسويق","التسويق","المكتب الرئيسي","marketing2@example.com"],
+    ["عمر فاروق","أخصائي تسويق رقمي","التسويق","المكتب الرئيسي","digital@example.com"]];
   /* the same list feeds the public profile page (employee.html, 2026-12-02) */
   window.SB_PEOPLE=P;
   var sec=document.querySelector('[data-sb="colleagues"]');if(!sec)return;
@@ -46,8 +48,8 @@
       '<button type="button" id="v2g-d-mine" data-d="'+MYDEP+'" aria-pressed="'+(S.dep===MYDEP)+'">قسمي <small>'+MYDEP+"</small></button>"+
       ds.filter(function(d){return d!==MYDEP}).map(function(d,i){return '<button type="button" id="v2g-d-'+i+'" data-d="'+d+'" aria-pressed="'+(S.dep===d)+'">'+d+"</button>"}).join("")+"</div>"}
   function refresh(){sec.querySelector("#v2g-body").innerHTML=body();sec.querySelector("#v2g-railw").innerHTML=rail();sec.querySelector("#v2g-count").textContent=count()}
-  function count(){var n=list().length;return n===1?"زميل واحد":n===2?"زميلان":n<=10?n+" زملاء":n+" زميلًا"}
-  sec.innerHTML='<div class="v2g-top"><label class="v2g-search"><span class="v2g-vh">ابحث عن زميل</span>'+IC.search+'<input id="v2g-q" type="search" placeholder="الاسم أو الوظيفة أو الفرع"></label><span class="v2g-count" id="v2g-count">'+count()+"</span></div>"+
+  function count(){var n=list().length;return n===0?"لا نتائج":n===1?"زميل واحد":n===2?"زميلان":n<=10?n+" زملاء":n+" زميلًا"}
+  sec.innerHTML='<div class="v2g-top"><label class="v2g-search"><span class="v2g-vh">ابحث عن زميل</span>'+IC.search+'<input id="v2g-q" type="search" placeholder="الاسم أو الوظيفة أو الفرع"></label><span class="v2g-count" id="v2g-count" aria-live="polite">'+count()+"</span></div>"+
     '<div id="v2g-depsw">'+deps()+'</div><div class="v2g-wrap"><div id="v2g-railw">'+rail()+'</div><div id="v2g-body">'+body()+"</div></div>";
   sec.addEventListener("input",function(e){if(e.target.id==="v2g-q"){S.q=e.target.value;refresh()}});
   sec.addEventListener("click",function(e){var b=e.target.closest("[data-d]");if(!b)return;S.dep=b.dataset.d;var id=b.id;sec.querySelector("#v2g-depsw").innerHTML=deps();refresh();document.getElementById(id).focus()});

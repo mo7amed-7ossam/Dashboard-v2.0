@@ -33,8 +33,8 @@
     <p class="note" id="count"></p>
   </section>
 </div>
-<script src="ui.js?v=1205111206"></script>
-<script src="forms.js?v=1205111238"></script>
+<script src="ui.js?v=1205122947"></script>
+<script src="forms.js?v=1205122947"></script>
 <script>
 /* shortcut: sample numbers built from the employee's place in the list; replace with the real view, read and training records in APEX */
 var NEWSN=NEWS.filter(function(n){return n.st!=="مسودة"}).length,DOCN=DOCS.filter(function(d){return d.ack}).length,FILEN=prof(EMPS[0]).all;
@@ -65,7 +65,9 @@ function render(){
   function sum(f){return base.reduce(function(a,r){return a+f(r)},0)}
   var dR=sum(function(r){return r.docs}),fR=sum(function(r){return r.files}),tD=sum(function(r){return (TR[r.e.name]||{}).done||0}),tA=sum(function(r){return (TR[r.e.name]||{}).all||0}),
       full=base.filter(function(r){return r.files>=FILEN}).length,ofN=pl(n,"موظف واحد نشط","موظفَين نشطَين","موظفين نشطين","موظفًا نشطًا");
-  $("stats").innerHTML=[["acc","bell","فتحوا كل الأخبار",share(function(r){return r.news>=NEWSN}),"من "+ofN+" · "+pl(NEWSN,"خبر واحد منشور","خبران منشوران","أخبار منشورة","خبرًا منشورًا")],["","doc","إقرارات القراءة",pc(dR,n*DOCN)+"%",dR+" من "+pl(n*DOCN,"إقرار واحد","إقرارَين","إقرارات","إقرارًا")],["","users","متوسط اكتمال الملفات الشخصية",pc(fR,n*FILEN)+"%","ملفات مكتملة بالكامل: "+full+" من "+ofN],["","cap","أجابوا عن أسئلة التدريب",pc(tD,tA)+"%",tD+" من "+tA+" · "+pl(LIVE.length,"تدريب واحد منشور","تدريبان منشوران","تدريبات منشورة","تدريبًا منشورًا")]].map(function(k){
+  /* a search that matches no one says so, instead of «من لا موظفين» (QA2 L-04) */
+  var none="لا يوجد موظفون مطابقون للبحث.";
+  $("stats").innerHTML=[["acc","bell","فتحوا كل الأخبار",share(function(r){return r.news>=NEWSN}),n?"من "+ofN+" · "+pl(NEWSN,"خبر واحد منشور","خبران منشوران","أخبار منشورة","خبرًا منشورًا"):none],["","doc","إقرارات القراءة",pc(dR,n*DOCN)+"%",n?dR+" من "+pl(n*DOCN,"إقرار واحد","إقرارَين","إقرارات","إقرارًا"):none],["","users","متوسط اكتمال الملفات الشخصية",pc(fR,n*FILEN)+"%",n?"ملفات مكتملة بالكامل: "+full+" من "+ofN:none],["","cap","أجابوا عن أسئلة التدريب",pc(tD,tA)+"%",n?tD+" من "+tA+" · "+pl(LIVE.length,"تدريب واحد منشور","تدريبان منشوران","تدريبات منشورة","تدريبًا منشورًا"):none]].map(function(k){
     return '<div class="tile '+k[0]+'"><header><span>'+k[2]+'</span><span class="ico">'+ic(k[1],18)+'</span></header><div class="big">'+k[3]+'</div><footer>'+k[4]+'</footer></div>'}).join("");
   $("tabs").innerHTML=TABS.map(function(s){return '<button data-tab="'+s+'" aria-pressed="'+(s===tab)+'">'+s+'<b>'+cnt(s)+'</b></button>'}).join("");
   var list=base.filter(function(r){return tab==="الكل"||r.lv===tab}).sort(function(a,b){return a.score-b.score});

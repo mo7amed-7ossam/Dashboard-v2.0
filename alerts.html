@@ -44,8 +44,8 @@
     <p class="note" id="count"></p>
   </section>
 </div>
-<script src="ui.js?v=1205111206"></script>
-<script src="forms.js?v=1205111238"></script>
+<script src="ui.js?v=1205122947"></script>
+<script src="forms.js?v=1205122947"></script>
 <script>
 var TABS=["الكل","أُرسل","مجدول","مسودة"],tab="الكل",KIC={"رسالة":"mail","تذكير بمستند":"folder","تذكير بخبر":"doc","تذكير بتدريب":"cap","تذكير باستكمال الملف الشخصي":"users"};
 function cnt(s){return ALERTS.filter(function(x){return s==="الكل"||x.st===s}).length}
@@ -73,7 +73,7 @@ function render(){
   $("list").innerHTML=list.length?list.map(function(x){var i=ALERTS.indexOf(x),n=people(x).length,dr=x.st==="مسودة",sc=x.st==="مجدول";
     return '<article class="nr'+(dr?' draft':'')+'"><span class="ai">'+ic(KIC[x.kind]||"mail",20)+'</span>'+
       '<div class="nb"><h3><b>'+esc(x.t)+'</b>'+(dr?'<span class="chip d">مسودة</span>':sc?'<span class="chip s">مجدول</span>':'')+'<span class="tx">'+esc(x.x)+'</span></h3>'+
-      '<div class="nm"><span class="chip s">'+esc(x.kind)+'</span>'+chs(x)+(x.at?'<span>'+(sc?'يُرسل ':'')+ltr(x.at)+'</span>':'')+'<span>إلى <span class="n">'+n+'</span> من <span class="n">'+EMPS.length+'</span></span></div></div>'+
+      '<div class="nm"><span class="chip s">'+esc(x.kind)+'</span>'+chs(x)+(x.at?'<span>'+(sc?'يُرسل ':'')+ltr(x.at)+'</span>':'')+'<span>إلى <span class="n">'+n+'</span> من <span class="n">'+actives().length+'</span></span></div></div>'+
       (x.st==="أُرسل"?prog(Math.min(x.seen||0,n),n,"فتحوا التنبيه"):'')+
       '<div class="na">'+(x.st==="أُرسل"?'<button class="btn sm" data-got="'+i+'">من فتحه</button><button class="btn sm" data-copy="'+i+'">نسخ</button>':
         '<button class="btn sm k" data-now="'+i+'">إرسال الآن</button><button class="btn sm" data-form="alert" data-i="'+i+'">تعديل</button><button class="btn sm" data-del="alert" data-i="'+i+'">حذف</button>')+'</div></article>'}).join(""):
