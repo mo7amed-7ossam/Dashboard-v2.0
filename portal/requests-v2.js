@@ -15,7 +15,7 @@
     MINE=[
       {no:"REQ-1052",type:"إجازة",at:"2026-11-29 09:40",st:"قيد الإجراء",d:{kind:"سنوية",from:"2026-12-14",to:"2026-12-18",days:5},why:"سفر عائلي إلى صلالة."},
       {no:"REQ-1049",type:"سلفة",at:"2026-11-24 11:05",st:"قيد الإجراء",d:{amount:50,months:1},why:"رسوم دراسية للأبناء."},
-      {no:"REQ-1043",type:"إجازة",at:"2026-11-16 11:20",st:"معتمد",d:{kind:"سنوية",from:"2026-11-26",to:"2026-11-27",days:2},why:"ظرف شخصي.",lead:{ok:true,at:"2026-11-16 14:02"}},
+      {no:"REQ-1043",type:"إجازة",at:"2026-11-16 11:20",st:"معتمد",d:{kind:"سنوية",from:"2026-11-25",to:"2026-11-26",days:2},why:"ظرف شخصي.",lead:{ok:true,at:"2026-11-16 14:02"}},
       {no:"REQ-1038",type:"انصراف مبكر",at:"2026-11-09 08:30",st:"معتمد",d:{date:"2026-11-09",time:"13:00"},why:"موعد في المستشفى.",lead:{ok:true,at:"2026-11-09 08:55"}},
       {no:"REQ-1031",type:"سلفة",at:"2026-10-28 10:10",st:"مرفوض",d:{amount:150,months:2},why:"صيانة السيارة.",hr:{ok:false,at:"2026-10-29 09:15",note:"توجد سلفة قائمة لم يكتمل سدادها، ويمكن التقديم بعد سدادها."}},
       {no:"REQ-1027",type:"إجازة",at:"2026-10-20 16:00",cancelAt:"2026-10-20 18:30",st:"ملغى",d:{kind:"طارئة",from:"2026-10-21",to:"2026-10-21",days:1},why:"ظرف عائلي."}],
@@ -37,6 +37,7 @@
       {no:"REQ-1042",name:"عمر صادق",dep:"خدمات العملاء",type:"إجازة",at:"2026-11-21 09:15",st:"معتمد",d:{kind:"سنوية",from:"2026-12-10",to:"2026-12-14",days:5},why:"زيارة الأهل.",lead:{ok:true,at:"2026-11-21 11:30"},seen:"2026-11-21 12:05"},
       {no:"REQ-1037",name:"بشرى المعمرية",dep:"المحاسبة",type:"انصراف مبكر",at:"2026-11-25 08:00",st:"مرفوض",d:{date:"2026-11-25",time:"11:00"},why:"ظرف شخصي.",lead:{ok:false,at:"2026-11-25 08:30",note:"وقت إقفال الحسابات الشهري."}}],
     ROLE=window.SB_ROLE||"emp",LEAD=window.SB_ADMIN_IN_PORTAL&&ROLE==="lead",HR=window.SB_ADMIN_IN_PORTAL&&ROLE==="hr",TODAY="2026-11-30";
+  MINE.concat(TEAM,HRQ,OTHERS).forEach(function(r){if(r.type==="إجازة")r.d.days=span(r.d.from,r.d.to)});
   if(/[?&]reqs=0/.test(q)){MINE=[];TEAM=[];HRQ=[];OTHERS=[]}
   if(ROLE==="new"){MINE=[];TEAM=[];HRQ=[];BAL=30} /* a newly activated account: nothing asked yet, the full year ahead */
   if(/[?&]reqs=long/.test(q))MINE.unshift({no:"REQ-1053",type:"إجازة",at:"2026-11-30 07:50",st:"قيد الإجراء",d:{kind:"سنوية",from:"2026-12-20",to:"2027-01-03",days:15},why:"إجازة سنوية طويلة لزيارة الأهل خارج السلطنة، مع ترتيب تسليم المهام الجارية لزميل من الفريق نفسه قبل السفر بأسبوع كامل."});
@@ -201,7 +202,8 @@
     if(undo){var u=t.querySelector("button");u.onclick=function(){undo();render();gone()};u.onkeydown=function(e){if(e.key==="Escape")gone()};u.focus()}
     clearTimeout(t._h);(function wait(){t._h=setTimeout(function(){if(t.contains(document.activeElement)||t.matches(":hover"))return wait();gone()},6000)})()}
   function find(no){return MINE.concat(TEAM,HRQ).filter(function(r){return r.no===no})[0]}
-  function span(a,b){return Math.round((Date.parse(b)-Date.parse(a))/864e5)+1}
+  /* Mohamed 2026-12-05: Friday is the weekly day off and is not taken from the leave; Saturday is a workday */
+  function span(a,b){for(var n=0,t=Date.parse(a),e=Date.parse(b);t<=e;t+=864e5)if(new Date(t).getUTCDay()!==5)n++;return n}
   function nowAt(){return TODAY+" "+new Date().toTimeString().slice(0,5)}
 
   /* «طلب جديد»: a native modal <dialog> (focus stays inside, Esc and the backdrop close it, the page behind is inert).
@@ -232,13 +234,13 @@
       '<footer><button type="button" class="v2r-btn" data-act="submit">تقديم الطلب</button><button type="button" class="v2r-ghost" data-act="close">إلغاء</button></footer>'}
   function calc(){var f=F,el=dlg.querySelector("#v2r-calc"),t="",short=false;
     if(f.type==="إجازة"&&f.from&&f.to&&f.to>=f.from){f.days=span(f.from,f.to);short=f.kind==="سنوية"&&f.days>free();
-      t=days(f.days)+(f.kind==="سنوية"?" · "+(short?"الرصيد لا يكفي (المتاح "+after(free())+")":"الرصيد بعد الطلب: "+after(free()-f.days)):"")}
+      t=!f.days?"يوم الجمعة عطلة ولا يُحتسب من الإجازة.":days(f.days)+(f.kind==="سنوية"?" · "+(short?"الرصيد لا يكفي (المتاح "+after(free())+")":"الرصيد بعد الطلب: "+after(free()-f.days)):"")}
     else if(f.type==="إجازة")f.days=0;
     if(f.type==="سلفة"&&f.amount>0&&f.months>0&&f.months<=12&&f.months%1===0)t="القسط الشهري: "+omr(inst(f))+" لمدة "+(f.months===2?"شهرين":months(f.months));
     if(el){el.innerHTML=t;el.classList.toggle("v2r-short",short)}
     dlg.querySelector("#v2r-hint").textContent=(f.type==="سلفة"?"يمرّ الطلب على الموارد البشرية.":"يمرّ الطلب على المدير المباشر.")+" ستصلك رسالة واتساب عند القرار."}
   function check(f){var e={};
-    if(f.type==="إجازة"){if(!f.from||!f.to)e.dates="اختر تاريخ البداية والنهاية.";else if(f.from<TODAY)e.dates="لا يمكن طلب إجازة بتاريخ مضى.";else if(f.to<f.from)e.dates="تاريخ النهاية قبل تاريخ البداية.";else if(f.kind==="سنوية"&&f.days>free())e.dates="الرصيد لا يكفي لهذه المدة.";
+    if(f.type==="إجازة"){if(!f.from||!f.to)e.dates="اختر تاريخ البداية والنهاية.";else if(f.from<TODAY)e.dates="لا يمكن طلب إجازة بتاريخ مضى.";else if(f.to<f.from)e.dates="تاريخ النهاية قبل تاريخ البداية.";else if(!span(f.from,f.to))e.dates="الفترة المختارة يوم جمعة، وهو عطلة. اختر أيام عمل.";else if(f.kind==="سنوية"&&f.days>free())e.dates="الرصيد لا يكفي لهذه المدة.";
       /* QA2 EXP-21: no two leaves on the same day; a cancelled or rejected one frees its days */
       else{var o=MINE.filter(function(r){return r.type==="إجازة"&&r.st!=="ملغى"&&r.st!=="مرفوض"&&r.d.from<=f.to&&f.from<=r.d.to})[0];
         if(o)e.dates="لديك طلب إجازة "+o.no+" يشمل بعض هذه الأيام ("+range(o.d.from,o.d.to)+"). اختر أيامًا لا تتداخل معه."}}
@@ -247,7 +249,7 @@
       else if(MINE.some(function(r){return r.type==="سلفة"&&r.st==="قيد الإجراء"}))e.amount="لديك سلفة قيد المراجعة، ويمكنك طلب سلفة جديدة بعد البتّ فيها."}
     else if(!f.date||!f.time)e.when="اختر التاريخ ووقت الانصراف.";else if(f.date<TODAY)e.when="لا يمكن طلب انصراف بتاريخ مضى.";
     if(!f.why||f.why.trim().length<5)e.why=f.why&&f.why.trim()?"اكتب سببًا أوضح: 5 أحرف على الأقل.":"اكتب سبب الطلب.";return e}
-  console.assert(span("2026-12-14","2026-12-18")===5&&check({type:"سلفة",amount:10.5,months:2,why:"سبب الطلب"}).amount&&check({type:"سلفة",amount:100,months:13,why:"سبب الطلب"}).amount&&check({type:"إجازة",kind:"سنوية",from:"2026-11-01",to:"2026-11-02",days:2,why:"سبب الطلب"}).dates);
+  console.assert(span("2026-12-14","2026-12-18")===4&&span("2026-12-18","2026-12-18")===0&&span("2026-12-19","2026-12-19")===1&&check({type:"سلفة",amount:10.5,months:2,why:"سبب الطلب"}).amount&&check({type:"سلفة",amount:100,months:13,why:"سبب الطلب"}).amount&&check({type:"إجازة",kind:"سنوية",from:"2026-11-01",to:"2026-11-02",days:2,why:"سبب الطلب"}).dates);
   console.assert(ROLE==="new"||/[?&]reqs=0/.test(q)||/REQ-1052/.test(check({type:"إجازة",kind:"طارئة",from:"2026-12-18",to:"2026-12-20",days:3,why:"سبب الطلب"}).dates||"")); /* overlaps the sample REQ-1052 (14–18 Dec) */
   function showErr(e){["dates","amount","when","why"].forEach(function(k){var p=dlg.querySelector("#v2r-e-"+k);if(!p)return;p.textContent=e[k]||"";
       [].forEach.call(dlg.querySelectorAll('[aria-describedby="v2r-e-'+k+'"]'),function(i){if(e[k])i.setAttribute("aria-invalid","true");else i.removeAttribute("aria-invalid")})})}
