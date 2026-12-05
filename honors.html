@@ -44,12 +44,13 @@
     <p class="note">بيانات تجريبية.</p>
   </section>
 </div>
-<script src="ui.js?v=1205101443"></script>
-<script src="forms.js?v=1203124500"></script>
+<script src="ui.js?v=1205111206"></script>
+<script src="forms.js?v=1205111238"></script>
 <script>
 var htab="eom";
 function job(n){var e=EMPS.filter(function(x){return x.name===n})[0];return e?e.job+" — "+e.dept:""}
-function names(){return EMPS.map(function(e){return e.name})}
+/* honours go to active employees only (QA 2026-12-05) */
+function names(){return actives().map(function(e){return e.name})}
 function amt(v){return '<span class="n">'+Number(v||0).toLocaleString("en-US")+'</span> ر.ع'}
 /* saving a new month moves the month it replaces into the record */
 function archive(kind,old){if(old.month)HONOR.hist.unshift(kind==="eom"?{kind:kind,month:old.month,name:old.name,why:old.why}:{kind:kind,month:old.month,list:old.list})}

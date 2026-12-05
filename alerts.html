@@ -44,8 +44,8 @@
     <p class="note" id="count"></p>
   </section>
 </div>
-<script src="ui.js?v=1205101443"></script>
-<script src="forms.js?v=1203124500"></script>
+<script src="ui.js?v=1205111206"></script>
+<script src="forms.js?v=1205111238"></script>
 <script>
 var TABS=["الكل","أُرسل","مجدول","مسودة"],tab="الكل",KIC={"رسالة":"mail","تذكير بمستند":"folder","تذكير بخبر":"doc","تذكير بتدريب":"cap","تذكير باستكمال الملف الشخصي":"users"};
 function cnt(s){return ALERTS.filter(function(x){return s==="الكل"||x.st===s}).length}
@@ -57,7 +57,7 @@ function openGot(x){var P=people(x),n=Math.min(x.seen||0,P.length);
 document.addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;
   if(b.dataset.tab){tab=b.dataset.tab;render()}
   if(b.dataset.got)openGot(ALERTS[b.dataset.got]);
-  if(b.dataset.now){var s=ALERTS[b.dataset.now];s.st="أُرسل";s.at=TODAY+" 09:00";s.seen=0;render();toast("تم إرسال التنبيه إلى "+people(s).length+" موظفين.")}
+  if(b.dataset.now){var s=ALERTS[b.dataset.now];s.st="أُرسل";s.at=TODAY+" 09:00";s.seen=0;render();toast("تم إرسال التنبيه إلى "+nEmp(people(s).length)+".")}
   if(b.dataset.copy){var c=JSON.parse(JSON.stringify(ALERTS[b.dataset.copy]));c.st="مسودة";c.at="";c.seen=0;delete c.sent;ALERTS.unshift(c);tab="مسودة";render();toast("تم نسخ التنبيه كمسودة: «"+c.t+"».")}});
 document.addEventListener("input",function(e){if(e.target.id==="q"||e.target.id==="kind"||e.target.id==="ch")render()});
 function render(){

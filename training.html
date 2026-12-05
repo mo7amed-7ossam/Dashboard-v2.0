@@ -151,8 +151,8 @@
   <section class="card" id="resBox" style="margin-top:12px"><div class="tb"><table><thead><tr><th>الموظف</th><th>التدريب</th><th>الدرجة</th><th>المحاولات</th><th>قرار المدير المباشر</th></tr></thead><tbody id="rrows"></tbody></table></div></section>
   <p class="note" id="count"></p>
 </div>
-<script src="ui.js?v=1205101443"></script>
-<script src="forms.js?v=1203124500"></script>
+<script src="ui.js?v=1205111206"></script>
+<script src="forms.js?v=1205111238"></script>
 <script>
 var KINDS=["تدريبات السندباد","تدريب OPPEIN","تدريبات خارجية"],KCLS={"تدريب OPPEIN":" op","تدريبات خارجية":" ex"},TABS=["الكل"].concat(KINDS),tab="الكل",
     MK=["ملف PDF","فيديو يوتيوب","فيديو مرفوع"],MAXO=6,
@@ -184,7 +184,6 @@ function nfile(p){return p.mats.filter(function(m){return kindOf(m)===MK[0]}).le
 function nvid(p){return p.mats.length-nfile(p)}
 function left(due){return Math.round((new Date(due)-new Date(TODAY))/864e5)}
 /* Arabic counts: 1 and 2 have their own words, 3–10 take the plural, 11 and up the singular */
-function pl(n,one,two,many,sing){return n===0?"لا "+many:n===1?one:n===2?two:n+" "+(n<=10?many:sing)}
 console.assert(pl(1,"فئة واحدة","فئتان","فئات","فئة")==="فئة واحدة"&&pl(3,"","","فئات","فئة")==="3 فئات"&&pl(12,"","","فئات","فئة")==="12 فئة");
 document.addEventListener("click",function(e){document.querySelectorAll("details.mn[open]").forEach(function(m){if(!m.contains(e.target)||e.target.closest(".mn > div button"))m.open=false})});
 /* shortcut: 200 MB is a placeholder limit until the video storage is decided */
@@ -246,7 +245,7 @@ FORMS.prog=function(src){
               (ok?'<em>الإجابة الصحيحة</em>':'<span></span>')+(q.opts.length>2?xs('data-ro="'+i+':'+j+'"',"حذف الاختيار"):'<span></span>')+'</div>'}).join("")+
             (q.opts.length<MAXO?'<button type="button" class="qadd" data-ao="'+i+'">+ إضافة اختيار</button>':'')+'</div></div>'}
       function drawQ(){var L=P.qs,C=P.cats;
-        bq.innerHTML=head("بنك أسئلة الاختبار",(L.length?(L.length===1?"سؤال واحد":L.length===2?"سؤالان":L.length+" أسئلة")+" · علّم الدائرة بجوار الإجابة الصحيحة · ":"")+"لا تظهر للموظف؛ يُختار منها اختبار عشوائي في نهاية التدريب")+
+        bq.innerHTML=head("بنك أسئلة الاختبار",(L.length?pl(L.length,"سؤال واحد","سؤالان","أسئلة","سؤالًا")+" · علّم الدائرة بجوار الإجابة الصحيحة · ":"")+"لا تظهر للموظف؛ يُختار منها اختبار عشوائي في نهاية التدريب")+
           (C.length?C.map(function(cn,c){var I=[];L.forEach(function(q,i){if(q.g===c)I.push(i)});
             return '<div class="cat"><div class="cath"><span class="qn">'+letter(c)+'</span><b>'+(esc(cn)||'<span class="m">فئة بلا اسم</span>')+'</b><span class="m" style="font-size:var(--t-sm)">'+pl(I.length,"سؤال واحد","سؤالان","أسئلة","سؤالًا")+'</span></div>'+
               '<div class="qg">'+I.map(function(i,n){return qcard(i,n,I.length)}).join("")+'<button type="button" class="qadd" data-add="q" data-c="'+c+'">+ إضافة سؤال في «'+(esc(cn)||letter(c))+'»</button></div></div>'}).join(""):
@@ -297,6 +296,8 @@ FORMS.prog=function(src){
         if(k===MK[1]&&m.src&&!ytId(m.src)){mark(R+'[data-k=src]');return "رابط المادة "+at2(P.mats,i)+" ليس رابط يوتيوب صحيحًا."}
         if(!has){mark(R+(k===MK[1]?'[data-k=src]':'.vup'));return (k===MK[1]?"اكتب رابط يوتيوب":k===MK[0]?"اختر ملف PDF":"اختر ملف الفيديو")+" للمادة "+at2(P.mats,i)+"."}
         if(!m.cv){mark(R+'.cvb');return "ارفع صورة الغلاف للمادة "+at2(P.mats,i)+"."}}
+      var pub=f.st.value==="منشور";
+      if(pub&&!P.mats.length){mark("#pgm .qadd, #pgm button");return "أضف مادة واحدة على الأقل قبل النشر، أو احفظ التدريب كمسودة."}
       this.checkStep=3;
       for(var n=0;n<P.qs.length;n++){var q=P.qs[n],right=q.ok>-1?q.opts[q.ok]:"";
         var Q='#pgq [data-q="'+n+'"] ';
@@ -304,10 +305,11 @@ FORMS.prog=function(src){
         if(q.opts.filter(Boolean).length<2){mark(Q+'[data-o]');return "السؤال "+at2(P.qs,n)+" يحتاج اختيارين على الأقل."}
         if(!right){mark(Q+'input[type=radio]');return "حدّد الإجابة الصحيحة للسؤال "+at2(P.qs,n)+"."}
         q.opts=q.opts.filter(Boolean);q.ok=q.opts.indexOf(right)}
+      if(pub&&!P.qs.length){mark("#pgq .qadd");return "أضف سؤالًا واحدًا على الأقل قبل النشر، أو احفظ التدريب كمسودة."}
       var am=A.check(f);if(am){this.checkStep=4;return am}},
     save:function(f){var o=src||{done:0},r=A.calc();if(isNew)TRAIN.push(o);
       o.tab=f.tab.value;o.st=f.st.value;o.n=f.n.value;o.en=f.en.value;o.x=f.x.value;o.xen=f.xen.value;o.due=f.due.value;o.cats=P.cats;o.mats=P.mats;o.qs=P.qs;o.aud=A.value();o.done=Math.min(o.done,r.see.length);
-      return o.st==="منشور"?"تم الحفظ — «"+o.n+"» منشور في مركز التدريب لـ "+r.see.length+" موظفين"+(r.exc.length?" (مستثنى "+r.exc.length+")":"")+".":"تم الحفظ كمسودة — «"+o.n+"» غير ظاهر للموظفين."}}};
+      return o.st==="منشور"?"تم الحفظ — «"+o.n+"» منشور في مركز التدريب لـ "+nEmp(r.see.length)+""+(r.exc.length?" (مستثنى "+r.exc.length+")":"")+".":"تم الحفظ كمسودة — «"+o.n+"» غير ظاهر للموظفين."}}};
 function openResults(p){var R=results(p),by={};R.forEach(function(r){by[r.e.name]=r});
   peoplePanel({title:"من أجاب عن أسئلة التدريب",name:p.n,item:p,size:"lg",
     done:R.filter(function(r){return r.sc!=null}).map(function(r){return r.e}),rest:R.filter(function(r){return r.sc==null}).map(function(r){return r.e}),
@@ -353,7 +355,7 @@ function render(){var res=view==="res";demoSave(); /* every change the page show
     return '<article class="pr'+(dr?' draft':'')+'"><span class="pi'+(KCLS[p.tab]||'')+'">'+ic("cap",20)+'</span>'+
       '<div class="tx"><b>'+esc(p.n)+'</b><div class="mt"><span class="chip s">'+esc(p.tab)+'</span><span class="st '+(dr?'off':'done')+'">'+esc(p.st)+'</span><span>'+pl((p.cats||[]).length,"فئة واحدة","فئتان","فئات","فئة")+' · '+pl(p.mats.length,"مادة واحدة","مادتان","مواد","مادة")+' · '+pl(p.qs.length,"سؤال واحد","سؤالان","أسئلة","سؤالًا")+'</span>'+
         (p.due?'<span>آخر موعد '+dmy(p.due)+'</span>'+(dr?'':d<0?'<span class="chip bad">انتهى الموعد</span>':'<span class="chip s">'+(d===0?'اليوم':d===1?'باقٍ يوم واحد':d===2?'باقٍ يومان':'باقٍ '+d+(d<=10?' أيام':' يومًا'))+'</span>'):'<span>بدون موعد</span>')+'</div></div>'+
-      (dr?'<div class="pgx off"><div class="t">لم يُنشر بعد<small>موجَّه لـ '+all+' موظفين</small></div></div>':
+      (dr?'<div class="pgx off"><div class="t">لم يُنشر بعد<small>موجَّه لـ '+nEmp(all)+'</small></div></div>':
         prog(done,all,"أجابوا عن الأسئلة"))+
       '<div class="ac">'+(dr||!p.qs.length?'':'<button class="btn sm k" data-res="'+i+'">من أجاب</button>')+'<button class="btn sm'+(dr||!p.qs.length?' k':'')+'" data-form="prog"'+a+'>تعديل</button>'+
       '<button class="btn sm" data-tree="'+i+'" aria-expanded="'+!!openT[i]+'">'+(openT[i]?'إخفاء المحتوى':'المحتوى')+'</button>'+

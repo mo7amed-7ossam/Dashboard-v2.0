@@ -75,10 +75,10 @@ function markRead(ids){var r=noteRead();ids.forEach(function(i){r[i]=1});try{loc
 var MONTHS=["نوفمبر 2026","أكتوبر 2026","سبتمبر 2026","أغسطس 2026"];
 var HONOR={
   eom:{name:"أحمد صالح",month:"نوفمبر 2026",why:"أنهى مراجعة ملفات جميع الموظفين قبل موعدها، ودعم الفروع في تسجيل الموظفين الجدد.",en:"",show:true},
-  top:{month:"نوفمبر 2026",show:true,showAmt:false,list:[{name:"هدى الكندي",amt:18400},{name:"فهد الغافري",amt:15250},{name:"عمر صادق",amt:12900}]},
+  top:{month:"نوفمبر 2026",show:true,showAmt:false,list:[{name:"هدى الكندي",amt:18400},{name:"عماد درويش",amt:15250},{name:"عمر صادق",amt:12900}]},
   hist:[
     {kind:"eom",month:"أكتوبر 2026",name:"عمر صادق",why:"افتتاح معرض صلالة الجديد في موعده."},
-    {kind:"top",month:"أكتوبر 2026",list:[{name:"فهد الغافري",amt:16800},{name:"هدى الكندي",amt:14100},{name:"عمر صادق",amt:11300}]},
+    {kind:"top",month:"أكتوبر 2026",list:[{name:"عماد درويش",amt:16800},{name:"هدى الكندي",amt:14100},{name:"عمر صادق",amt:11300}]},
     {kind:"eom",month:"سبتمبر 2026",name:"مصطفى علاء",why:"حملة العودة للمدارس وأثرها على زيارات المعارض."},
     {kind:"top",month:"سبتمبر 2026",list:[{name:"هدى الكندي",amt:13900},{name:"عمر صادق",amt:12050}]}
   ]
@@ -99,19 +99,15 @@ var EMPS=[
   {name:"محمد نجيب",mail:"mohamed.najeeb@sindbad.om",no:112,dept:"العذيبة",job:"مدير الفرع",branch:"العذيبة",role:"الإدارة",st:"نشط",last:"2026-11-21 16:40"},
   {name:"عماد درويش",mail:"emad.darwish@sindbad.om",no:127,dept:"عبري",job:"مدير الفرع",branch:"عبري",role:"الإدارة",st:"نشط",last:"2026-11-20 10:15"}
 ];
-var ACKS=[
-  {name:"خالد المعمري",dept:"العمليات",done:1,all:5,late:3,rem:""},
-  {name:"يوسف الرواحي",dept:"العذيبة",done:2,all:5,late:2,rem:""},
-  {name:"هدى الكندي",dept:"صلالة",done:2,all:5,late:2,rem:""},
-  {name:"ناصر السيابي",dept:"العمليات",done:3,all:5,late:0,rem:"منذ 5 ساعات"},
-  {name:"مريم الشحي",dept:"عبري",done:3,all:5,late:1,rem:""},
-  {name:"محمد حسام",dept:"التسويق",done:4,all:5,late:0,rem:""},
-  {name:"مصطفى علاء",dept:"التسويق",done:5,all:5,late:0,rem:""}
-];
+/* active = the one scope every count uses (QA 2026-12-05): suspended, rejected and pending-activation staff are not counted or reminded */
+function actives(){return EMPS.filter(function(e){return e.st==="نشط"})}
+/* sample acknowledgements per active employee: [read, overdue, last reminder]; ACKS and D.depts are built from it after DOCS */
+var ACK_SEED={"محمد حسام":[4,0],"مصطفى علاء":[5,0],"أحمد عدنان":[3,1],"أحمد صالح":[5,0],"عمر صادق":[4,0,"منذ 5 ساعات"],"هدى الكندي":[2,2],"محمد نجيب":[3,0],"عماد درويش":[1,3]};
+var ACKS=[];
 /* home: the three "last 10" lists of the current dashboard */
 var REG=[["سالم الحارثي","العمليات","بانتظار الاعتماد","2026-11-22 08:41"],["ريم البلوشي","التسويق","بانتظار الاعتماد","2026-11-21 16:05"],["محمد حسام","التسويق","معتمد","2026-11-12 10:09"],["مصطفى علاء","التسويق","معتمد","2026-11-03 18:59"]];
 var READS=[["مصطفى علاء","دليل إجراءات المبيعات والتصميم","الإصدار 2","2026-11-22 09:58"],["عمر صادق","دليل الموظف العام","الإصدار 3","2026-11-21 18:20"],["أحمد عدنان","دليل استخدام البوابة","الإصدار 2","2026-11-21 11:32"]];
-var UNREAD=[["خالد المعمري","دليل الموظف العام","الإصدار 3","2026-11-05"],["يوسف الرواحي","دليل إجراءات المبيعات والتصميم","الإصدار 2","2026-11-05"],["هدى الكندي","دليل استخدام البوابة","الإصدار 2","2026-11-05"],["مريم الشحي","برنامج تدريب فريق المبيعات","الإصدار 1","2026-11-16"]];
+var UNREAD=[["عماد درويش","دليل الموظف العام","الإصدار 3","2026-11-05"],["أحمد عدنان","دليل إجراءات المبيعات والتصميم","الإصدار 2","2026-11-05"],["هدى الكندي","دليل استخدام البوابة","الإصدار 2","2026-11-05"],["محمد نجيب","برنامج تدريب فريق المبيعات","الإصدار 1","2026-11-16"]];
 /* img = sample cover in 03-assets/news (demo photos from the portal design folder); a real cover is uploaded in the news form */
 var NEWS=[
   {ack:true,seen:6,img:"team.webp",t:"إجازة اليوم الوطني العماني",x:"تقرر إعطاء كامل الشركة إجازة مدتها أسبوع كامل للاحتفال باليوم الوطني العماني.",cat:"عام",date:"2026-11-12",main:true,st:"منشور"},
@@ -189,6 +185,14 @@ function pdfMeta(k,v){return {file:"sindbad-doc-"+(k+1)+"-v"+v+".pdf",size:((k*3
 function pdfChip(m){return '<span class="pdfrow"><span class="pdf" aria-hidden="true">PDF</span><span><span class="ltr">'+esc(m.file)+'</span><small>'+m.size.replace(" MB"," ميغابايت")+' · '+m.pages+' صفحة</small></span></span>'}
 DOCS.forEach(function(d,k){d.note=VNOTES[Math.min(d.v,VNOTES.length)-1];var m=pdfMeta(k,d.v);d.file=m.file;d.size=m.size;d.pages=m.pages;d.hist=[];
   for(var i=1;i<d.v;i++){var h=pdfMeta(k,i);d.hist.push({v:i,up:"2026-0"+(5+i)+"-1"+i,note:VNOTES[i-1],file:h.file,size:h.size,pages:h.pages})}});
+(function(){var all=DOCS.filter(function(d){return d.ack}).length;
+  actives().forEach(function(e){var s=ACK_SEED[e.name]||[0,0];ACKS.push({name:e.name,dept:e.dept,done:Math.min(s[0],all),all:all,late:s[1],rem:s[2]||""})});
+  D.depts.forEach(function(d){var A=ACKS.filter(function(a){return a.dept===d.name});
+    d.read=A.reduce(function(n,a){return n+a.done},0);d.pend=A.reduce(function(n,a){return n+a.all-a.done},0);
+    d.late=A.reduce(function(n,a){return n+a.late},0);d.people=A.filter(function(a){return a.all>a.done}).length})})();
+/* Arabic number agreement: 1 one, 2 two (the caller's case), 3–10 many (plural), 11+ sing (accusative singular) */
+function pl(n,one,two,many,sing){return n===0?"لا "+many:n===1?one:n===2?two:n+" "+(n%100>=3&&n%100<=10?many:sing||many)}
+function nEmp(n){return pl(n,"موظف واحد","موظفَين","موظفين","موظفًا")}
 function totals(){
   var t={read:0,pend:0,late:0,people:0};
   D.depts.forEach(function(d){t.read+=d.read;t.pend+=d.pend;t.late+=d.late;if(!d.sent)t.people+=d.people});

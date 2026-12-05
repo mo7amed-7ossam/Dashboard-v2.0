@@ -37,15 +37,14 @@
   <div class="hello"><div><h1 class="d">إعدادات الرئيسية</h1><p>أقسام رئيسية البوابة بترتيبها. شغّل القسم أو أوقفه، وعدّله من زرّه.</p></div><a class="btn" href="portal/">فتح الرئيسية في البوابة</a></div>
   <section class="card hl"><div id="rows"></div></section>
 </div>
-<script src="ui.js?v=1205101443"></script>
-<script src="forms.js?v=1203124500"></script>
+<script src="ui.js?v=1205111206"></script>
+<script src="forms.js?v=1205111238"></script>
 <script>
 var UP='<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg>',
     DOWN='<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg>';
 /* 12-hour reading of a stored 24-hour time, the way the portal card shows it */
 function t12(t){var p=t.split(":"),h=+p[0];return ((h+11)%12+1)+":"+p[1]+(h<12?" ص":" م")}
 console.assert(t12("08:00")==="8:00 ص"&&t12("17:00")==="5:00 م"&&t12("12:30")==="12:30 م");
-function pl(n,one,two,many){return n===0?"لا "+many:n===1?one:n===2?two:n+" "+many}
 /* one line per section: what it shows right now */
 function now(k){
   if(k==="hero")return pl(SLIDES.filter(function(x){return x.st!=="مخفي"}).length,"تذكير واحد","تذكيران","تذكيرات")+" فوق صورة الواجهة";

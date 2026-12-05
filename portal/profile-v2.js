@@ -30,6 +30,7 @@
       email:"saif.albalushi@example.com",manager:"حمد بن علي الكندي"})};
   var q=/[?&]p=(\w+)/.exec(location.search)||(window.SB_ROLE==="new"?["","new"]:null),E=q&&TEST[q[1]]||BASE; /* role «new» = the «new» file state */
 
+  function n3(n,one,two,few,many){return n===1?one:n===2?two:n<=10?n+" "+few:n+" "+many} /* Arabic count agreement */
   function esc(t){return String(t==null?"":t).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
   var I=function(d){return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+d+"</svg>"};
   var IC={doc:I('<path d="M7 3h7l4 4v14H7Z"/><path d="M14 3v4h4"/>'),up:I('<path d="M12 16V4M6 10l6-6 6 6M4 20h16"/>'),eye:I('<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/>'),
@@ -215,7 +216,7 @@
     if(!n)return '<p class="v2p-hl-empty" id="v2p-hl">'+BI.star+"ستظهر هنا الشارات التي تحصل عليها.</p>";
     var cur=(B.now.length?B.now:B.before).slice(0,3),more=n-cur.length;
     return '<button type="button" class="v2p-bk" id="v2p-hl" data-act="badges" aria-label="عرض جميع الشارات"><span class="v2p-bkm">'+cur.map(function(b){return emb(b,1)}).join("")+
-      (more>0?'<span class="v2p-bkc v2p-bkn"><bdi dir="ltr">+'+more+"</bdi></span>":"")+'</span><span class="v2p-bkt"><b>'+n+" شارات</b></span>"+'<span class="v2p-bka" aria-hidden="true">‹</span></button>'}
+      (more>0?'<span class="v2p-bkc v2p-bkn"><bdi dir="ltr">+'+more+"</bdi></span>":"")+'</span><span class="v2p-bkt"><b>'+n3(n,"شارة واحدة","شارتان","شارات","شارة")+"</b></span>"+'<span class="v2p-bka" aria-hidden="true">‹</span></button>'}
   /* «رفع المستند» (Mohamed 2026-12-02: «فين التصميم اللى برفع منه و اعدل»): a dialog from the components reference
      (.sb-dlg, .sb-file, .sb-filed): the rejection reason first, then choose or drop a file, see it, change it, send it.
      Live's rule: PDF, JPG or PNG up to 2 MB. Nothing is uploaded in the mockup. */
@@ -307,7 +308,7 @@
         "<b>"+esc(name)+"</b><small>"+sub+"</small>"+(n?"":'<span class="v2p-btl">'+IC.lock+"لم تُكتسب بعد</span>")+"</li>"}).join("");
     var log='<ul class="v2p-dl">'+all.map(function(b,i){return "<li>"+emb(b,i<B.now.length)+"<div><b>"+esc(b[1])+"</b><small>"+esc(b[2])+"</small></div></li>"}).join("")+"</ul>";
     d=document.createElement("dialog");d.id="v2p-bdlg";d.className="v2p-dlg v2p-cab";d.setAttribute("aria-labelledby","v2p-bdlg-t");
-    d.innerHTML='<header><div><h3 id="v2p-bdlg-t">خزانة الشارات</h3><p class="v2p-sub">'+all.length+" شارات مكتسبة من "+BT.length+' أنواع.</p></div><button type="button" class="v2p-x" aria-label="إغلاق">✕</button></header><div class="v2p-dlgb"><ul class="v2p-bts">'+tiles+"</ul>"+
+    d.innerHTML='<header><div><h3 id="v2p-bdlg-t">خزانة الشارات</h3><p class="v2p-sub">'+n3(all.length,"شارة واحدة مكتسبة","شارتان مكتسبتان","شارات مكتسبة","شارة مكتسبة")+" من "+n3(BT.length,"نوع واحد","نوعين","أنواع","نوعًا")+'.</p></div><button type="button" class="v2p-x" aria-label="إغلاق">✕</button></header><div class="v2p-dlgb"><ul class="v2p-bts">'+tiles+"</ul>"+
       (all.length?"<h4>سجل الشارات</h4>"+log:"")+"</div>";
     document.body.appendChild(d);d.querySelector(".v2p-x").onclick=function(){d.close()};
     d.addEventListener("click",function(e){if(e.target===d)d.close()}); /* a click on the backdrop closes it */

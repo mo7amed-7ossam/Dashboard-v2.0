@@ -33,37 +33,42 @@
     <p class="note" id="count"></p>
   </section>
 </div>
-<script src="ui.js?v=1205101443"></script>
-<script src="forms.js?v=1203124500"></script>
+<script src="ui.js?v=1205111206"></script>
+<script src="forms.js?v=1205111238"></script>
 <script>
 /* shortcut: sample numbers built from the employee's place in the list; replace with the real view, read and training records in APEX */
-var NEWSN=NEWS.filter(function(n){return n.st!=="مسودة"}).length,DOCN=5,FILEN=prof(EMPS[0]).all;
+var NEWSN=NEWS.filter(function(n){return n.st!=="مسودة"}).length,DOCN=DOCS.filter(function(d){return d.ack}).length,FILEN=prof(EMPS[0]).all;
 /* training is read from the training page's results: how many of the published trainings directed to the employee he answered */
 var LIVE=TRAIN.filter(function(p){return p.st==="منشور"&&p.qs.length}),TR={};
 LIVE.forEach(function(p){results(p).forEach(function(r){var x=TR[r.e.name]=TR[r.e.name]||{all:0,done:0};x.all++;if(r.sc!=null)x.done++})});
 function trainOf(e){var x=TR[e.name];return !x?"غير موجَّه له":x.done>=x.all?"مكتمل":x.done?"قيد التنفيذ":"لم يبدأ"}
 function trainTxt(e){var x=TR[e.name];return x?x.done+" من "+x.all:""}
-var ROWS=EMPS.filter(function(e){return e.st==="نشط"||e.st==="موقوف"}).map(function(e,i){
+var ROWS=actives().map(function(e,i){
   var a=ACKS.filter(function(x){return x.name===e.name})[0];
   return {e:e,news:[NEWSN,NEWSN,2,1,3,0,1][i%7],docs:a?a.done:[5,4,2,5,1,0,3][i%7],files:prof(e).done,train:trainOf(e)}});
 ROWS.forEach(function(r){r.score=(r.news>=NEWSN?1:0)+(r.docs>=DOCN?1:0)+(r.files>=FILEN?1:0)+(r.train==="مكتمل"?1:0);r.lv=r.score>=3?"جيد":r.score>=1?"متوسط":"ضعيف"});
-var TABS=["الكل","جيد","متوسط","ضعيف"],tab="الكل",shown=[];
-function cnt(s){return ROWS.filter(function(r){return s==="الكل"||r.lv===s}).length}
+var TABS=["الكل","جيد","متوسط","ضعيف"],tab="الكل",shown=[],base=ROWS;
+function cnt(s){return base.filter(function(r){return s==="الكل"||r.lv===s}).length}
 function bar(n,all){return '<div class="mini"><div class="track thin"><i style="width:'+pc(n,all)+'%"></i></div><span class="n">'+n+' / '+all+'</span></div>'}
 document.addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;
   if(b.dataset.tab){tab=b.dataset.tab;render()}
-  if(b.id==="csv"){var csv=[["الموظف","القسم","آخر دخول","الأخبار","المستندات","ملفات الحساب","التدريب","التفاعل"]].concat(shown.map(function(r){return [r.e.name,r.e.dept,r.e.last,r.news+"/"+NEWSN,r.docs+"/"+DOCN,r.files+"/"+FILEN,r.train,r.lv]})).map(function(r){return r.map(function(v){v=String(v==null?"":v);return '"'+(/^[=+@\-\t\r]/.test(v)?"'":"")+v.replace(/"/g,'""')+'"'}).join(",")}).join("\r\n");
-    var a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["﻿"+csv],{type:"text/csv;charset=utf-8"}));a.download="engagement.csv";a.click();setTimeout(function(){URL.revokeObjectURL(a.href)},1000);toast("تم تصدير "+shown.length+" موظفين إلى engagement.csv.")}});
+  if(b.id==="csv"){var csv=[["الموظف","القسم","آخر دخول","الأخبار","المستندات","اكتمال الملف","التدريب","تدريبات أجاب عنها","التفاعل"]].concat(shown.map(function(r){return [r.e.name,r.e.dept,r.e.last,r.news+"/"+NEWSN,r.docs+"/"+DOCN,r.files+"/"+FILEN,r.train,trainTxt(r.e),r.lv]})).map(function(r){return r.map(function(v){v=String(v==null?"":v);return '"'+(/^[=+@\-\t\r]/.test(v)?"'":"")+v.replace(/"/g,'""')+'"'}).join(",")}).join("\r\n");
+    var a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["\uFEFF"+csv],{type:"text/csv;charset=utf-8"}));a.download="engagement.csv";a.click();setTimeout(function(){URL.revokeObjectURL(a.href)},1000);toast("تم تصدير "+nEmp(shown.length)+" إلى engagement.csv.")}});
 document.addEventListener("input",function(e){if(e.target.id==="q"||e.target.id==="dept")render()});
 function render(){
   if(!$("dept").options.length){var ds=ROWS.map(function(r){return r.e.dept}).filter(function(d,i,a){return a.indexOf(d)===i});
     $("dept").innerHTML='<option value="">كل الأقسام</option>'+ds.map(function(d){return '<option>'+esc(d)+'</option>'}).join("")}
-  var n=ROWS.length;function share(f){return pc(ROWS.filter(f).length,n)+"%"}
-  $("stats").innerHTML=[["acc","bell","فتحوا كل الأخبار",share(function(r){return r.news>=NEWSN}),NEWSN+" أخبار منشورة"],["","doc","قرأوا كل المستندات",share(function(r){return r.docs>=DOCN}),DOCN+" مستندات مطلوبة"],["","users","ملفات شخصية مكتملة",share(function(r){return r.files>=FILEN}),FILEN+" بنود لكل موظف"],["","cap","أتمّوا التدريب",share(function(r){return r.train==="مكتمل"}),LIVE.length+" تدريبات منشورة"]].map(function(k){
+  var q=$("q").value.trim(),dp=$("dept").value;
+  /* the cards and the level counters follow the department and search filters (QA 2026-12-05) */
+  base=ROWS.filter(function(r){return (!dp||r.e.dept===dp)&&(!q||r.e.name.indexOf(q)>-1)});
+  var n=base.length;function share(f){return pc(base.filter(f).length,n)+"%"}
+  function sum(f){return base.reduce(function(a,r){return a+f(r)},0)}
+  var dR=sum(function(r){return r.docs}),fR=sum(function(r){return r.files}),tD=sum(function(r){return (TR[r.e.name]||{}).done||0}),tA=sum(function(r){return (TR[r.e.name]||{}).all||0}),
+      full=base.filter(function(r){return r.files>=FILEN}).length,ofN=pl(n,"موظف واحد نشط","موظفَين نشطَين","موظفين نشطين","موظفًا نشطًا");
+  $("stats").innerHTML=[["acc","bell","فتحوا كل الأخبار",share(function(r){return r.news>=NEWSN}),"من "+ofN+" · "+pl(NEWSN,"خبر واحد منشور","خبران منشوران","أخبار منشورة","خبرًا منشورًا")],["","doc","إقرارات القراءة",pc(dR,n*DOCN)+"%",dR+" من "+pl(n*DOCN,"إقرار واحد","إقرارَين","إقرارات","إقرارًا")],["","users","متوسط اكتمال الملفات الشخصية",pc(fR,n*FILEN)+"%","ملفات مكتملة بالكامل: "+full+" من "+ofN],["","cap","أجابوا عن أسئلة التدريب",pc(tD,tA)+"%",tD+" من "+tA+" · "+pl(LIVE.length,"تدريب واحد منشور","تدريبان منشوران","تدريبات منشورة","تدريبًا منشورًا")]].map(function(k){
     return '<div class="tile '+k[0]+'"><header><span>'+k[2]+'</span><span class="ico">'+ic(k[1],18)+'</span></header><div class="big">'+k[3]+'</div><footer>'+k[4]+'</footer></div>'}).join("");
   $("tabs").innerHTML=TABS.map(function(s){return '<button data-tab="'+s+'" aria-pressed="'+(s===tab)+'">'+s+'<b>'+cnt(s)+'</b></button>'}).join("");
-  var q=$("q").value.trim(),dp=$("dept").value;
-  var list=ROWS.filter(function(r){return (tab==="الكل"||r.lv===tab)&&(!dp||r.e.dept===dp)&&(!q||r.e.name.indexOf(q)>-1)}).sort(function(a,b){return a.score-b.score});
+  var list=base.filter(function(r){return tab==="الكل"||r.lv===tab}).sort(function(a,b){return a.score-b.score});
   shown=list;
   $("rows").innerHTML=list.length?list.map(function(r){var e=r.e;
     return '<tr><td class="full"><div class="who">'+av(e.name)+'<div><b>'+esc(e.name)+'</b><small>'+esc(e.dept)+'</small></div></div></td><td class="hide m">'+ltr(e.last)+'</td>'+
@@ -71,7 +76,7 @@ function render(){
       '<td class="hide"><span class="st '+(r.train==="مكتمل"?'done':r.train==="لم يبدأ"?'late':r.train==="غير موجَّه له"?'off':'')+'">'+r.train+'</span>'+(trainTxt(e)?' <small class="m">'+trainTxt(e)+'</small>':'')+'</td>'+
       '<td class="full"><span class="lv" aria-hidden="true">'+[0,1,2,3].map(function(i){return '<i'+(i<r.score?' class="on"':'')+'></i>'}).join("")+'</span>'+r.lv+'</td></tr>'}).join(""):
     '<tr><td colspan="7" class="empty">لا يوجد موظفون بهذه الشروط. جرّب تغيير البحث أو المستوى.</td></tr>';
-  $("count").textContent=list.length+" من "+n+" موظفين لهم حساب · الأقل تفاعلًا أولًا · بيانات تجريبية";
+  $("count").textContent=list.length+" من "+ofN+" · الأقل تفاعلًا أولًا · بيانات تجريبية";
 }
 </script>
 </body>

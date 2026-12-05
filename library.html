@@ -42,8 +42,8 @@ button.lnk:hover{color:var(--teal);text-decoration:underline}
     <p class="note" id="count"></p>
   </section>
 </div>
-<script src="ui.js?v=1205101443"></script>
-<script src="forms.js?v=1203124500"></script>
+<script src="ui.js?v=1205111206"></script>
+<script src="forms.js?v=1205111238"></script>
 <script>
 var tab="الكل",openV={};
 document.addEventListener("click",function(e){var b=e.target.closest("button[data-tab]");if(b){tab=b.dataset.tab;render()}
@@ -74,7 +74,7 @@ function render(){
       '<td class="due full">'+(d.ack&&d.due?dmy(d.due)+'<br>'+dueTxt(d.due):'<span class="m">—</span>')+'</td>'+
       '<td class="end full">'+'<button class="btn sm showm" data-vrow="'+k+'" aria-expanded="'+op+'">'+(op?'إخفاء الإصدارات':vtxt(d.v))+'</button> '+(d.ack?'<button class="btn sm" data-readers="'+k+'">من قرأ</button> ':'')+'<button class="btn sm" data-form="doc" data-i="'+k+'">تعديل</button> <button class="btn sm" data-del="doc" data-i="'+k+'">حذف</button>'+'</td></tr>'+(op?vrows(d,k):'')}).join(""):
     '<tr><td colspan="6" class="empty">لا توجد مستندات بهذه الشروط. جرّب تغيير البحث أو التصنيف.</td></tr>';
-  $("count").textContent=list.length+" من "+DOCS.length+" مستند في النموذج (على Live 82) · بيانات تجريبية";
+  $("count").textContent=list.length+" من "+pl(DOCS.length,"مستند واحد","مستندَين","مستندات","مستندًا")+" · بيانات تجريبية";
 }
 </script>
 </body>

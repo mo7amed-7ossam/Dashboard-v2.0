@@ -1,6 +1,5 @@
 /* Departments, branches and jobs: one list per page (depts.html, branches.html, jobs.html), same table and same row
    actions in each. The page sets ONLY to the list it shows. What is in use cannot be deleted, and the button says why. */
-function pl(n,one,two,many,sing){return n===0?"لا "+many:n===1?one:n===2?two:n+" "+(n<=10?many:sing)}
 function emps(n,href){var t=pl(n,"موظف واحد","موظفان","موظفين","موظفًا");return !n?'<span class="m">لا موظفين</span>':href?'<a class="elnk" href="'+href+'">'+t+'</a>':t}
 function cnt(n){return pl(n,"موظف واحد","موظفان","موظفين","موظفًا")}
 var ORGP={

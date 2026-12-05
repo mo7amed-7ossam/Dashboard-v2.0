@@ -75,7 +75,7 @@ a.tile.acc:hover{outline-color:transparent;filter:brightness(1.04)}
   <div class="grid">
     <section class="card hero">
       <h2>إقرارات القراءة</h2>
-      <div class="lead"><span class="pct n" id="pct"></span><span><b id="readN"></b> من <b id="allN"></b> إقرارًا تمت قراءتها</span></div>
+      <div class="lead"><span class="pct n" id="pct"></span><span><b id="readN"></b> من <b id="allN"></b> إقرارًا مطلوبًا من الموظفين النشطين</span></div>
       <div class="split" id="split" role="img"></div>
       <div class="legend" id="legend"></div>
       <div class="acts" id="ackActs"></div>
@@ -92,30 +92,26 @@ a.tile.acc:hover{outline-color:transparent;filter:brightness(1.04)}
   </div>
   <p class="note">نموذج تصميم: الأرقام والأسماء للعرض فقط.</p>
 </div>
-<script src="ui.js?v=1205101443"></script>
-<script src="forms.js?v=1203124500"></script>
+<script src="ui.js?v=1205111206"></script>
+<script src="forms.js?v=1205111238"></script>
 <script>
 document.addEventListener("click",function(e){
   var b=e.target.closest("button");if(!b)return;
-  if(b.dataset.remind==="all"){var n=totals().people;D.depts.forEach(function(d){if(d.pend)d.sent=true});render();toast("تم إرسال تذكير لـ "+n+" موظف.")}
-  else if(b.dataset.remind){var d=D.depts[b.dataset.remind];d.sent=true;render();toast("تم إرسال تذكير لـ "+d.people+" موظفين في "+d.name+".")}
+  if(b.dataset.remind==="all"){var n=totals().people;D.depts.forEach(function(d){if(d.pend)d.sent=true});render();toast("تم إرسال تذكير بالإقرارات لـ "+nEmp(n)+".")}
+  else if(b.dataset.remind){var d=D.depts[b.dataset.remind];d.sent=true;render();toast("تم إرسال تذكير لـ "+nEmp(d.people)+" في "+d.name+".")}
   if(b.dataset.approve){var a=D.reqs.splice(b.dataset.approve,1)[0];render();shell();toast("تم اعتماد حساب "+a.name+".")}
   if(b.dataset.reject){var r=D.reqs.splice(b.dataset.reject,1)[0];render();shell();toast("تم رفض طلب "+r.name+".")}
 });
 function render(){
   var t=totals(),n=D.reqs.length,hr=hrQueue(),inTime=t.pend-t.late,act=EMPS.filter(function(e){return e.st==="نشط"});
   /* the newer pages, one line each (Mohamed 2026-11-24: link the overview to them): what is open there right now */
-  var live=TRAIN.filter(function(p){return p.st==="منشور"&&p.qs.length}),R=[];live.forEach(function(p){R=R.concat(results(p))});
+  var live=TRAIN.filter(function(p){return p.st==="منشور"&&p.qs.length}),R=[];live.forEach(function(p){R=R.concat(results(p))});R=R.filter(function(r){return r.e.st==="نشط"});
   var ans=R.filter(function(r){return r.sc!=null}).length,waitM=R.filter(function(r){return r.ld===LEAD[1]}).length,
-      remNames={},remN=0,
+      remN=0,
       newC=COMPL.filter(function(c){return c.st==="جديدة"}).length,aSent=ALERTS.filter(function(x){return x.st==="أُرسل"}).length,aSch=ALERTS.filter(function(x){return x.st==="مجدول"}).length;
-  var actN={};act.forEach(function(e){actN[e.name]=1;if(prof(e).miss.length)remNames[e.name]=1});
-  ACKS.forEach(function(a){if(a.all>a.done)remNames[a.name]=1});
-  NEWS.filter(function(x){return x.st!=="مسودة"&&x.ack}).forEach(function(x){var au=audCalc(audState(x.aud)).see.map(function(r){return r.e});au.slice(Math.min(seenOf(x),au.length)).forEach(function(e){if(actN[e.name])remNames[e.name]=1})});
-  R.forEach(function(r){if(actN[r.e.name]&&(r.sc==null||r.ld===LEAD[2]))remNames[r.e.name]=1});
-  remN=Object.keys(remNames).length;
+  remN=remList().length;
   var MORE=[
-    ["cap","التدريب",live.length?pc(ans,R.length)+"% أجابوا":"لا تدريب منشور",live.length?(waitM?waitM+" نتائج بانتظار المدير المباشر":"لا نتائج معلّقة"):"أضف أول تدريب","training.html",0,live.length?pc(ans,R.length)+"%":"—","أجابوا عن أسئلة التدريب"],
+    ["cap","التدريب",live.length?pc(ans,R.length)+"% أجابوا":"لا تدريب منشور",live.length?(waitM?pl(waitM,"نتيجة واحدة","نتيجتان","نتائج","نتيجة")+" بانتظار المدير المباشر":"لا نتائج معلّقة"):"أضف أول تدريب","training.html",0,live.length?pc(ans,R.length)+"%":"—","أجابوا عن أسئلة التدريب"],
     ["mail","الشكاوى والمقترحات",newC?(newC===1?"رسالة جديدة":newC===2?"رسالتان جديدتان":newC+" رسائل جديدة"):"لا رسائل جديدة","تنتظر المراجعة والرد","complaints.html",newC,newC,"شكاوى ومقترحات جديدة"],
     ["send","التنبيهات","","","alerts.html",0,aSent,aSch?"أُرسلت هذا الشهر · "+aSch+" مجدولة":"تنبيهات أُرسلت هذا الشهر"],
     ["clock","تذكير الموظفين","كل ما ينتظر الموظفين","مستندات، أخبار، تدريب، وملفات ناقصة","reminders.html",0,remN,"موظفون ينتظرهم تذكير"]
@@ -125,7 +121,7 @@ function render(){
     [n?"acc":"","users","بانتظار اعتمادك",n,n?"تسجيلات جديدة":"لا توجد تسجيلات","employees.html"],
     ["","doc","سلف بانتظار قرارك",hr,hr?"تقرّر فيها الموارد البشرية":"لا توجد سلف","requests.html"],
     ["bad","clock","إقرارات متأخرة",t.late,"تجاوزت آخر موعد للإقرار","acks.html"],
-    ["","users","اكتمال الملفات الشخصية",pc(act.reduce(function(a,e){return a+prof(e).done},0),act.reduce(function(a,e){return a+prof(e).all},0))+"%",act.filter(function(e){return !prof(e).miss.length}).length+" من "+act.length+" موظفين نشطين ملفهم مكتمل","employees.html"]
+    ["","users","متوسط اكتمال الملفات الشخصية",pc(act.reduce(function(a,e){return a+prof(e).done},0),act.reduce(function(a,e){return a+prof(e).all},0))+"%","ملفات مكتملة بالكامل: "+act.filter(function(e){return !prof(e).miss.length}).length+" من "+pl(act.length,"موظف واحد نشط","موظفَين نشطَين","موظفين نشطين","موظفًا نشطًا"),"employees.html"]
   ].map(function(k){return '<a class="tile '+k[0]+'" href="'+k[5]+'"><header><span>'+k[2]+'</span><span class="ico">'+ic(k[1],18)+'</span></header><div class="big">'+k[3]+'</div><footer>'+k[4]+'</footer></a>'}).join("");
   $("pct").textContent=t.pct+"%";$("readN").textContent=t.read;$("allN").textContent=t.all;
   var parts=[["#9AAE00","قرأ وأقرّ",t.read],["var(--sea)","ضمن المهلة",inTime],["var(--late)","متأخر",t.late]];
@@ -140,11 +136,11 @@ function render(){
     return '<div class="rc"><div class="who">'+av(r.name)+'<div><b>'+esc(r.name)+'</b><br><small>'+esc(r.meta)+'</small></div></div>'+(when[r.name]?'<time>طلب التسجيل: '+ltr(when[r.name])+'</time>':'')+'<div class="acts"><button class="btn w" data-approve="'+i+'">اعتماد</button><button class="btn gh" data-reject="'+i+'">رفض</button></div></div>'}).join("")+'</div>':'';
   var adv=REQS.filter(function(r){return r.type==="سلفة"&&r.st==="قيد الإجراء"&&!r.hr});
   $("advs").innerHTML=adv.length?'<h3 class="sech">سلف بانتظار قرارك <a href="requests.html">كل الطلبات</a></h3>'+adv.map(function(r){
-    return '<div class="adv"><div class="who">'+av(r.name)+'<div><b>'+esc(r.name)+'</b><small><span class="n">'+r.d.amount+'</span> ر.ع على <span class="n">'+r.d.months+'</span> أقساط</small></div></div><a class="btn sm k" href="requests.html">مراجعة</a></div>'}).join(""):'';
+    return '<div class="adv"><div class="who">'+av(r.name)+'<div><b>'+esc(r.name)+'</b><small><span class="n">'+r.d.amount+'</span> ر.ع على '+pl(r.d.months,"قسط واحد","قسطَين","أقساط","قسطًا")+'</small></div></div><a class="btn sm k" href="requests.html">مراجعة</a></div>'}).join(""):'';
   /* what is empty is said once, in the space that is left, instead of a bare line in the middle of a gap */
   $("nil").innerHTML=!n&&!adv.length?nil("لا شيء ينتظر قرارك الآن","تظهر هنا التسجيلات الجديدة وطلبات السلف."):
     !n?nil("لا توجد تسجيلات جديدة","كل الحسابات المسجَّلة تم اعتمادها أو رفضها.","users"):!adv.length?nil("لا توجد سلف بانتظار قرارك","تظهر هنا طلبات السلف فور تقديمها من البوابة.","doc"):"";
-  $("allBtn").innerHTML=t.people?'<button class="btn sm" data-remind="all">إرسال تذكير للكل ('+t.people+' موظف)</button>':'';
+  $("allBtn").innerHTML=t.people?'<button class="btn sm" data-remind="all">إرسال تذكير بالإقرارات ('+nEmp(t.people)+')</button>':'';
   $("rows").innerHTML=D.depts.map(function(d,i){var all=d.read+d.pend,p=pc(d.read,all);
     return '<tr><td><b>'+esc(d.name)+'</b><small>'+esc(d.lead)+'</small></td><td class="n">'+d.read+' / '+all+'</td>'+
       '<td class="full"><span class="st '+(p===100?'done">مكتمل':d.late?'late">'+d.late+' متأخر':'">منتظم')+'</span></td>'+

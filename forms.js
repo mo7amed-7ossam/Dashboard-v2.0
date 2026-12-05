@@ -69,7 +69,8 @@ function audCats(){
 }
 function audCalc(a){
   var cats=audCats().filter(function(c){return a.on[c.id]});
-  var rows=EMPS.map(function(e){var hit=cats.filter(function(c){return c.f(e)}),inside=hit.length>0;
+  /* only active employees see content and count in its audience (QA 2026-12-05) */
+  var rows=actives().map(function(e){var hit=cats.filter(function(c){return c.f(e)}),inside=hit.length>0;
     return {e:e,inside:inside,cat:inside?hit[0].label:"",chk:inside?!a.minus[e.name]:!!a.plus[e.name]}});
   return {cats:cats,rows:rows,see:rows.filter(function(r){return r.chk}),
           add:rows.filter(function(r){return !r.inside&&r.chk}),exc:rows.filter(function(r){return r.inside&&!r.chk})};
@@ -91,7 +92,7 @@ function mkAudience(v){
     audCats().forEach(function(c){if(!groups[c.g]){groups[c.g]=[];order.push(c.g)}groups[c.g].push(c)});
     f.querySelector("#audCats").innerHTML=order.map(function(g){return '<div class="audg"><span>'+g+'</span><div class="picks">'+groups[g].map(function(c){
       return '<button type="button" class="catb" data-cat="'+esc(c.id)+'" aria-pressed="'+!!a.on[c.id]+'">'+esc(c.label)+'</button>'}).join("")+'</div></div>'}).join("");
-    f.querySelector("#audSum").innerHTML='<div class="sumh"><div><small>سيظهر لـ</small><b><span class="n">'+r.see.length+'</span> من '+EMPS.length+' موظفين</b></div><span class="n sump">'+pc(r.see.length,EMPS.length)+'%</span></div>'+
+    f.querySelector("#audSum").innerHTML='<div class="sumh"><div><small>سيظهر لـ</small><b><span class="n">'+r.see.length+'</span> من '+pl(actives().length,"موظف واحد نشط","موظفَين نشطَين","موظفين نشطين","موظفًا نشطًا")+'</b></div><span class="n sump">'+pc(r.see.length,r.rows.length)+'%</span></div>'+
       '<div class="track thin"><i style="width:'+pc(r.see.length,EMPS.length)+'%"></i></div>'+
       (r.see.length?'<div class="sumc">'+r.cats.map(function(c){return '<span class="chip s">'+esc(c.label)+'</span>'}).join("")+
         (r.add.length?'<span class="chip">+ '+r.add.length+' إضافة فردية</span>':'')+(r.exc.length?'<span class="chip k">− '+r.exc.length+' مستثنى</span>':'')+'</div>'
@@ -146,7 +147,7 @@ function docForm(d){
       var r=A.calc(),ack=f.ack.value==="مطلوب",bk=f.c.value===BOOK,au=bk?f.author.value.trim():"",bx=f.bx.value.trim();
       if(!isNew){d.n=f.n.value;d.c=f.c.value;d.ack=ack;d.due=ack?f.due.value:"";d.aud=A.value();d.author=au;d.bx=bx;if(bk&&!d.by)d.by=ME;if(f.cover.files[0])d.cv=URL.createObjectURL(f.cover.files[0]);}
       else{var nm=pdfMeta(DOCS.length,1);DOCS.unshift({cv:URL.createObjectURL(f.cover.files[0]),due:ack?f.due.value:"",n:f.n.value,c:f.c.value,v:1,ack:ack,read:0,all:r.see.length,up:"2026-11-22",note:"",file:nm.file,size:nm.size,pages:nm.pages,hist:[],aud:A.value(),author:au,bx:bx,by:bk?ME:""})}
-      return "تم الحفظ — المستند ظاهر الآن لـ "+r.see.length+" موظفين"+(r.exc.length?" (مستثنى "+r.exc.length+")":"")+".";
+      return "تم الحفظ — المستند ظاهر الآن لـ "+nEmp(r.see.length)+""+(r.exc.length?" (مستثنى "+r.exc.length+")":"")+".";
     }};
 }
 function newsForm(x){
@@ -164,7 +165,7 @@ function newsForm(x){
     save:function(f){var o=x,r=A.calc();if(!x.t)NEWS.unshift(x);
       o.t=f.t.value;o.x=f.x.value;o.u=f.u.value.trim();o.ub=o.u?f.ub.value.trim():"";o.cat=f.cat.value;o.st=f.pub.value;o.date=o.date||"2026-11-22";o.aud=A.value();o.ack=f.ackn.value==="مطلوب";o.seen=o.seen||0;
       if(f.main.value!=="لا")NEWS.forEach(function(k){k.main=k===o});else o.main=false;
-      return o.st==="منشور"?"تم الحفظ — الخبر منشور ويظهر لـ "+r.see.length+" موظفين.":"تم الحفظ كمسودة — غير ظاهر للموظفين."}};
+      return o.st==="منشور"?"تم الحفظ — الخبر منشور ويظهر لـ "+nEmp(r.see.length)+".":"تم الحفظ كمسودة — غير ظاهر للموظفين."}};
 }
 /* shared by systems and extra links: same fields as the live form */
 /* Browsing an employee's profile documents (Mohamed 2026-11-24: «اقدر استعرض ملفات الملف الشخصى»): a window over
@@ -199,8 +200,8 @@ function openDoc(doc){var d=dlg("drawer md di"),R=docRead(doc),A=audCalc(audStat
     '<div class="fs"><h3>الملف</h3><dl class="dd">'+row("اسم الملف",'<bdi dir="ltr">'+esc(doc.file)+'</bdi>')+row("الحجم",String(doc.size).replace(" MB"," ميغابايت"))+row("الصفحات",doc.pages+" صفحة")+
       row("الإصدار الحالي",'<span class="n">'+doc.v+'</span>'+(H.length?' · قبله '+(H.length===1?"إصدار واحد":H.length===2?"إصداران":H.length+" إصدارات"):''))+row("صورة الغلاف",doc.cv?"مرفوعة":"غير مرفوعة")+'</dl></div>'+
     '<div class="fs"><h3>إقرار القراءة</h3><dl class="dd">'+row("الإقرار",doc.ack?"مطلوب":"غير مطلوب")+(doc.ack?row("آخر موعد",doc.due?dmy(doc.due)+' '+dueTxt(doc.due):"بدون موعد")+row("قرأوا وأقرّوا",'<span class="n">'+R.done+'</span> من <span class="n">'+R.all+'</span>'):'')+'</dl></div>'+
-    '<div class="fs"><h3>لمن يظهر</h3><dl class="dd">'+row("الموجَّه إليهم",'<span class="n">'+A.see.length+'</span> من <span class="n">'+EMPS.length+'</span> موظفين')+row("الفئات",A.cats.map(function(c){return esc(c.label)}).join("، ")||"بالاختيار")+
-      row("أُضيفوا بالاسم",A.add.length?A.add.length+" موظفين":"")+row("مستثنون",A.exc.length?A.exc.length+" موظفين":"")+'</dl></div>'+
+    '<div class="fs"><h3>لمن يظهر</h3><dl class="dd">'+row("الموجَّه إليهم",'<span class="n">'+A.see.length+'</span> من '+pl(actives().length,"موظف واحد نشط","موظفَين نشطَين","موظفين نشطين","موظفًا نشطًا")+'')+row("الفئات",A.cats.map(function(c){return esc(c.label)}).join("، ")||"بالاختيار")+
+      row("أُضيفوا بالاسم",A.add.length?nEmp(A.add.length):"")+row("مستثنون",A.exc.length?A.exc.length+" موظفين":"")+'</dl></div>'+
     '<div class="fs wide"><h3>الإصدارات</h3>'+ver(doc,true)+H.map(function(x){return ver(x,false)}).join("")+'</div></div>'+
     '<div class="dr-f"><button type="button" class="btn" data-close>إغلاق</button><button type="button" class="btn" data-mock="تنزيل «'+esc(doc.file)+'»">تنزيل الملف</button>'+
     (doc.st?'':'<button type="button" class="btn k" data-edit>تعديل</button>')+'</div>';
@@ -400,9 +401,9 @@ function peoplePanel(o){
       '<div class="fs"><h3>'+o.restLabel+' ('+o.rest.length+')</h3>'+(o.rest.length?o.rest.map(who).join(""):'<p class="m">'+o.noRest+'</p>')+'</div>'+
       '<div class="fs"><h3>'+(flt<0?o.doneLabel:ch[flt].label)+' ('+shown.length+')</h3>'+(shown.length?shown.map(who).join(""):'<p class="m">'+(o.done.length?'لا أحد في هذه الحالة.':o.noDone)+'</p>')+'</div>'+
       '<p class="note">'+(o.note?o.note+' ':'')+'يُرسل تذكير واحد لكل موظف يضم جميع ما ينتظره. القائمة عيّنة من بيانات النموذج.</p></div>'+
-      '<div class="dr-f"><button type="button" class="btn" data-close>إغلاق</button>'+(o.rest.length?(o.item.sent?'<button class="btn k" disabled>أُرسل التذكير</button>':'<button class="btn k" data-rem>إرسال تذكير لـ '+o.rest.length+' موظفين</button>'):'')+'</div>';
+      '<div class="dr-f"><button type="button" class="btn" data-close>إغلاق</button>'+(o.rest.length?(o.item.sent?'<button class="btn k" disabled>أُرسل التذكير</button>':'<button class="btn k" data-rem>إرسال تذكير لـ '+nEmp(o.rest.length)+'</button>'):'')+'</div>';
     d.querySelectorAll("[data-chip]").forEach(function(c){c.onclick=function(){flt=+c.dataset.chip;draw()}});
-    var b=d.querySelector("[data-rem]");if(b)b.onclick=function(){o.item.sent=true;draw();toast("تم إرسال تذكير لـ "+o.rest.length+" موظفين.")};
+    var b=d.querySelector("[data-rem]");if(b)b.onclick=function(){o.item.sent=true;draw();toast("تم إرسال تذكير لـ "+nEmp(o.rest.length)+".")};
   }
   draw();d.showModal();
 }
@@ -519,7 +520,7 @@ function alertForm(x){
     save:function(f){var o=x,n=A.calc().see.length,w=f.when.value;if(isNew)ALERTS.unshift(o);
       o.kind=f.kind.value;o.ref=alertRefs(o.kind).length?f.ref.value:"";o.t=f.t.value;o.ten=f.ten.value;o.x=f.x.value;o.xen=f.xen.value;o.ch={push:f.push.checked,wa:f.wa.checked};o.aud=A.value();
       o.st=w===AWHEN[0]?"أُرسل":w===AWHEN[1]?"مجدول":"مسودة";o.at=w===AWHEN[0]?TODAY+" 09:00":w===AWHEN[1]?f.at.value.replace("T"," "):"";o.seen=0;
-      return w===AWHEN[0]?"تم إرسال التنبيه إلى "+n+" موظفين.":w===AWHEN[1]?"تمت جدولة التنبيه لـ "+n+" موظفين في "+o.at+".":"تم الحفظ كمسودة — لم يُرسل لأحد."}};
+      return w===AWHEN[0]?"تم إرسال التنبيه إلى "+nEmp(n)+".":w===AWHEN[1]?"تمت جدولة التنبيه لـ "+nEmp(n)+" في "+o.at+".":"تم الحفظ كمسودة — لم يُرسل لأحد."}};
 }
 FORMS.alert=alertForm;SETS.alert=function(){return ALERTS};DEL.alert=["التنبيه","لن يُرسل، ويُزال من القائمة."];
 
@@ -592,3 +593,19 @@ FORMS.ojob=function(j){var isNew=!j;j=j||{};
     j.n=n;j.en=f.en.value.trim();j.type=f.type.value;syncOrg();
     return "تم الحفظ — وظيفة «"+n+"» متاحة لأقسام «"+j.type+"»."}}};
 SETS.odept=function(){return D.depts};SETS.obr=function(){return BRS};SETS.ojob=function(){return JOBL};
+
+/* everything waiting for each active employee (reminders.html; its count is the overview tile too) */
+/* shortcut: gathered from the sample data of the other pages; in APEX this is one view over the real records */
+function remList(){
+  var M={},order=[],active={};EMPS.forEach(function(e){if(e.st==="نشط")active[e.name]=e});
+  function get(name,dept){if(!M[name]){M[name]={name:name,dept:dept||"",docs:0,late:0,news:[],tr:[],redo:[],prof:[]};order.push(name)}return M[name]}
+  ACKS.forEach(function(a){if(a.all>a.done){var x=get(a.name,a.dept);x.docs=a.all-a.done;x.late=a.late;x.rem=a.rem}});
+  NEWS.filter(function(n){return n.st!=="مسودة"&&n.ack}).forEach(function(n){var aud=audCalc(audState(n.aud)).see.map(function(r){return r.e});
+    aud.slice(Math.min(seenOf(n),aud.length)).forEach(function(e){if(active[e.name])get(e.name,e.dept).news.push(n.t)})});
+  TRAIN.filter(function(p){return p.st==="منشور"&&p.qs.length}).forEach(function(p){results(p).forEach(function(r){if(!active[r.e.name])return;
+    if(r.sc==null)get(r.e.name,r.e.dept).tr.push({n:p.n,over:!!p.due&&p.due<TODAY,due:p.due});
+    else if(r.ld===LEAD[2])get(r.e.name,r.e.dept).redo.push(p.n)})});
+  EMPS.forEach(function(e){if(e.st==="نشط"&&prof(e).miss.length)get(e.name,e.dept).prof=prof(e).miss});
+  return order.map(function(n){var x=M[n];x.over=x.late+x.tr.filter(function(t){return t.over}).length;x.total=x.docs+x.news.length+x.tr.length+x.redo.length+(x.prof.length?1:0);return x})
+    .sort(function(a,b){return (b.over-a.over)||(b.total-a.total)});
+}

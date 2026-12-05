@@ -18,7 +18,7 @@
   <link rel="stylesheet" href="site-tw.css?v=1796197661">
   <script>/* apply saved theme before first paint (toggle + storage live in main.js) */try{var t=localStorage.getItem('sb_theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
 <link rel="stylesheet" href="company-v2.css?v=1201104038">
-<script src="role-v2.js?v=1205101650"></script>
+<script src="role-v2.js?v=1205112300"></script>
 <link rel="stylesheet" href="nav-v2.css?v=12021134547">
 <script src="nav-v2.js?v=12021134547"></script>
 </head>
@@ -108,7 +108,7 @@
                 href="news.html">كل الأخبار</a>
         </div>
         <style>[data-sb-push]:not([hidden]){display:flex}[data-sb-push][hidden]{display:none!important}</style>
-<div data-sb-push hidden dir="rtl" style="position:fixed;z-index:80;inset-inline:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 84px);max-width:420px;margin-inline:auto;align-items:center;gap:10px;padding:12px 14px;border-radius:18px;background:rgb(var(--sb-surface,255 255 255));color:rgb(var(--sb-ink,8 52 59));border:1px solid var(--sb-line,#dfe8ea);box-shadow:0 18px 40px -18px rgba(4,30,35,.45);font-size:13px;line-height:1.5"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#0A8BA0" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M6 16V11a6 6 0 1 1 12 0v5l2 2H4Z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg><span data-sb-push-text style="flex:1">فعّل الإشعارات عشان يوصلك كل جديد</span><button type="button" data-sb-push-go style="flex:none;padding:7px 14px;border:0;border-radius:11px;background:#0A8BA0;color:#fff;font:inherit;font-weight:700;cursor:pointer">فعّل</button><button type="button" data-sb-push-later style="flex:none;padding:7px 4px;border:0;background:transparent;color:inherit;opacity:.65;font:inherit;cursor:pointer">لاحقًا</button></div>
+<div data-sb-push hidden dir="rtl" style="position:fixed;z-index:80;inset-inline:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 84px);max-width:420px;margin-inline:auto;align-items:center;gap:10px;padding:12px 14px;border-radius:18px;background:rgb(var(--sb-surface,255 255 255));color:rgb(var(--sb-ink,8 52 59));border:1px solid var(--sb-line,#dfe8ea);box-shadow:0 18px 40px -18px rgba(4,30,35,.45);font-size:13px;line-height:1.5"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#0A8BA0" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M6 16V11a6 6 0 1 1 12 0v5l2 2H4Z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg><span data-sb-push-text style="flex:1">فعّل الإشعارات ليصلك كل جديد</span><button type="button" data-sb-push-go style="flex:none;padding:7px 14px;border:0;border-radius:11px;background:#0A8BA0;color:#fff;font:inherit;font-weight:700;cursor:pointer">فعّل</button><button type="button" data-sb-push-later style="flex:none;padding:7px 4px;border:0;background:transparent;color:inherit;opacity:.65;font:inherit;cursor:pointer">لاحقًا</button></div>
 <script>
 /* 2026-11-19: APEX push opt-in bar (portal 89940, PWA push). The bell is hidden on phones, so this is a floating bar,
    moved to <body> (header ancestors may break position:fixed). Shown only when there is something to do:
@@ -132,7 +132,7 @@ document.addEventListener('DOMContentLoaded',function(){
   function subscribe(){
     /* already subscribed on this device → don't subscribe again (a second subscribe failed on Android, 2026-11-19) */
     return apex.pwa.hasPushSubscription().then(function(has){
-      if(has){done('الإشعارات مفعّلة بالفعل على الجهاز ده ✓');return;}
+      if(has){done('الإشعارات مفعّلة بالفعل على هذا الجهاز ✓');return;}
       return apex.pwa.subscribePushNotifications().catch(function(err){
         /* Chrome refuses when an older browser subscription with a different key exists (InvalidStateError):
            drop the browser-level subscription and retry once */
@@ -141,19 +141,19 @@ document.addEventListener('DOMContentLoaded',function(){
           .then(function(reg){return reg.pushManager.getSubscription();})
           .then(function(old){return old?old.unsubscribe():null;})
           .then(function(){try{apex.message.clearErrors();}catch(x){}return apex.pwa.subscribePushNotifications();});
-      }).then(function(){done('تم تفعيل الإشعارات على الجهاز ده ✓');});
+      }).then(function(){done('تم تفعيل الإشعارات على هذا الجهاز ✓');});
     }).catch(function(e){
       /* APEX shows its own yellow error box on a failed subscribe — remove it, keep only the portal toast */
       [0,60,300,900].forEach(function(ms){setTimeout(function(){try{apex.message.clearErrors();}catch(x){}},ms);});
       if(window.console)console.warn('push subscribe failed',e);
       toast(Notification.permission==='denied'
-        ?'الإشعارات مقفولة من المتصفح. دوس على علامة الإشعارات (أو القفل 🔒) جنب العنوان ← Allow، وبعدها حدّث الصفحة.'
-        :'مقدرناش نفعّل الإشعارات: '+((e&&(e.message||e.name))||e||'سبب غير معروف'),8000);
+        ?'الإشعارات محظورة في المتصفح. اضغط على علامة الإشعارات (أو القفل 🔒) بجوار العنوان ← Allow، ثم حدّث الصفحة.'
+        :'تعذّر تفعيل الإشعارات: '+((e&&(e.message||e.name))||e||'سبب غير معروف'),8000);
     });
   }
   if(iosT&&!standT) setToggle('فعّل الإشعارات',function(){apex.pwa.openInstallDialog();});
-  else if(!('serviceWorker' in navigator)||!('PushManager' in window)||!('Notification' in window)) setToggle('الإشعارات مش مدعومة هنا',function(){toast('المتصفح ده مش بيدعم الإشعارات. جرّب Chrome أو ضيف البوابة للشاشة الرئيسية.',6000);});
-  else if(Notification.permission==='denied') setToggle('الإشعارات مقفولة',function(){toast('الإشعارات مقفولة من المتصفح. دوس على علامة الإشعارات (أو القفل 🔒) جنب العنوان ← Allow، وبعدها حدّث الصفحة.',6000);});
+  else if(!('serviceWorker' in navigator)||!('PushManager' in window)||!('Notification' in window)) setToggle('الإشعارات غير مدعومة هنا',function(){toast('هذا المتصفح لا يدعم الإشعارات. جرّب Chrome أو أضف البوابة إلى الشاشة الرئيسية.',6000);});
+  else if(Notification.permission==='denied') setToggle('الإشعارات محظورة',function(){toast('الإشعارات محظورة في المتصفح. اضغط على علامة الإشعارات (أو القفل 🔒) بجوار العنوان ← Allow، ثم حدّث الصفحة.',6000);});
   else {
     setToggle('فعّل الإشعارات',subscribe);
     apex.pwa.hasPushSubscription().then(function(has){if(has)setToggle('الإشعارات مفعّلة ✓',null);},function(){});
@@ -166,8 +166,8 @@ document.addEventListener('DOMContentLoaded',function(){
   var ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
   var standalone=(window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true;
   if(ios&&!standalone){
-    text.textContent='ثبّت البوابة عشان توصلك الإشعارات';
-    go.textContent='إزاي؟';
+    text.textContent='ثبّت البوابة لتصلك الإشعارات';
+    go.textContent='كيف؟';
     go.addEventListener('click',function(){apex.pwa.openInstallDialog();});
     bar.hidden=false;
     return;
@@ -595,6 +595,6 @@ document.addEventListener('DOMContentLoaded',function(){
 <script src="static/setup.js"></script>
 <script src="static/main.min.js"></script>
 
-<script>document.addEventListener("click",function(e){var a=e.target.closest('a[href="#v2-soon"]');if(!a)return;e.preventDefault();var t=document.getElementById("v2-soon");if(!t){t=document.createElement("div");t.id="v2-soon";t.setAttribute("role","status");t.style.cssText="position:fixed;bottom:24px;left:50%;transform:translateX(-50%);z-index:9999;padding:12px 20px;border-radius:14px;background:#0E2226;color:#E7F1F2;border:1px solid rgba(255,255,255,.15);font-size:14px";document.body.appendChild(t)}t.textContent="الصفحة دي لسه ما اتعملتش في النموذج";clearTimeout(t._h);t._h=setTimeout(function(){t.remove()},2200)})</script>
+<script>document.addEventListener("click",function(e){var a=e.target.closest('a[href="#v2-soon"]');if(!a)return;e.preventDefault();var t=document.getElementById("v2-soon");if(!t){t=document.createElement("div");t.id="v2-soon";t.setAttribute("role","status");t.style.cssText="position:fixed;bottom:24px;left:50%;transform:translateX(-50%);z-index:9999;padding:12px 20px;border-radius:14px;background:#0E2226;color:#E7F1F2;border:1px solid rgba(255,255,255,.15);font-size:14px";document.body.appendChild(t)}t.textContent="هذه الصفحة غير متاحة في النموذج بعد";clearTimeout(t._h);t._h=setTimeout(function(){t.remove()},2200)})</script>
 </body>
 </html>

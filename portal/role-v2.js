@@ -32,7 +32,9 @@
     '.v2wait small{display:block;margin-top:14px;font-size:13.5px;opacity:.6;line-height:1.8}.v2wait a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;margin-top:22px;padding:0 22px;border-radius:99px;border:1px solid rgba(112,205,221,.45);color:#E7F1F2;text-decoration:none;font-weight:600}'+
     '.v2wait a:hover{border-color:#70CDDD}.v2wait a:focus-visible{outline:2px solid #70CDDD;outline-offset:2px}'+
     'html[data-role=pending] body{overflow:hidden}'+
-    '@media (max-width:1023px){.v2role{bottom:84px}footer::after{content:"";display:block;height:64px}}'; /* footer's last line stays clear of the bar */ /* above the mobile bottom bar */
+    '@media (max-width:1023px){.v2role{bottom:84px}html:not([data-role=pending]) .v2role{position:static;width:max-content;max-width:calc(100% - 32px);margin:16px auto 0}footer::after{content:"";display:block;height:80px}}'; /* above the mobile bottom bar */
+  /* QA 2026-12-05: on a phone the demo switch sits at the end of the footer, in the page flow, so it never covers content
+     (the pending screen keeps it fixed on top, the only way out of that state) */
   var st=document.createElement("style");st.textContent=css;document.head.appendChild(st);
   document.addEventListener("DOMContentLoaded",function(){
     if(r==="pending"){var w=document.createElement("div");w.className="v2wait";w.setAttribute("role","main");
@@ -44,7 +46,7 @@
       document.body.appendChild(w);w.querySelector("a").focus()}
     var b=document.createElement("div");b.className="v2role";
     b.innerHTML='<label for="v2role-s">حالة الحساب</label><select id="v2role-s">'+ROLES.map(function(x){return '<option value="'+x[0]+'"'+(x[0]===r?" selected":"")+">"+x[1]+"</option>"}).join("")+"</select>";
-    document.body.appendChild(b);
+    (r!=="pending"&&document.querySelector("footer")||document.body).appendChild(b); /* pending: the footer is inert */
     b.querySelector("select").addEventListener("change",function(e){try{localStorage.setItem(K,e.target.value)}catch(_){}
       location.href=location.pathname+location.search.replace(/([?&])role=\w+&?/,"$1").replace(/[?&]$/,"")+location.hash})});
 })();

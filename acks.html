@@ -26,7 +26,7 @@
     <p class="note">«تحديد الكل» يحدّد الظاهرين المؤهلين للتذكير فقط. يستلم الموظف رسالة واحدة تضم جميع مستنداته · بيانات تجريبية</p>
   </section>
 </div>
-<script src="ui.js?v=1205101443"></script>
+<script src="ui.js?v=1205111206"></script>
 <script>
 var TABS=["الكل","لديهم إقرارات معلّقة","مكتمل"],tab="لديهم إقرارات معلّقة",sel={},open={};
 var AD=DOCS.filter(function(d){return d.ack});
@@ -34,7 +34,7 @@ function docsOf(a){return AD.map(function(d,k){return {n:d.n,v:d.v,read:k<a.done
 function ok(a){return a.done<a.all&&!a.rem}
 function vis(){var q=$("q").value.trim();return ACKS.map(function(a,i){a.i=i;return a}).filter(function(a){
   return (tab==="الكل"||(tab==="مكتمل")===(a.done===a.all))&&(!q||(a.name+a.dept+AD.map(function(d){return d.n}).join(" ")).indexOf(q)>-1)})}
-function send(ids){ids.forEach(function(i){ACKS[i].rem="الآن";delete sel[i]});render();toast("تم إرسال تذكير لـ "+ids.length+" موظف.")}
+function send(ids){ids.forEach(function(i){ACKS[i].rem="الآن";delete sel[i]});render();toast("تم إرسال تذكير لـ "+nEmp(ids.length)+".")}
 document.addEventListener("click",function(e){
   var b=e.target.closest("button");if(!b)return;
   if(b.dataset.tab){tab=b.dataset.tab;sel={};render()}
@@ -49,7 +49,7 @@ document.addEventListener("input",function(e){
 });
 function render(){
   var d=0,a=0,l=0;ACKS.forEach(function(x){d+=x.done;a+=x.all;l+=x.late});
-  $("stats").innerHTML=[["acc","check","نسبة الإقرار",pc(d,a)+"%",'<span class="chip">'+d+' من '+a+'</span>'],["","clock","لم تُقرأ بعد",a-d,"إقرار مطلوب"],["bad","clock","متأخر",l,"تجاوز آخر موعد للإقرار"],["","doc","مستندات تتطلب إقرارًا",AD.length,"من 82 مستند"]].map(function(k){
+  $("stats").innerHTML=[["acc","check","نسبة الإقرار",pc(d,a)+"%",'<span class="chip">'+d+' من '+a+'</span> للموظفين النشطين'],["","clock","لم تُقرأ بعد",a-d,"إقرار مطلوب"],["bad","clock","متأخر",l,"تجاوز آخر موعد للإقرار"],["","doc","مستندات تتطلب إقرارًا",AD.length,"من "+pl(DOCS.length,"مستند واحد","مستندَين","مستندات","مستندًا")+" في المكتبة"]].map(function(k){
     return '<div class="tile '+k[0]+'"><header><span>'+k[2]+'</span><span class="ico">'+ic(k[1],18)+'</span></header><div class="big">'+k[3]+'</div><footer>'+k[4]+'</footer></div>'}).join("");
   $("tabs").innerHTML=TABS.map(function(s){return '<button data-tab="'+s+'" aria-pressed="'+(s===tab)+'">'+s+'</button>'}).join("");
   var list=vis(),n=Object.keys(sel).length,can=list.filter(ok).length;

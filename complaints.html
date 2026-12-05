@@ -57,8 +57,8 @@
   <div class="cl" id="list"></div>
   <p class="note" id="count"></p>
 </div>
-<script src="ui.js?v=1205101443"></script>
-<script src="forms.js?v=1203124500"></script>
+<script src="ui.js?v=1205111206"></script>
+<script src="forms.js?v=1205111238"></script>
 <script>
 var TABS=["جديدة","قيد المراجعة","مغلقة","الكل"],tab="جديدة",CLS={"قيد المراجعة":"","مغلقة":"done"};
 function kindOf(c){return c.kind||"شكوى"}
@@ -87,7 +87,7 @@ function render(){
   if(!$("cat").options.length){var cs=COMPL.map(function(c){return c.cat}).filter(function(v,i,a){return a.indexOf(v)===i});
     $("cat").innerHTML='<option value="">كل التصنيفات</option>'+cs.map(function(c){return '<option>'+esc(c)+'</option>'}).join("")}
   var fresh=COMPL.filter(function(c){return c.st==="جديدة"}),oldest=fresh.reduce(function(m,c){return Math.max(m,days(c.at))},0);
-  $("stats").innerHTML=[[fresh.length?"acc":"","mail","رسائل جديدة",fresh.length,fresh.length?"أقدمها منذ "+oldest+" أيام":"لا توجد رسائل جديدة"],["","clock","قيد المراجعة",cnt("قيد المراجعة"),"تنتظر الإغلاق"],["","check","مغلقة",cnt("مغلقة"),"هذا الشهر"],["","doc","بدون رد",COMPL.filter(function(c){return c.st!=="جديدة"&&!c.reply}).length,"فُتحت ولم يُكتب لها رد"]].map(function(k){
+  $("stats").innerHTML=[[fresh.length?"acc":"","mail","رسائل جديدة",fresh.length,fresh.length?"أقدمها منذ "+pl(oldest,"يوم واحد","يومين","أيام","يومًا"):"لا توجد رسائل جديدة"],["","clock","قيد المراجعة",cnt("قيد المراجعة"),"تنتظر الإغلاق"],["","check","مغلقة",cnt("مغلقة"),"هذا الشهر"],["","doc","بدون رد",COMPL.filter(function(c){return c.st!=="جديدة"&&!c.reply}).length,"فُتحت ولم يُكتب لها رد"]].map(function(k){
     return '<div class="tile '+k[0]+'"><header><span>'+k[2]+'</span><span class="ico">'+ic(k[1],18)+'</span></header><div class="big">'+k[3]+'</div><footer>'+k[4]+'</footer></div>'}).join("");
   $("tabs").innerHTML=TABS.map(function(s){return '<button data-tab="'+s+'" aria-pressed="'+(s===tab)+'">'+s+'<b>'+cnt(s)+'</b></button>'}).join("");
   var q=$("q").value.trim().toLowerCase(),c=$("cat").value,kd=$("kind").value,wh=$("who").value;
