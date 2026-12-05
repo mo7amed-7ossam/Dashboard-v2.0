@@ -60,14 +60,16 @@
   function doc(d){var s=ST[d.st],extra=d.st==="rejected"?'<p class="v2p-why">'+IC.warn+esc(d.why||"")+"</p>":d.st==="pending"?'<p class="v2p-sub">أُرسل في '+esc(d.sent||"")+"</p>":d.exp&&/approved|expiring/.test(d.st)?'<p class="v2p-sub">ينتهي في '+esc(d.exp)+"</p>":"";
     var act=s[3]?'<button type="button" class="v2p-btn '+(s[2]==="me"?"":"v2p-btn-ghost")+'" data-act="'+(d.st==="approved"?"view":"upload")+'" data-n="'+esc(d.n)+'">'+(d.st==="approved"?IC.eye:IC.up)+s[3]+"</button>":"";
     return '<li class="v2p-doc"'+(s[2]==="me"&&(d.req||d.st==="rejected")?" data-me":"")+'><span class="v2p-fi v2p-'+s[1]+'">'+IC.doc+'</span><div class="v2p-dt"><b>'+esc(d.n)+(d.req?"":' <small class="v2p-opt">اختياري</small>')+'</b><span class="v2p-chip v2p-'+s[1]+'">'+s[0]+"</span>"+extra+"</div>"+act+"</li>"}
-  /* 2026-12-05 (LIVE-GAP row 16): Live's job file, in Live's groups and order, with «x من 8» and «أكمل الناقص» on top
-     (replaces the 11-29 grouping by whose turn it is; every row keeps its state word, colour and one action) */
-  var GRP=[["BASIC","المستندات الأساسية"],["CAREER","الخبرات والدورات"],["TRAVEL","الإقامة والسفر"]];
+  /* 2026-12-05 (LIVE-GAP row 16): Live's eight items with «x من 8» and «أكمل الناقص» on top; the 11-29 grouping by whose turn stays */
   function files(e){var c=counts(e),pc=Math.round(c.done/c.total*100),left=todo(e).length;
     var ib=e.iban,ibs={missing:["ناقص","bad","إضافة رقم الحساب"],pending:["بانتظار المراجعة","wait",""],approved:["معتمد","ok","طلب تحديث"],rejected:["مرفوض","bad","تصحيح رقم الحساب"]}[ib.state];
     var top='<div class="v2p-fsum"><div class="sb-prog"><div class="sb-prog-h"><span>اكتمال الملف</span><b>'+c.done+" من "+c.total+'</b></div><div class="sb-bar"><i style="width:'+pc+'%"></i></div></div>'+
       (left?'<button type="button" class="v2p-btn" data-act="next">'+IC.up+"أكمل الناقص</button>":'<span class="v2p-chip v2p-ok">'+IC.ok+"ملفك مكتمل</span>")+"</div>";
-    var groups=GRP.map(function(g){var l=e.docs.filter(function(d){return d.g===g[0]});return l.length?'<div class="v2p-grp"><h4>'+g[1]+"</h4><ul>"+l.map(doc).join("")+"</ul></div>":""}).join("");
+    /* grouped by whose turn (Mohamed 11-29), Live's eight documents inside; done ones fold away */
+    var g={me:[],hr:[],done:[]};e.docs.forEach(function(d){g[ST[d.st][2]].push(d)});
+    function group(title,list,fold){if(!list.length)return "";var h="<h4>"+title+" <small>"+list.length+"</small></h4>",b="<ul>"+list.map(doc).join("")+"</ul>";
+      return fold?'<details class="v2p-grp v2p-fold"><summary>'+h+'<span class="v2p-link">عرض</span></summary>'+b+"</details>":'<div class="v2p-grp">'+h+b+"</div>"}
+    var groups=group("مطلوب منك",g.me)+group("قيد المراجعة",g.hr)+group("مكتمل",g.done,1);
     var bank='<div class="v2p-grp"><h4>البيانات البنكية</h4><div class="v2p-iban"'+(/missing|rejected/.test(ib.state)?" data-me":"")+'><div><span>رقم الحساب البنكي (IBAN) · حساب الراتب</span><b'+(ib.last?' dir="ltr">OM•• •••• •••• '+ib.last:' class="v2p-ibn">لم يُضف بعد')+'</b></div><span class="v2p-chip v2p-'+ibs[1]+'">'+ibs[0]+"</span>"+(ibs[2]?'<button type="button" class="v2p-btn'+(ib.state==="approved"?" v2p-btn-ghost":"")+'" data-act="iban">'+ibs[2]+"</button>":"")+"</div>"+(ib.why?'<p class="v2p-why">'+IC.warn+esc(ib.why)+"</p>":"")+"</div>";
     /* the personal links: optional, never counted (Live «الروابط الشخصية»); the same forms as «نبذة» */
     var links='<div class="v2p-grp"><h4>الروابط الشخصية</h4><ul>'+Object.keys(LI).map(function(k){var v=e.links[k];

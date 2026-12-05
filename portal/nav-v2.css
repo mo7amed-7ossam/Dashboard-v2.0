@@ -87,3 +87,14 @@ input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-
 
 /* the page never scrolls sideways on phones: Universal Theme clipped the APEX form that wrapped every page (gone 2026-12-01) */
 @media (max-width:639px){#main{overflow-x:clip}}
+
+/* account menu (Mohamed 2026-12-05 «ظبطلى التصميم دا»): one even list — حسابي, English, الوضع الفاتح as the same rows,
+   a line, then تسجيل الخروج; no lone row above two heavy pills */
+[data-sb="user"] [data-menu]{padding:8px}
+[data-sb="user"] [data-menu]>.grid{display:flex!important;flex-direction:column;gap:2px;padding:0!important}
+[data-sb="user"] [data-menu]>a,[data-sb="user"] [data-menu]>.grid>*{justify-content:flex-start!important;gap:12px!important;padding:10px 12px!important;
+  font-size:14px!important;min-height:42px;background:transparent!important;border-radius:12px}
+[data-sb="user"] [data-menu]>a:hover,[data-sb="user"] [data-menu]>.grid>*:hover{background:var(--sb-soft)!important}
+[data-sb="user"] [data-menu]>a:focus-visible,[data-sb="user"] [data-menu]>.grid>*:focus-visible{outline:2px solid #0A8BA0;outline-offset:-2px}
+[data-sb="user"] [data-menu]>a[href="login.html"]{color:#C2410C!important}
+[data-sb="user"] [data-menu]>a[href="login.html"]>svg{color:currentColor!important}
