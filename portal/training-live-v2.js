@@ -45,7 +45,8 @@
       if(sd!=="3"&&sd!=="4")TRAIN.forEach(function(x){a.forEach(function(y){if(y.n===x.n)(y.mats||[]).forEach(function(m){x.mats.forEach(function(o){if(o.t===m.t&&o.imp)m.imp=true})})})});return a})(JSON.parse(J)).map(function(t){
     t.mats=(t.mats||[]).map(function(m){m.cv=/^(blob|data):/.test(m.cv||"")?"team.webp":String(m.cv||"team.webp").split("/").pop(); /* shortcut: a cover uploaded in the mockup lives only in its own page (blob:), so a stock photo stands in */return m});t.cats=t.cats||[];t.qs=t.qs||[];return t})}catch(e){}
   function resAll(){try{return JSON.parse(localStorage.getItem("sb-demo-train-res")||"{}")}catch(e){return {}}}
-  var LIVE=TRAIN.filter(function(t){return t.st==="منشور"});
+  /* QA2 M-05: only trainings whose audience includes this employee (role-v2.js sbForMe) */
+  var LIVE=TRAIN.filter(function(t){return t.st==="منشور"&&(!window.sbForMe||window.sbForMe(t.aud))});
   LIVE.forEach(function(t,i){var r=resAll()[t.n];t.id="t"+i;t.me={seen:t.n==="تهيئة الموظفين الجدد"&&!r?[1]:[],ans:{},sent:r?[r.sc,r.of]:null,tries:r?r.tries:0}}); /* sample: one already started, so «جارٍ» shows */
   var MON=["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"];
   function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}

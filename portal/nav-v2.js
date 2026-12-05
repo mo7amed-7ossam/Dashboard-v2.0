@@ -83,7 +83,7 @@ window.apex=window.apex||(function(){var K="sb-v2-push";
   function add(){var b=document.querySelector('[data-sb="bell"]');if(!b)return;var pop=b.querySelector("[data-pop]"),list=pop&&pop.lastElementChild;if(!list)return;
     [].forEach.call(list.querySelectorAll("[data-trn-note]"),function(x){x.remove()});
     var opened=get("sb-demo-train-open","[]"),res=get("sb-demo-train-res","{}");
-    var news=get("sb-demo-train","[]").filter(function(t){return t.st==="منشور"&&opened.indexOf(t.n)<0&&!res[t.n]});
+    var news=get("sb-demo-train","[]").filter(function(t){return t.st==="منشور"&&(!window.sbForMe||window.sbForMe(t.aud))&&opened.indexOf(t.n)<0&&!res[t.n]});
     news.reverse().forEach(function(t){var p=(t.due||"").split("-"),late=p.length===3&&Date.parse(t.due)<Date.parse("2026-12-02"); /* QA2 EXP-09: a passed deadline is not «new» */
       var a=document.createElement("a");a.dataset.trnNote="";a.className="flex gap-3 items-start p-2.5 rounded-[14px] hover:bg-[color:var(--sb-soft)]";a.href="training.html#trn="+encodeURIComponent(t.n);
       a.innerHTML='<i class="w-2 h-2 rounded-full mt-2 shrink-0" style="background:#CFDD28"></i><span><b class="block font-medium text-[13.5px] leading-normal">'+(late?"تدريب انتهى موعده: ":"تدريب جديد: ")+esc(t.n)+'</b><small class="text-[color:rgb(var(--sb-muted))] text-xs">'+esc(t.tab)+(p.length===3?(late?" · انتهى الموعد في ":" · آخر موعد ")+(+p[2])+" "+MON[p[1]-1]:"")+"</small></span>";

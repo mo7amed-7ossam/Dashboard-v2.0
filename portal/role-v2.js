@@ -27,6 +27,14 @@
   /* QA2 (EXP-34): the team leader's team, one list for «حسابي», «طلباتي» and «مركز التدريب» (all in التسويق, colleagues-v2.js).
      APEX: EMPLOYEES of the department whose TEAM_LEADER_ID is the session employee */
   window.SB_TEAM=[{n:"عمر فاروق",j:"منسق تسويق"},{n:"ريم البلوشي",j:"مصممة جرافيك"},{n:"عمر فاروق",j:"أخصائي تسويق رقمي"}];
+  /* QA2 M-05: is the demo user (يوسف ناصر, colleagues-v2.js) in a dashboard audience? Read the way the dashboard's forms.js audCalc
+     writes it: aud.on = "all" | "lead" | "dept:X" | "branch:X" | "job:X", plus/minus = names; no aud = everyone.
+     APEX: SINDBAD_LIB.can_view in the region query */
+  var MEU={n:"يوسف ناصر",dept:"التسويق",branch:"المكتب الرئيسي",job:"مطور ويب"};
+  window.sbForMe=function(a){if(!a)return true;var has=function(k){return (a[k]||[]).indexOf(MEU.n)>=0};
+    if(has("plus"))return true;if(has("minus"))return false;
+    return (a.on||["all"]).some(function(c){return c==="all"||(c==="lead"&&r==="lead")||["dept","branch","job"].some(function(k){return c===k+":"+MEU[k]})})};
+  console.assert(window.sbForMe(null)&&window.sbForMe({on:["dept:التسويق"]})&&!window.sbForMe({on:["dept:المبيعات"]})&&window.sbForMe({on:["dept:المبيعات"],plus:["يوسف ناصر"]})&&!window.sbForMe({on:["all"],minus:["يوسف ناصر"]}));
   /* QA2 (EXP-04/05): Arabic-Indic digits (٠-٩, and Persian ۰-۹) typed in a code or phone field become Latin before any check */
   window.sbDigits=function(s){return String(s==null?"":s).replace(/[٠-٩۰-۹]/g,function(d){return d.charCodeAt(0)%16})};
   console.assert(window.sbDigits("١٢٣۴x9")==="1234x9");
