@@ -8,7 +8,8 @@
 (function(){
   /* one portal for everyone (Mohamed 2026-12-02: «احنا عايزين البوابه واحد للكل»): no manager / HR / management versions;
      what is left are the states every employee passes through (approval pending, newly activated). Admin work is in the dashboard. */
-  var ROLES=[["emp","موظف"],["pending","حساب قيد الموافقة"],["new","حساب جديد التفعيل"]],K="sb-v2-role";
+  /* Mohamed 2026-12-05: «اعمل واجهة قائد الفريق في البوابة» — the team leader is an employee plus his team's decisions */
+  var ROLES=[["emp","موظف"],["lead","قائد الفريق"],["pending","حساب قيد الموافقة"],["new","حساب جديد التفعيل"]],K="sb-v2-role";
   function ok(r){return ROLES.some(function(x){return x[0]===r})}
   var m=/[?&]role=(\w+)/.exec(location.search),r=m&&ok(m[1])?m[1]:null;
   try{if(r)localStorage.setItem(K,r);else r=localStorage.getItem(K)}catch(e){}
@@ -17,8 +18,10 @@
   /* Mohamed 2026-12-02: «شيل اى حاجه تخص الاداريات من البوابه … بس سجلها اننا هنحتاج نشوف هى بتتعمل ازاى فى البوابه».
      Every admin part of the portal (team requests and decisions, HR's advances, team training results, HR's complaints inbox,
      the «فريقي» card) is off behind this one switch; the code stays for when that question is settled (log/DECISIONS.md). */
-  window.SB_ADMIN_IN_PORTAL=false;
-  console.assert(ok("new")&&!ok("hr"));
+  /* 2026-12-05: on again for the team leader only (his team's leave and early-leave decisions, results, «فريقي»);
+     HR and management stay in the dashboard. */
+  window.SB_ADMIN_IN_PORTAL=r==="lead";
+  console.assert(ok("new")&&ok("lead")&&!ok("hr"));
   var css='html:not([data-role=hr]):not([data-role=mgmt]) [data-sb-dashboard]{display:none!important}'+
     '.v2role{position:fixed;inset-inline-end:16px;bottom:16px;z-index:2147483001;display:flex;align-items:center;gap:8px;padding:6px 6px 6px 14px;padding-inline:14px 6px;border-radius:99px;background:rgba(14,34,38,.92);color:#E7F1F2;font:13px/1.2 inherit;box-shadow:0 6px 24px rgba(0,0,0,.25);backdrop-filter:blur(8px)}'+
     '.v2role label{white-space:nowrap;opacity:.8}.v2role select{min-height:36px;padding:0 12px;border-radius:99px;border:1px solid rgba(255,255,255,.2);background:#0A7F92;color:#fff;font:inherit;cursor:pointer}'+

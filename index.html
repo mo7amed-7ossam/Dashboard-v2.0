@@ -92,7 +92,7 @@ a.tile.acc:hover{outline-color:transparent;filter:brightness(1.04)}
   </div>
   <p class="note">نموذج تصميم: الأرقام والأسماء للعرض فقط.</p>
 </div>
-<script src="ui.js?v=1203124500"></script>
+<script src="ui.js?v=1205101443"></script>
 <script src="forms.js?v=1203124500"></script>
 <script>
 document.addEventListener("click",function(e){
@@ -123,7 +123,7 @@ function render(){
   $("moreT").innerHTML=MORE.map(function(k){return '<a class="tile" href="'+k[4]+'"><header><span>'+k[1]+'</span><span class="ico">'+ic(k[0],18)+'</span></header><div class="big">'+k[6]+'</div><footer>'+k[7]+'</footer></a>'}).join("");
   $("tiles").innerHTML=[
     [n?"acc":"","users","بانتظار اعتمادك",n,n?"تسجيلات جديدة":"لا توجد تسجيلات","employees.html"],
-    ["","doc","سلف بانتظار قرارك",hr,hr?"وافق عليها المدير المباشر":"لا توجد سلف","requests.html"],
+    ["","doc","سلف بانتظار قرارك",hr,hr?"تقرّر فيها الموارد البشرية":"لا توجد سلف","requests.html"],
     ["bad","clock","إقرارات متأخرة",t.late,"تجاوزت آخر موعد للإقرار","acks.html"],
     ["","users","اكتمال الملفات الشخصية",pc(act.reduce(function(a,e){return a+prof(e).done},0),act.reduce(function(a,e){return a+prof(e).all},0))+"%",act.filter(function(e){return !prof(e).miss.length}).length+" من "+act.length+" موظفين نشطين ملفهم مكتمل","employees.html"]
   ].map(function(k){return '<a class="tile '+k[0]+'" href="'+k[5]+'"><header><span>'+k[2]+'</span><span class="ico">'+ic(k[1],18)+'</span></header><div class="big">'+k[3]+'</div><footer>'+k[4]+'</footer></a>'}).join("");
@@ -138,12 +138,12 @@ function render(){
   var when={};REG.forEach(function(x){when[x[0]]=x[3]});
   $("reqs").innerHTML=n?'<h3 class="sech">تسجيلات جديدة <a href="employees.html">كل الموظفين</a></h3><div class="reqs">'+D.reqs.map(function(r,i){
     return '<div class="rc"><div class="who">'+av(r.name)+'<div><b>'+esc(r.name)+'</b><br><small>'+esc(r.meta)+'</small></div></div>'+(when[r.name]?'<time>طلب التسجيل: '+ltr(when[r.name])+'</time>':'')+'<div class="acts"><button class="btn w" data-approve="'+i+'">اعتماد</button><button class="btn gh" data-reject="'+i+'">رفض</button></div></div>'}).join("")+'</div>':'';
-  var adv=REQS.filter(function(r){return r.type==="سلفة"&&r.st==="قيد الإجراء"&&r.lead&&r.lead.ok&&!r.hr});
-  $("advs").innerHTML=adv.length?'<h3 class="sech">سلف وافق عليها المدير المباشر <a href="requests.html">كل الطلبات</a></h3>'+adv.map(function(r){
+  var adv=REQS.filter(function(r){return r.type==="سلفة"&&r.st==="قيد الإجراء"&&!r.hr});
+  $("advs").innerHTML=adv.length?'<h3 class="sech">سلف بانتظار قرارك <a href="requests.html">كل الطلبات</a></h3>'+adv.map(function(r){
     return '<div class="adv"><div class="who">'+av(r.name)+'<div><b>'+esc(r.name)+'</b><small><span class="n">'+r.d.amount+'</span> ر.ع على <span class="n">'+r.d.months+'</span> أقساط</small></div></div><a class="btn sm k" href="requests.html">مراجعة</a></div>'}).join(""):'';
   /* what is empty is said once, in the space that is left, instead of a bare line in the middle of a gap */
-  $("nil").innerHTML=!n&&!adv.length?nil("لا شيء ينتظر قرارك الآن","تظهر هنا التسجيلات الجديدة والسلف التي وافق عليها المدير المباشر."):
-    !n?nil("لا توجد تسجيلات جديدة","كل الحسابات المسجَّلة تم اعتمادها أو رفضها.","users"):!adv.length?nil("لا توجد سلف بانتظار قرارك","تظهر هنا السلفة بعد موافقة المدير المباشر عليها.","doc"):"";
+  $("nil").innerHTML=!n&&!adv.length?nil("لا شيء ينتظر قرارك الآن","تظهر هنا التسجيلات الجديدة وطلبات السلف."):
+    !n?nil("لا توجد تسجيلات جديدة","كل الحسابات المسجَّلة تم اعتمادها أو رفضها.","users"):!adv.length?nil("لا توجد سلف بانتظار قرارك","تظهر هنا طلبات السلف فور تقديمها من البوابة.","doc"):"";
   $("allBtn").innerHTML=t.people?'<button class="btn sm" data-remind="all">إرسال تذكير للكل ('+t.people+' موظف)</button>':'';
   $("rows").innerHTML=D.depts.map(function(d,i){var all=d.read+d.pend,p=pc(d.read,all);
     return '<tr><td><b>'+esc(d.name)+'</b><small>'+esc(d.lead)+'</small></td><td class="n">'+d.read+' / '+all+'</td>'+

@@ -35,7 +35,7 @@
 <body>
 <div class="app">
   <header id="top"></header>
-  <div class="hello"><div><h1 class="d">الطلبات</h1><p>متابعة طلبات الإجازات والسلف والانصراف المبكر. يقرّر فيها المدير المباشر من البوابة، والسلف تعتمدها الموارد البشرية من هنا بعد موافقته.</p></div><button class="btn" id="csv">تصدير</button></div>
+  <div class="hello"><div><h1 class="d">الطلبات</h1><p>متابعة طلبات الإجازات والسلف والانصراف المبكر. يقرّر المدير المباشر في الإجازات والانصراف المبكر من البوابة، والسلف تقرّر فيها الموارد البشرية من هنا.</p></div><button class="btn" id="csv">تصدير</button></div>
   <div class="card stats" id="stats" style="margin-bottom:16px"></div>
   <section class="card">
     <div class="bar">
@@ -48,7 +48,7 @@
     <p class="note" id="count"></p>
   </section>
 </div>
-<script src="ui.js?v=1203124500"></script>
+<script src="ui.js?v=1205101443"></script>
 <script src="forms.js?v=1203124500"></script>
 <script>
 /* follow-up screen. The team leader decides in the portal; the only decision here is HR's on an advance the leader approved. */
@@ -57,8 +57,8 @@ function cnt(s){return REQS.filter(function(r){return s==="الكل"||r.st===s})
 function emp(r){return EMPS.filter(function(e){return e.name===r.name})[0]||{dept:"—",job:"—"}}
 function days(a){return Math.max(0,Math.round((new Date(TODAY)-new Date(a.slice(0,10)))/864e5))}
 function ago(a){var n=days(a);return n===0?"اليوم":n===1?"منذ يوم":n===2?"منذ يومين":"منذ "+n+(n<=10?" أيام":" يومًا")}
-/* who holds the request now: the team leader first, HR second and only for advances */
-function waits(r){return r.st!==OPEN?"":r.lead?"الموارد البشرية":"المدير المباشر"}
+/* who holds the request now: HR for an advance, the team leader for the rest (Mohamed 2026-12-01) */
+function waits(r){return r.st!==OPEN?"":r.type==="سلفة"?"الموارد البشرية":"المدير المباشر"}
 function leadOf(r){var d=D.depts.filter(function(x){return x.name===emp(r).dept})[0];return d&&d.lead!==r.name?d.lead:"المدير المباشر"}
 function line(r){var d=r.d;
   return r.type==="إجازة"?'إجازة '+esc(d.kind)+'، <span class="n">'+d.days+'</span> '+(d.days>10||d.days<3?'يوم':'أيام')+' من '+ltr(d.from):
@@ -66,7 +66,7 @@ function line(r){var d=r.d;
     'الانصراف '+ltr(d.time)+' يوم '+ltr(d.date)}
 function short(r){return r.type==="إجازة"&&r.d.kind==="سنوية"&&r.d.days>r.d.bal}
 function status(r){return r.st===OPEN?'<span class="st">بانتظار '+waits(r)+'</span><small>'+ago((r.lead||r).at)+'</small>':'<span class="st '+CLS[r.st]+'">'+esc(r.st)+'</span>'}
-function hrTurn(r){return r.type==="سلفة"&&r.st===OPEN&&r.lead&&r.lead.ok&&!r.hr}
+function hrTurn(r){return r.type==="سلفة"&&r.st===OPEN&&!r.hr}
 function openReq(r){
   var d=dlg("drawer md rq"),e=emp(r),x=r.d,bad=short(r),cancelled=r.st==="ملغى",ended=cancelled||r.st==="مرفوض",mine=hrTurn(r);
   function kv(l,v){return '<div><span>'+l+'</span><b>'+v+'</b></div>'}
@@ -83,8 +83,7 @@ function openReq(r){
     '<div class="sec"><h3>سبب الطلب</h3><p>'+esc(r.why)+'</p></div>'+
     '<div class="sec"><h3>مسار الطلب</h3>'+
       '<div class="step"><div><b>تقديم الطلب</b><span class="m">'+esc(r.name)+'</span></div><div class="end"><span class="st '+(cancelled?'off">ألغاه الموظف':'done">قُدّم')+'</span><small>'+ltr(r.at)+'</small></div></div>'+
-      step("المدير المباشر",leadOf(r),r.lead,!cancelled)+
-      (r.type==="سلفة"?step("الموارد البشرية","قسم الموارد البشرية",r.hr,!!(r.lead&&r.lead.ok)):'')+'</div>'+
+      (r.type==="سلفة"?step("الموارد البشرية","قسم الموارد البشرية",r.hr,!cancelled):step("المدير المباشر",leadOf(r),r.lead,!cancelled))+'</div>'+
     (mine?'<label class="f sec"><span>ملاحظة للموظف (مطلوبة عند الرفض)</span><textarea class="in" id="rqNote"></textarea></label>':'')+'</div>'+
     '<div class="dr-f">'+(mine?'':'<span class="dirty">'+(r.st===OPEN?'للمتابعة فقط، والقرار عند المدير المباشر في البوابة.':'للمتابعة فقط.')+'</span>')+'<button type="button" class="btn" data-close>إغلاق</button>'+
       (mine?'<button type="button" class="btn" data-do="no">رفض السلفة</button><button type="button" class="btn k" data-do="ok">اعتماد السلفة</button>':'')+'</div>';
@@ -104,7 +103,7 @@ document.addEventListener("click",function(e){
 document.addEventListener("input",function(e){if(e.target.id==="q"||e.target.id==="type")render()});
 function render(){
   var open=REQS.filter(function(r){return r.st===OPEN}),ok=REQS.filter(function(r){return r.st==="معتمد"});
-  var atLead=open.filter(function(r){return !r.lead}).length;
+  var atLead=open.filter(function(r){return r.type!=="سلفة"}).length;
   function sum(t,k){return ok.filter(function(r){return r.type===t}).reduce(function(s,r){return s+r.d[k]},0)}
   $("stats").innerHTML=[["acc","clock","قيد الإجراء",open.length,atLead+" عند المديرين المباشرين، "+(open.length-atLead)+" عند الموارد البشرية"],["","check","طلبات معتمدة",ok.length,"هذا الشهر"],["","doc","أيام إجازة معتمدة",sum("إجازة","days"),"هذا الشهر"],["","chart","سلف معتمدة",sum("سلفة","amount")+' <small>ر.ع</small>',"هذا الشهر"]].map(function(k){
     return '<div class="tile '+k[0]+'"><header><span>'+k[2]+'</span><span class="ico">'+ic(k[1],18)+'</span></header><div class="big">'+k[3]+'</div><footer>'+k[4]+'</footer></div>'}).join("");

@@ -62,6 +62,9 @@
      the dashboard's questions are a bank: the employee never sees them in the content; after the materials comes one test of
      questions drawn at random from the bank, drawn once per attempt (t.me.draw, saved with the result). */
   /* Mohamed 2026-12-05: the employee never sees the test size, and the score only after the manager approves */
+  function redoNote(t){var m=t.me;return m.redo&&!m.sent?'<div role="status" style="display:grid;gap:4px;padding:12px 16px;border-radius:14px;text-align:start;background:color-mix(in srgb,#C98A12 13%,transparent)">'+
+    '<b style="font-weight:500;font-size:14.5px;color:#C98A12">طلب مديرك المباشر إعادة الاختبار</b>'+(m.redo.note?'<span style="font-size:14px">«'+esc(m.redo.note)+"»</span>":"")+
+    '<span style="font-size:13px;'+muted+'">راجع المواد عند الحاجة، ثم ابدأ الاختبار من جديد بأسئلة مختارة عشوائيًا. تُحفظ محاولتك السابقة.</span></div>':""}
   function sentTxt(t){return t.me.ap?"نتيجتك: "+t.me.sent[0]+" من "+t.me.sent[1]:"أرسلت إجاباتك · بانتظار الاعتماد"}
   function TN(t){return Math.min(5,t.qs.length)} /* shortcut: the test is 5 questions (or the whole bank if smaller); the dashboard should set it per training */
   function draw(t){var m=t.me;if(!m.draw){var a=t.qs.map(function(q,i){return i});for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),x=a[i];a[i]=a[j];a[j]=x}m.draw=a.slice(0,TN(t))}return m.draw}
@@ -75,7 +78,7 @@
   var FOLDER='<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/>',PDFI='<path d="M7 3h7l4 4v14H7Z"/><path d="M14 3v4h4"/><path d="M9.5 13h5M9.5 16.5h3.5"/>',
     VIDI='<rect x="3" y="5" width="18" height="14" rx="3"/><path d="m10 9.5 5 2.5-5 2.5Z"/>',QI='<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.6M12 17h.01"/>',
     OKI='<path d="m5 12 4 4 10-10"/>',CHEV='<path d="m15 6-6 6 6 6"/>';
-  function state(t){if(t.me.sent)return ["ok",sentTxt(t)];if(t.due&&days(t.due)<0)return ["bad","انتهى الموعد"];
+  function state(t){if(t.me.sent)return ["ok",sentTxt(t)];if(t.me.redo)return ["bad","مطلوب إعادة الاختبار"];if(t.due&&days(t.due)<0)return ["bad","انتهى الموعد"];
     if(t.due&&days(t.due)<=7)return ["warn","باقٍ "+n3(days(t.due),"يوم واحد","يومان","أيام","يومًا")];return ["",t.due?"آخر موعد "+dmy(t.due):"بلا موعد"]}
   /* where we are: #k=<kind>&t=<training> */
   function here(){var h=location.hash,k=/[#&]k=([^&]+)/.exec(h),t=/[#&]t=([^&]+)/.exec(h);return {k:k?decodeURIComponent(k[1]):null,t:t?decodeURIComponent(t[1]):null}}
@@ -108,7 +111,9 @@
      1 الأنواع ← 2 تدريبات النوع ← 3 التدريب ومحتواه ← 4 جلسة التدريب (one step at a time, a running clock) ← 5 أداؤك
      (score, time, each section, each question). A stepper on top says where you are and goes back. #k= #t= #v=s|r */
   try{var AK=JSON.parse(localStorage.getItem("sb-demo-train-ack")||"{}");LIVE.forEach(function(t){t.mats.forEach(function(x,i){if(x.imp&&AK[t.n+"#"+x.t]&&t.me.seen.indexOf(i)<0)t.me.seen.push(i)})})}catch(e){}
-  LIVE.forEach(function(t){var r=resAll()[t.n];t.me.acc=0;t.me.t0=null;t.me.cur=0;if(r){t.me.leaves=r.leaves||0;t.me.ans=r.ans||{};t.me.ap=r.st==="معتمد";t.me.draw=r.draw||Object.keys(r.ans||{}).map(Number);t.me.time=r.sec||0;t.me.at=r.at;t.me.seen=t.mats.map(function(m,i){return i})}});
+  LIVE.forEach(function(t){var r=resAll()[t.n];t.me.acc=0;t.me.t0=null;t.me.cur=0;if(r){t.me.leaves=r.leaves||0;t.me.ans=r.ans||{};t.me.ap=r.st==="معتمد";t.me.draw=r.draw||Object.keys(r.ans||{}).map(Number);t.me.time=r.sec||0;t.me.at=r.at;t.me.seen=t.mats.map(function(m,i){return i});
+    /* Mohamed 2026-12-05: «خلّي طلب الإعادة يظهر عند الموظف» — the leader asked for a retake: the test opens again with a new draw */
+    if(r.st==="إعادة الاختبار"){t.me.redo={note:r.note||""};t.me.sent=null;t.me.ans={};t.me.draw=null;t.me.ap=false}}});
   function here2(){var H=here(),v=/[#&]v=([sr])/.exec(location.hash);H.v=v?v[1]:null;return H}
   function go2(k,t,v){var h=[k?"k="+encodeURIComponent(k):"",t?"t="+encodeURIComponent(t):"",v?"v="+v:""].filter(Boolean).join("&");if(location.hash.slice(1)===h)return render(1);location.hash=h;if(!h)render(1)}
   function clock(ms){var s=Math.round(ms/1000),m=Math.floor(s/60);return (m<10?"0":"")+m+":"+(s%60<10?"0":"")+s%60}
@@ -212,7 +217,7 @@
      approves the result. shortcut: the manager's approval lives nowhere yet (admin is out of the portal), so a dashed demo button stands in */
   var APV=false;
   function apNote(t){APV=!!t.me.ap;return t.me.ap?'<p class="sb-note" style="margin:0 0 16px"><span>اعتمد المدير المباشر نتيجتك، وتظهر لك الإجابات الصحيحة الآن.</span></p>':
-    '<div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin:0 0 16px;padding:12px 16px;border-radius:14px;background:color-mix(in srgb,#C98A12 12%,transparent)"><span style="font-size:14px">نتيجتك بانتظار اعتماد المدير المباشر، وتظهر لك الإجابات الصحيحة بعد الاعتماد.</span><button type="button" class="sb-btn sb-btn-s sb-ghost" data-approve style="border-style:dashed">تجربة: اعتمد النتيجة كمدير</button></div>'}
+    '<div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin:0 0 16px;padding:12px 16px;border-radius:14px;background:color-mix(in srgb,#C98A12 12%,transparent)"><span style="font-size:14px">نتيجتك بانتظار اعتماد المدير المباشر، وتظهر لك الإجابات الصحيحة بعد الاعتماد.</span><button type="button" class="sb-btn sb-btn-s sb-ghost" data-approve style="border-style:dashed">تجربة: اعتمد النتيجة كمدير</button><button type="button" class="sb-btn sb-btn-s sb-ghost" data-redo-demo style="border-style:dashed">تجربة: اطلب الإعادة كمدير</button></div>'}
   function rev(q,ok){return APV&&!ok?'<span style="font-size:13.5px">الإجابة الصحيحة: <b style="font-weight:500;color:#2E9E6B">'+esc(q.opts[q.ok])+"</b></span>":""}
   function resultStep(t){var m=t.me,sc=m.sent[0],of=m.sent[1],p=of?Math.round(sc/of*100):100,sec=m.time||0;
     function kpi(v,l){return '<div style="padding:14px 16px;border-radius:14px;background:color-mix(in srgb,rgb(var(--sb-ink)) 5%,transparent)"><b style="display:block;font-family:Alexandria,sans-serif;font-weight:400;font-size:22px">'+v+'</b><small style="font-size:12.5px;'+muted+'">'+l+"</small></div>"}
@@ -363,7 +368,7 @@
     var orbTest=t.qs.length&&!m.sent?orb('data-testpop','<svg width="104" height="104" viewBox="0 0 104 104" aria-hidden="true"><circle cx="52" cy="52" r="48" fill="none" stroke="#0A8BA0" stroke-width="3"/></svg>',
       SV(QI,24)+'<b style="font-weight:600;font-size:13px;line-height:1.35">ابدأ<br>الاختبار</b>',"color:#fff;background:#0A8BA0","الاختبار","برمز واتساب"):"";
     P.head='<section style="display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:18px 28px;padding:4px 2px;margin-bottom:24px" class="max-[700px]:!grid-cols-1 max-[700px]:justify-items-center max-[700px]:text-center">'+
-      '<div style="display:grid;gap:8px;min-width:0">'+P.title+(m.sent?"":'<span style="font-size:14px;'+mu+'">التالي: '+esc(nextStep(t)||"الاختبار")+"</span>")+"</div>"+
+      '<div style="display:grid;gap:8px;min-width:0">'+P.title+redoNote(t)+(m.sent?"":'<span style="font-size:14px;'+mu+'">التالي: '+esc(nextStep(t)||"الاختبار")+"</span>")+"</div>"+
       '<span style="display:flex;align-items:flex-start;gap:20px">'+orbMain+orbTest+"</span></section>";
     P.testBtn=m.sent?'<span style="color:'+GREEN+';font-size:14px">'+SV(OKI,15)+" "+sentTxt(t)+"</span>":'<button type="button" class="sb-btn'+(matsDone?"":" sb-ghost")+'" data-startat="'+tj+'"'+(matsDone?"":' aria-disabled="true" title="أنهِ المواد أولًا"')+">اطلب الاختبار</button>";
     P.testTxt='<b style="font-weight:500;font-size:15.5px">الاختبار</b><small style="font-size:12.5px;'+mu+'">أسئلة عشوائية من محتوى التدريب، يُطلب برمز واتساب بعد إنهاء المواد.</small>';
@@ -537,6 +542,43 @@
   if(sec){sec.addEventListener("change",function(e){if(e.target.name==="trn-var"){var H=here2(),t=H.t&&LIVE.filter(function(x){return x.n===H.t})[0];setVar(curStep(H,t),+e.target.value)}});
     sec.addEventListener("click",function(e){var b=e.target.closest("[data-var-step]");if(!b)return;var H=here2(),t=H.t&&LIVE.filter(function(x){return x.n===H.t})[0],n=curStep(H,t);setVar(n,VSEL[n-1]+ +b.dataset.varStep)})}
   var TICK=null;
+
+  /* «نتائج فريقي» (Mohamed 2026-12-05: «اعمل واجهة قائد الفريق في البوابة»): the team leader approves his team's results
+     or asks for a retake, here in the portal; the score and answers are his to see, the member sees them after approval.
+     Demo rows built from the live trainings; APEX: TRAINING_ATTEMPTS where the member's department TEAM_LEADER_ID = the session employee. */
+  var LEAD=window.SB_ADMIN_IN_PORTAL&&window.SB_ROLE==="lead",TEAMR=[];
+  if(LEAD)(function(){var W=LIVE.filter(function(t){return t.qs.length>=3});
+    [["عمر فاروق",0,"2026-12-04",742,0,1,[1,1,0,1,1]],["ريم البلوشي",1,"2026-12-03",1190,2,2,[1,0,0,1,0]],["عمر فاروق",0,"2026-11-28",655,0,1,[1,1,1,1,1]]].forEach(function(x,i){
+      var t=W[x[1]%W.length];if(!t)return;var d=t.qs.map(function(q,j){return j}).slice(0,TN(t)),a={};
+      d.forEach(function(j,n){var q=t.qs[j];a[j]=x[6][n]?q.ok:(q.ok+1)%q.opts.length});
+      TEAMR.push({id:"tr"+i,name:x[0],t:t,at:x[2],sec:x[3],leaves:x[4],tries:x[5],draw:d,ans:a,dec:i===2?{ok:true,at:"2026-11-29"}:null})})})();
+  function trScore(r){return r.draw.filter(function(j){return r.ans[j]===r.t.qs[j].ok}).length}
+  function teamResults(){if(!LEAD)return "";var P=TEAMR.filter(function(r){return !r.dec}),D=TEAMR.filter(function(r){return r.dec});
+    function row(r){var sc=trScore(r),of=r.draw.length,p=Math.round(sc/of*100),c=p>=80?GREEN:p>=60?"#C98A12":"var(--sb-bad)";
+      return '<li style="display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;padding:12px 4px;border-top:1px solid var(--sb-line)">'+
+        '<span aria-hidden="true" style="flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:50%;font-weight:600;color:var(--sb-link);background:color-mix(in srgb,var(--sb-link) 13%,transparent)">'+esc(r.name.charAt(0))+"</span>"+
+        '<span style="flex:1 1 200px;display:grid;gap:2px;min-width:0">'+bb(esc(r.name))+sm(esc(r.t.n)+" · المحاولة "+r.tries+" · "+dmy(r.at)+" · المدة "+clock(r.sec*1000)+(r.leaves?' · <span style="color:var(--sb-bad)">غادر الاختبار '+(r.leaves===1?"مرة واحدة":r.leaves===2?"مرتين":r.leaves+" مرات")+"</span>":""))+"</span>"+
+        '<b style="flex:none;font-family:Alexandria,sans-serif;font-weight:400;font-size:18px;color:'+c+'">'+sc+" من "+of+"</b>"+
+        '<span style="flex:0 1 auto;margin-inline-start:auto;display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end">'+
+          (r.dec?'<span class="sb-tag" style="color:'+(r.dec.ok?GREEN:"#C98A12")+'">'+(r.dec.ok?"اعتمدت النتيجة":"طلبت إعادة الاختبار")+"</span>"+'<button type="button" class="sb-btn sb-btn-s sb-ghost" data-tr-view="'+r.id+'">الإجابات</button>':
+            '<button type="button" class="sb-btn sb-btn-s sb-ghost" data-tr-view="'+r.id+'">مراجعة الإجابات</button><button type="button" class="sb-btn sb-btn-s sb-ghost" data-tr-redo="'+r.id+'">طلب إعادة الاختبار</button><button type="button" class="sb-btn sb-btn-s" data-tr-ok="'+r.id+'">اعتماد النتيجة</button>')+
+        "</span></li>"}
+    return '<section class="sb-card" style="padding:18px 20px 8px;margin-bottom:22px"><div style="display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 12px;margin-bottom:8px">'+bb("نتائج فريقي",17)+sm(P.length?(P.length===1?"نتيجة واحدة":P.length===2?"نتيجتان":P.length+" نتائج")+" بانتظار قرارك. يرى الموظف درجته وإجاباته الصحيحة بعد اعتمادك.":"لا توجد نتائج بانتظار قرارك.")+"</div>"+
+      '<ul style="list-style:none;margin:0;padding:0">'+P.concat(D).map(row).join("")+"</ul></section>"}
+  function trDialog(r){var g=document.createElement("dialog");g.className="sb-dlg";g.style.width="min(640px,calc(100vw - 32px))";g.setAttribute("aria-labelledby","tr-h");
+    g.innerHTML='<header><h2 id="tr-h">إجابات '+esc(r.name)+'</h2><button type="button" class="sb-icon" data-x aria-label="إغلاق">'+SV('<path d="M6 6l12 12M18 6 6 18"/>',18)+"</button></header>"+
+      sm(esc(r.t.n)+" · "+trScore(r)+" من "+r.draw.length+" صحيحة","display:block;margin-bottom:12px;font-size:13.5px")+
+      '<div style="display:grid;gap:10px;max-height:60vh;overflow:auto">'+r.draw.map(function(j,n){var q=r.t.qs[j],a=r.ans[j];var k=APV;APV=true;var h=qCard({q:q,j:n,a:a,ok:a===q.ok}).replace("إجابتك:","إجابته:");APV=k;return h}).join("")+"</div>"+
+      '<footer style="display:flex;gap:10px;margin-top:16px"><button type="button" class="sb-btn sb-btn-s sb-ghost" data-x>إغلاق</button></footer>';
+    document.body.appendChild(g);g.addEventListener("click",function(e){if(e.target===g||e.target.closest("[data-x]"))g.close()});g.addEventListener("close",function(){g.remove()});g.showModal()}
+  function trRedo(r){var g=document.createElement("dialog");g.className="sb-dlg";g.style.width="min(460px,calc(100vw - 32px))";g.setAttribute("aria-labelledby","trr-h");
+    g.innerHTML='<header><h2 id="trr-h">طلب إعادة الاختبار</h2><button type="button" class="sb-icon" data-x aria-label="إغلاق">'+SV('<path d="M6 6l12 12M18 6 6 18"/>',18)+"</button></header>"+
+      '<p style="margin:0 0 12px;font-size:14px">يُطلب من '+esc(r.name)+" إعادة اختبار «"+esc(r.t.n)+"» بأسئلة جديدة، وتُحفظ محاولته الحالية.</p>"+
+      '<label class="sb-field"><span>ملاحظة للموظف (اختيارية)</span><textarea rows="3" placeholder="مثال: راجع قسم التخزين الآمن ثم أعد الاختبار."></textarea></label>'+
+      '<footer style="display:flex;gap:10px;margin-top:16px"><button type="button" class="sb-btn" data-ok>إرسال الطلب</button><button type="button" class="sb-btn sb-ghost" data-x>إلغاء</button></footer>';
+    document.body.appendChild(g);g.addEventListener("click",function(e){if(e.target===g||e.target.closest("[data-x]"))g.close();
+      if(e.target.closest("[data-ok]")){r.dec={ok:false,at:"2026-12-05",note:g.querySelector("textarea").value.trim()};g.close();render();toast("طلبت من "+r.name+" إعادة الاختبار، وسيصله إشعار بذلك.")}});
+    g.addEventListener("close",function(){g.remove()});g.showModal()}
   function render(sc){if(!sec)return;var H=here2(),t=H.t&&LIVE.filter(function(x){return x.n===H.t})[0];clearInterval(TICK);
     if(!LIVE.length){sec.innerHTML='<div class="sb-empty"><b>لا توجد تدريبات منشورة لك الآن</b><p>التدريبات التي تنشرها الإدارة لك تظهر هنا مع موعدها.</p></div>';return}
     if(t&&!H.k)H.k=t.tab;if(H.v!=="s")pause();if(t&&H.v==="r"&&!t.me.sent)H.v=null;if(t&&H.v==="s"&&t.me.sent)H.v="r";
@@ -548,12 +590,15 @@
     if(bc){var it=[["home-fixed.html","الرئيسية"],["#","التدريب"]];if(n>=2&&kk)it.push(["#k="+encodeURIComponent(kk),kk]);
       if(t)it.push(["#k="+encodeURIComponent(kk)+"&t="+encodeURIComponent(t.n),t.n]);if(n===4)it.push(["","الجلسة"]);if(n===5)it.push(["","أداؤك"]);
       bc.innerHTML=it.map(function(x,i){return i===it.length-1?'<span aria-current="page">'+esc(x[1])+"</span>":'<a href="'+x[0]+'">'+esc(x[1])+"</a>"}).join("<span>/</span>")}
-    sec.innerHTML=back+varBar(n)+(n===5?apNote(t):"")+fn(n>=3?t:H.k);
+    sec.innerHTML=back+varBar(n)+(n===1?teamResults():"")+(n===5?apNote(t):"")+fn(n>=3?t:H.k);
     if(t&&H.v==="s")TICK=setInterval(function(){var c=sec.querySelector("[data-clock]");if(c)c.textContent=clock(elapsed(t.me))},1000);
     if(sc)window.scrollTo({top:sec.getBoundingClientRect().top+scrollY-96})}
   window.addEventListener("hashchange",function(){render(1)});
   if(sec){sec.addEventListener("change",function(e){var r=e.target,H=here2(),t=H.t&&LIVE.filter(function(x){return x.n===H.t})[0];if(t&&r.name&&r.name.charAt(0)==="q")t.me.ans[+r.name.slice(1)]=+r.value});
     sec.addEventListener("click",function(e){var H=here2(),t=H.t&&LIVE.filter(function(x){return x.n===H.t})[0],b,k=H.k||(t&&t.tab);
+    if((b=e.target.closest("[data-tr-view],[data-tr-ok],[data-tr-redo]"))){var id=b.dataset.trView||b.dataset.trOk||b.dataset.trRedo,r=TEAMR.filter(function(x){return x.id===id})[0];if(!r)return;
+      if(b.dataset.trView)return trDialog(r);if(b.dataset.trRedo)return trRedo(r);
+      r.dec={ok:true,at:"2026-12-05"};render();return toast("اعتمدت نتيجة "+r.name+"، وتظهر له درجته وإجاباته الصحيحة الآن.")}
     if((b=e.target.closest("[data-step]"))){var n=+b.dataset.step;return n===1?go2():n===2?go2(k):n===3?go2(k,H.t):n===4?go2(k,H.t,"s"):go2(k,H.t,"r")}
     if((b=e.target.closest("[data-go-k]")))return go2(b.dataset.goK||null);
     if((b=e.target.closest("[data-go-t]"))){var tt=LIVE.filter(function(x){return x.n===b.dataset.goT})[0];return go2(tt?tt.tab:k,b.dataset.goT)}
@@ -577,9 +622,11 @@
         otp("طلب الاختبار","بعد التحقق يبدأ الاختبار ويُحتسب وقتك حتى ترسل إجاباتك.","ابدأ الاختبار",function(){draw(t);m.testOk=true;m.leaves=0;m.cur=tz;try{document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen()}catch(_){}go2(k,t.n,"s")})}});g.showModal();return}
     if(e.target.closest("[data-next]")){var s=steps(t)[m.cur];if(s&&s.k==="mat"&&t.mats[s.i].imp&&m.seen.indexOf(s.i)<0){var ae=sec.querySelector("[data-ackerr]");if(ae)ae.textContent="أقر بقراءة الملف أولًا، ثم انتقل إلى الخطوة التالية.";return}if(s&&s.k==="test"&&!stepDone(t,s)){var er=sec.querySelector(".sb-err[data-q]")||document.createElement("p");er.className="sb-err";er.setAttribute("data-q","");er.textContent="أجب عن كل أسئلة الاختبار أولًا.";e.target.closest("[data-next]").parentNode.before(er);return}
       m.cur++;return render(1)}
+    if(e.target.closest("[data-redo-demo]")){try{var ar=resAll();if(ar[t.n]){ar[t.n].st="إعادة الاختبار";ar[t.n].note="راجع قسم التخزين الآمن ثم أعد الاختبار.";localStorage.setItem("sb-demo-train-res",JSON.stringify(ar))}}catch(_){}
+      location.hash="k="+encodeURIComponent(k)+"&t="+encodeURIComponent(t.n);return location.reload()}
     if(e.target.closest("[data-approve]")){try{var al=resAll();if(al[t.n]){al[t.n].st="معتمد";localStorage.setItem("sb-demo-train-res",JSON.stringify(al))}}catch(_){}m.ap=true;return render()}
     if(e.target.closest("[data-finish]")){if(draw(t).filter(function(j){return m.ans[j]==null}).length>0)return;pause();
-      m.sent=[TQ(t).filter(function(x){return m.ans[x[1]]===x[0].ok}).length,TN(t)];m.tries=(m.tries||0)+1;m.ap=false;m.testOk=false;try{document.fullscreenElement&&document.exitFullscreen()}catch(_){}m.time=Math.round(m.acc/1000);m.at=new Date().toISOString();
+      m.sent=[TQ(t).filter(function(x){return m.ans[x[1]]===x[0].ok}).length,TN(t)];m.tries=(m.tries||0)+1;m.ap=false;m.redo=null;m.testOk=false;try{document.fullscreenElement&&document.exitFullscreen()}catch(_){}m.time=Math.round(m.acc/1000);m.at=new Date().toISOString();
       try{var all=resAll();all[t.n]={sc:m.sent[0],of:m.sent[1],tries:m.tries,at:m.at,sec:m.time,ans:m.ans,draw:m.draw,st:"بانتظار الاعتماد",leaves:m.leaves||0};localStorage.setItem("sb-demo-train-res",JSON.stringify(all))}catch(_){}
       return go2(k,t.n,"r")}})}
   /* the page's subtitle; and from the bell: training.html#trn=<name> opens that training */

@@ -34,17 +34,18 @@ var D={
   ]
 };
 /* Employee requests: this dashboard follows them; the one decision taken here is HR's on advances (Mohamed, 2026-11-23).
-   Path: the team leader decides in the portal; advances (سلف) then go to HR. lead / hr = that step's decision once taken. */
+   Path: the team leader decides a leave or an early leave in the portal; an advance (سلفة) goes to HR only, no team leader
+   (Mohamed 2026-12-01: «المدير المباشر اى علاقته بالسلفه»). lead / hr = that step's decision once taken. */
 var TODAY="2026-11-22";
 var REQS=[
   {no:"REQ-1048",name:"أحمد عدنان",type:"إجازة",at:"2026-11-22 08:12",st:"قيد الإجراء",d:{kind:"سنوية",from:"2026-11-29",to:"2026-12-03",days:5,bal:18},why:"سفر عائلي."},
-  {no:"REQ-1047",name:"عمر صادق",type:"سلفة",at:"2026-11-21 15:40",st:"قيد الإجراء",d:{amount:50,months:1},why:"مصاريف طارئة لصيانة السيارة.",lead:{ok:true,at:"2026-11-21 17:10"}},
+  {no:"REQ-1047",name:"عمر صادق",type:"سلفة",at:"2026-11-21 15:40",st:"قيد الإجراء",d:{amount:50,months:1},why:"مصاريف طارئة لصيانة السيارة."},
   {no:"REQ-1046",name:"مصطفى علاء",type:"انصراف مبكر",at:"2026-11-21 10:05",st:"قيد الإجراء",d:{date:"2026-11-24",time:"13:30"},why:"موعد في المستشفى."},
   {no:"REQ-1044",name:"أحمد صالح",type:"إجازة",at:"2026-11-17 09:30",st:"قيد الإجراء",d:{kind:"سنوية",from:"2026-12-06",to:"2026-12-17",days:10,bal:6},why:"زيارة الأهل خارج السلطنة."},
   {no:"REQ-1043",name:"محمد حسام",type:"إجازة",at:"2026-11-16 11:20",st:"معتمد",d:{kind:"سنوية",from:"2026-11-26",to:"2026-11-27",days:2,bal:14},why:"ظرف شخصي.",lead:{ok:true,at:"2026-11-16 14:02"}},
-  {no:"REQ-1041",name:"خالد المعمري",type:"سلفة",at:"2026-11-12 13:15",st:"مرفوض",d:{amount:150,months:2},why:"التزامات مالية.",lead:{ok:true,at:"2026-11-12 16:30"},hr:{ok:false,at:"2026-11-13 09:10",note:"المبلغ يتجاوز الحد المسموح به، ويمكن تقديم طلب بمبلغ أقل."}},
+  {no:"REQ-1041",name:"خالد المعمري",type:"سلفة",at:"2026-11-12 13:15",st:"مرفوض",d:{amount:150,months:2},why:"التزامات مالية.",hr:{ok:false,at:"2026-11-13 09:10",note:"المبلغ يتجاوز الحد المسموح به، ويمكن تقديم طلب بمبلغ أقل."}},
   {no:"REQ-1039",name:"عمر صادق",type:"انصراف مبكر",at:"2026-11-10 08:50",st:"معتمد",d:{date:"2026-11-10",time:"14:00"},why:"مراجعة جهة حكومية.",lead:{ok:true,at:"2026-11-10 09:05"}},
-  {no:"REQ-1036",name:"مصطفى علاء",type:"سلفة",at:"2026-11-05 12:00",st:"معتمد",d:{amount:60,months:1},why:"رسوم دراسية.",lead:{ok:true,at:"2026-11-05 15:20"},hr:{ok:true,at:"2026-11-06 10:30"}},
+  {no:"REQ-1036",name:"مصطفى علاء",type:"سلفة",at:"2026-11-05 12:00",st:"معتمد",d:{amount:60,months:1},why:"رسوم دراسية.",hr:{ok:true,at:"2026-11-06 10:30"}},
   {no:"REQ-1033",name:"أحمد عدنان",type:"إجازة",at:"2026-11-02 16:45",st:"ملغى",d:{kind:"مرضية",from:"2026-11-03",to:"2026-11-03",days:1,bal:18},why:"وعكة صحية."}
 ];
 /* Anonymous complaints and suggestions (page name set by Mohamed 2026-11-23); kind is absent for a complaint. No sender field exists on purpose. code = the follow-up code the employee keeps. */
@@ -61,7 +62,7 @@ var COMPL=[
 var NOTES=[
   {id:"n8",ic:"cap",tone:"bad",t:"ينتهي موعد تدريب «منتجات مطابخ OPPEIN 2026» بعد 4 أيام",x:"لم يُجب عن أسئلته نصف الموجَّه لهم.",at:"اليوم 08:50",go:"training.html"},
   {id:"n7",ic:"users",t:"سجّل سالم الحارثي حسابًا جديدًا",x:"العمليات، فرع صلالة. بانتظار اعتمادك.",at:"اليوم 08:41",go:"employees.html"},
-  {id:"n6",ic:"doc",t:"وافق المدير المباشر على سلفة عمر صادق",x:"50 ر.ع على قسط واحد. بانتظار قرارك.",at:"أمس 17:10",go:"requests.html"},
+  {id:"n6",ic:"doc",t:"طلب سلفة جديد من عمر صادق",x:"50 ر.ع على قسط واحد. بانتظار قرارك.",at:"أمس 15:40",go:"requests.html"},
   {id:"n5",ic:"users",t:"سجّلت ريم البلوشي حسابًا جديدًا",x:"التسويق، المكتب الرئيسي. بانتظار اعتمادك.",at:"أمس 16:05",go:"employees.html"},
   {id:"n4",ic:"clock",tone:"bad",t:"8 إقرارات قراءة تجاوزت آخر موعد لها",x:"أكثرها في العمليات والعذيبة.",at:"أمس 09:00",go:"acks.html",read:1},
   {id:"n3",ic:"check",tone:"ok",t:"اكتملت إقرارات الموارد البشرية",x:"16 من 16 قرأوا المستندات المطلوبة.",at:"2026-11-20",go:"acks.html",read:1},
@@ -83,7 +84,7 @@ var HONOR={
   ]
 };
 /* the only decision taken in this dashboard: HR on an advance the team leader already approved (Mohamed, 2026-11-23) */
-function hrQueue(){return REQS.filter(function(r){return r.type==="سلفة"&&r.st==="قيد الإجراء"&&r.lead&&r.lead.ok&&!r.hr}).length}
+function hrQueue(){return REQS.filter(function(r){return r.type==="سلفة"&&r.st==="قيد الإجراء"&&!r.hr}).length}
 var EMPS=[
   {name:"محمد حسام",mail:"mohamed.hegazy@sindbad.om",no:142,dept:"التسويق",job:"مطور ويب",branch:"المكتب الرئيسي",role:"مدير النظام",st:"نشط",last:"2026-11-22 09:58"},
   {name:"مصطفى علاء",mail:"info@sindbad.om",no:21,dept:"التسويق",job:"مدير التسويق",branch:"المكتب الرئيسي",role:"مدير النظام",st:"نشط",last:"2026-11-15 18:01"},
