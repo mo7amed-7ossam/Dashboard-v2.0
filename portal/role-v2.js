@@ -26,6 +26,18 @@
   window.SB_ACK_KEY="sb-v2-acked"+(r==="new"?"-new":"");
   /* QA2 (EXP-34): the team leader's team, one list for «حسابي», «طلباتي» and «مركز التدريب» (all in التسويق, colleagues-v2.js).
      APEX: EMPLOYEES of the department whose TEAM_LEADER_ID is the session employee */
+  /* 2026-12-05 (LIVE-GAP row 16, «v2 هو تطوير للlive»): the job file, one list for «حسابي» and the home card's «اكتمال الملف».
+     Live's items and groups (EMP_DOC_TYPES + the IBAN): 7 required documents + IBAN = 8; «صحيفة الحالة الجنائية» and the
+     personal links are optional and never counted. A newly activated account has nothing yet. Demo values only. */
+  window.SB_FILE={iban:{state:"missing"},docs:[{g:"BASIC",n:"شهادة المؤهل الدراسي",req:1,st:"approved"},{g:"BASIC",n:"شهادة الميلاد",req:1,st:"pending",sent:"2 ديسمبر 2026"},
+    {g:"BASIC",n:"صحيفة الحالة الجنائية",req:0,st:"optional"},{g:"BASIC",n:"الصور الشخصية",req:1,st:"rejected",why:"الخلفية غير واضحة، يُرجى رفع صورة بخلفية فاتحة."},
+    {g:"CAREER",n:"السيرة الذاتية",req:1,st:"missing"},{g:"CAREER",n:"شهادات الخبرة والدورات",req:1,st:"approved"},
+    {g:"TRAVEL",n:"صورة الإقامة",req:1,st:"exempt"},{g:"TRAVEL",n:"صور جواز السفر",req:1,st:"expiring",exp:"14 يناير 2027"}]};
+  if(r==="new")window.SB_FILE.docs.forEach(function(d){d.st=d.req?"missing":"optional";delete d.sent;delete d.why;delete d.exp});
+  /* done = approved, exempt or still valid (expiring) required documents + an approved IBAN */
+  window.sbFileCount=function(f){f=f||window.SB_FILE;var req=f.docs.filter(function(d){return d.req});
+    return {done:req.filter(function(d){return /approved|exempt|expiring/.test(d.st)}).length+(f.iban.state==="approved"?1:0),total:req.length+1}};
+  console.assert(window.sbFileCount().total===8&&window.sbFileCount().done===(r==="new"?0:4));
   window.SB_TEAM=[{n:"عمر فاروق",j:"منسق تسويق"},{n:"ريم البلوشي",j:"مصممة جرافيك"},{n:"عمر فاروق",j:"أخصائي تسويق رقمي"}];
   /* QA2 M-05: is the demo user (يوسف ناصر, colleagues-v2.js) in a dashboard audience? Read the way the dashboard's forms.js audCalc
      writes it: aud.on = "all" | "lead" | "dept:X" | "branch:X" | "job:X", plus/minus = names; no aud = everyone.

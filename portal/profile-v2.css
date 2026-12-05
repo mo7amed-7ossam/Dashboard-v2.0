@@ -673,3 +673,9 @@ html:not([data-theme=light]) .v2p-plview{color:#70CDDD}
 /* no glow on the badges (Mohamed 2026-12-02: «مش عايز توهج»), here and on «ملف الموظف» */
 span.v2p-emb>svg.v2p-seal.v2p-seal,span.v2p-emb>svg:not(.v2p-seal){filter:none}
 span.v2p-emb .v2p-embn{text-shadow:none}
+
+/* 2026-12-05 (LIVE-GAP row 16): «ملفي الوظيفي» completeness on top of the job file: «x من 8» + «أكمل الناقص» */
+.v2p-fsum{display:flex;flex-wrap:wrap;align-items:center;gap:12px 18px;margin-bottom:20px;padding:14px 16px;border-radius:16px;background:var(--sb-soft)}
+.v2p-fsum .sb-prog{flex:1;min-width:200px}
+.v2p-fsum .v2p-chip svg{width:14px;height:14px;margin-inline-end:4px;vertical-align:-2px}
+#v2p-files .v2p-grp .v2p-iban{padding:10px 0}

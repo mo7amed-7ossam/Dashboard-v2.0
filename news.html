@@ -40,15 +40,18 @@
       <span class="sp"></span>
       <select class="field" id="cat" aria-label="التصنيف"></select>
       <input class="field" id="q" type="search" placeholder="ابحث في العناوين والنصوص" aria-label="بحث">
+      <button class="btn" data-csv="news">تصدير CSV</button>
     </div>
     <div class="nl" id="news"></div>
     <p class="note" id="count"></p>
   </section>
 </div>
-<script src="ui.js?v=1205124043"></script>
+<script src="ui.js?v=1205130951"></script>
 <script src="forms.js?v=1205122947"></script>
 <script>
-var TABS=["الكل","منشور","مسودة"],tab="الكل";
+var TABS=["الكل","منشور","مسودة"],tab="الكل",shown=[];
+CSV.news=function(){return [["العنوان","النص","التصنيف","التاريخ","الحالة","الخبر الرئيسي","يظهر لـ","اطّلعوا"]].concat(shown.map(function(x){var a=audCount(x.aud);
+  return [x.t,x.x,x.cat,x.date,state(x),x.main?"نعم":"—",a,x.st==="مسودة"?"—":Math.min(seenOf(x),a)]}))};
 function state(x){return x.st==="مسودة"?"مسودة":"منشور"}
 function cnt(s){return NEWS.filter(function(x){return s==="الكل"||state(x)===s}).length}
 document.addEventListener("click",function(e){var b=e.target.closest("[data-tab]");if(b){tab=b.dataset.tab;render()}});
@@ -57,7 +60,7 @@ function render(){
   if(!$("cat").options.length)$("cat").innerHTML='<option value="">كل التصنيفات</option>'+NCATS.map(function(c){return '<option>'+esc(c)+'</option>'}).join("");
   $("tabs").innerHTML=TABS.map(function(s){return '<button data-tab="'+s+'" aria-pressed="'+(s===tab)+'">'+s+'<b>'+cnt(s)+'</b></button>'}).join("");
   var q=$("q").value.trim().toLowerCase(),c=$("cat").value;
-  var list=NEWS.filter(function(x){return (tab==="الكل"||state(x)===tab)&&(!c||x.cat===c)&&(!q||(x.t+" "+x.x).toLowerCase().indexOf(q)>-1)});
+  var list=NEWS.filter(function(x){return (tab==="الكل"||state(x)===tab)&&(!c||x.cat===c)&&(!q||(x.t+" "+x.x).toLowerCase().indexOf(q)>-1)});shown=list;
   $("news").innerHTML=list.length?list.map(function(x){var i=NEWS.indexOf(x),a=audCount(x.aud),draft=x.st==="مسودة";
     return '<article class="nr'+(x.main?' main':'')+(draft?' draft':'')+'"><div class="thumb'+(x.img?' has':'')+'">'+(x.img?'<img src="assets/news/'+esc(x.img)+'" alt="" loading="lazy">':'بدون صورة')+'</div>'+
       '<div class="nb"><h3>'+esc(x.t)+(x.main?'<span class="chip">الخبر الرئيسي</span>':'')+(draft?'<span class="chip d">مسودة</span>':'')+'</h3><p>'+esc(x.x)+'</p>'+

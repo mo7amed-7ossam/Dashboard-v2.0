@@ -146,12 +146,12 @@
   <header id="top"></header>
   <div class="hello"><div><h1 class="d">التدريب</h1><p>ما يظهر في «مركز التدريب» بالبوابة: اسم التدريب ووصفه، ملفاته وفيديوهاته، آخر موعد لإتمامه، أسئلته، ولمن يُوجَّه.</p></div><button class="btn k" data-form="prog">تدريب جديد</button></div>
   <div class="seg" id="views" role="group" aria-label="العرض" style="margin-bottom:12px"></div>
-  <section class="card"><div class="bar" style="margin:0"><div class="seg" id="tabs" role="group" aria-label="نوع التدريب"></div><span class="sp"></span><select class="field" id="rt" aria-label="التدريب"></select><select class="field" id="rd" aria-label="قرار المدير المباشر"></select><input class="field" id="q" type="search" placeholder="ابحث باسم التدريب" aria-label="بحث"></div></section>
+  <section class="card"><div class="bar" style="margin:0"><div class="seg" id="tabs" role="group" aria-label="نوع التدريب"></div><span class="sp"></span><select class="field" id="rt" aria-label="التدريب"></select><select class="field" id="rd" aria-label="قرار المدير المباشر"></select><input class="field" id="q" type="search" placeholder="ابحث باسم التدريب" aria-label="بحث"><button class="btn" data-csv="training" id="csvBtn">تصدير CSV</button></div></section>
   <div class="pl" id="list"></div>
   <section class="card" id="resBox" style="margin-top:12px"><div class="tb"><table><thead><tr><th>الموظف</th><th>التدريب</th><th>الدرجة</th><th>المحاولات</th><th>قرار المدير المباشر</th></tr></thead><tbody id="rrows"></tbody></table></div></section>
   <p class="note" id="count"></p>
 </div>
-<script src="ui.js?v=1205124043"></script>
+<script src="ui.js?v=1205130951"></script>
 <script src="forms.js?v=1205122947"></script>
 <script>
 var KINDS=["تدريبات السندباد","تدريب OPPEIN","تدريبات خارجية"],KCLS={"تدريب OPPEIN":" op","تدريبات خارجية":" ex"},TABS=["الكل"].concat(KINDS),tab="الكل",
@@ -325,7 +325,10 @@ function openResults(p){var R=results(p),by={};R.forEach(function(r){by[r.e.name
     note:'الدرجة يحسبها النظام بعدد الإجابات الصحيحة، وقرار الاعتماد أو إعادة الاختبار للمدير المباشر من البوابة.'})}
 /* second view of the page: every employee's result in every published training and what their team leader decided.
    Follow-up only, like the results window. Rows waiting for the leader come first. */
-var view="list",NOANS="لم يُجب بعد";
+var view="list",NOANS="لم يُجب بعد",shownT=[];
+CSV.training=function(){return [["التدريب","النوع","الحالة","المواد","الأسئلة","آخر موعد","موجَّه لـ","أجابوا عن الأسئلة"]].concat(shownT.map(function(p){var dr=p.st!=="منشور";
+  return [p.n,p.tab,p.st,p.mats.length,p.qs.length,p.due?dmy(p.due):"—",audCount(p.aud),dr?"—":results(p).filter(function(r){return r.sc!=null}).length]}))};
+CSV["training-results"]=function(){return csvTable($("rrows").parentNode)};
 function tries(n){return n===1?'محاولة واحدة':n===2?'محاولتان':n+' محاولات'}
 function ldChip(ld){return ld===LEAD[0]?'<span class="st done">'+ld+'</span>':ld===LEAD[2]?'<span class="st late">'+ld+'</span>':ld?'<span class="st">'+ld+'</span>':'<span class="m">—</span>'}
 function renderRes(){
@@ -354,11 +357,11 @@ document.addEventListener("input",function(e){if(e.target.id==="q"||e.target.id=
 function render(){var res=view==="res";demoSave(); /* every change the page shows is what the portal reads */
   $("views").innerHTML=[["list","التدريبات"],["res","نتائج الموظفين"]].map(function(v){return '<button data-view="'+v[0]+'" aria-pressed="'+(v[0]===view)+'">'+v[1]+'</button>'}).join("");
   $("tabs").style.display=$("list").style.display=res?"none":"";$("rt").style.display=$("rd").style.display=$("resBox").style.display=res?"":"none";
-  $("q").placeholder=res?"ابحث باسم الموظف":"ابحث باسم التدريب";
+  $("q").placeholder=res?"ابحث باسم الموظف":"ابحث باسم التدريب";$("csvBtn").dataset.csv=res?"training-results":"training";
   if(res){renderRes();return}
   $("tabs").innerHTML=TABS.map(function(s){return '<button data-tab="'+s+'" aria-pressed="'+(s===tab)+'"><bdi>'+s+'</bdi><b>'+cnt(s)+'</b></button>'}).join("");
   var q=$("q").value.trim().toLowerCase(),n=TRAIN.length;
-  var list=TRAIN.filter(function(p){return (tab==="الكل"||p.tab===tab)&&(!q||p.n.toLowerCase().indexOf(q)>-1)});
+  var list=TRAIN.filter(function(p){return (tab==="الكل"||p.tab===tab)&&(!q||p.n.toLowerCase().indexOf(q)>-1)});shownT=list;
   $("list").innerHTML=list.length?list.map(function(p){var i=TRAIN.indexOf(p),a=' data-i="'+i+'"',dr=p.st!=="منشور",all=audCount(p.aud),done=dr?0:results(p).filter(function(r){return r.sc!=null}).length, /* the same count as «من أجاب» (2026-12-02) */d=p.due?left(p.due):null;
     return '<article class="pr'+(dr?' draft':'')+'"><span class="pi'+(KCLS[p.tab]||'')+'">'+ic("cap",20)+'</span>'+
       '<div class="tx"><b>'+esc(p.n)+'</b><div class="mt"><span class="chip s">'+esc(p.tab)+'</span><span class="st '+(dr?'off':'done')+'">'+esc(p.st)+'</span><span>'+pl((p.cats||[]).length,"فئة واحدة","فئتان","فئات","فئة")+' · '+pl(p.mats.length,"مادة واحدة","مادتان","مواد","مادة")+' · '+pl(p.qs.length,"سؤال واحد","سؤالان","أسئلة","سؤالًا")+'</span>'+

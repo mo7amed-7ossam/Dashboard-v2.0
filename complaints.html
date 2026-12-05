@@ -52,14 +52,19 @@
       <select class="field" id="cat" aria-label="التصنيف"></select>
       <select class="field" id="who" aria-label="المرسل"><option value="">كل المرسلين</option><option value="1">ذكر اسمه</option><option value="0">مجهول</option></select>
       <input class="field" id="q" type="search" placeholder="ابحث في النص أو الاسم أو الرمز" aria-label="بحث">
+      <button class="btn" data-csv="complaints">تصدير CSV</button>
     </div>
   </section>
   <div class="cl" id="list"></div>
   <p class="note" id="count"></p>
 </div>
-<script src="ui.js?v=1205124043"></script>
+<script src="ui.js?v=1205130951"></script>
 <script src="forms.js?v=1205122947"></script>
 <script>
+var shown=[];
+/* the internal note stays out of the file; the sender is named only when they chose to be */
+CSV.complaints=function(){return [["الرمز","النوع","التصنيف","المرسل","تاريخ الوصول","الحالة","النص","الرد"]].concat(shown.map(function(x){
+  return [x.code,kindOf(x),x.cat,x.by||"مجهول",x.at,x.st,x.x,x.reply||"—"]}))};
 var TABS=["جديدة","قيد المراجعة","مغلقة","الكل"],tab="جديدة",CLS={"قيد المراجعة":"","مغلقة":"done"};
 function kindOf(c){return c.kind||"شكوى"}
 function sender(c){var e=c.by&&EMPS.filter(function(e){return e.name===c.by})[0];return c.by?'<span class="snd">'+ic("users",14)+esc(c.by)+(e?" · "+esc(e.dept):"")+'</span>':'<span class="snd anon">'+ic("users",14)+'مجهول</span>'}
@@ -97,7 +102,7 @@ function render(){
     return '<div class="tile '+k[0]+'"><header><span>'+k[2]+'</span><span class="ico">'+ic(k[1],18)+'</span></header><div class="big">'+k[3]+'</div><footer>'+k[4]+'</footer></div>'}).join("");
   $("tabs").innerHTML=TABS.map(function(s){return '<button data-tab="'+s+'" aria-pressed="'+(s===tab)+'">'+s+'<b>'+cnt(s)+'</b></button>'}).join("");
   var q=$("q").value.trim().toLowerCase(),c=$("cat").value,kd=$("kind").value,wh=$("who").value;
-  var list=COMPL.filter(function(x){return (tab==="الكل"||x.st===tab)&&(!c||x.cat===c)&&(!kd||kindOf(x)===kd)&&(!wh||!!x.by===(wh==="1"))&&(!q||(x.x+" "+x.code+" "+(x.by||"")).toLowerCase().indexOf(q)>-1)});
+  var list=COMPL.filter(function(x){return (tab==="الكل"||x.st===tab)&&(!c||x.cat===c)&&(!kd||kindOf(x)===kd)&&(!wh||!!x.by===(wh==="1"))&&(!q||(x.x+" "+x.code+" "+(x.by||"")).toLowerCase().indexOf(q)>-1)});shown=list;
   function chips(x){return '<span class="chip'+(x.kind?'':' bad')+'">'+kindOf(x)+'</span><span class="chip s">'+esc(x.cat)+'</span>'}
   function info(x){return sender(x)+'<span>'+when(x.at)+'</span><span class="ltr code">'+x.code+'</span>'+(x.reply?'<span class="st done">كُتب لها رد</span>':'')}
   function card(x){return '<article class="cr"><div class="cb"><div class="cm">'+chips(x)+info(x)+'</div><p>'+esc(x.x)+'</p></div><div class="cs"><button class="btn sm'+(x.st==="جديدة"?' k':'')+'" data-view="'+COMPL.indexOf(x)+'">'+(x.st==="جديدة"?'مراجعة':'عرض')+'</button></div></article>'}

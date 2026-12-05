@@ -37,12 +37,13 @@ button.lnk:hover{color:var(--teal);text-decoration:underline}
       <label class="pick"><input type="checkbox" id="ackOnly"> يتطلب إقرارًا فقط</label>
       <label class="pick"><input type="checkbox" id="lateOnly"> انتهى موعدها فقط</label>
       <input class="field" id="q" type="search" placeholder="ابحث باسم المستند" aria-label="بحث">
+      <button class="btn" data-csv="library">تصدير CSV</button>
     </div>
     <div class="tb"><table><thead><tr><th>المستند</th><th>التصنيف</th><th>الإصدار</th><th>الإقرار</th><th>آخر موعد للإقرار</th><th></th></tr></thead><tbody id="rows"></tbody></table></div>
     <p class="note" id="count"></p>
   </section>
 </div>
-<script src="ui.js?v=1205124043"></script>
+<script src="ui.js?v=1205130951"></script>
 <script src="forms.js?v=1205122947"></script>
 <script>
 var tab="الكل",openV={};
@@ -69,7 +70,7 @@ function render(){
   $("rows").innerHTML=list.length?list.map(function(d){var k=DOCS.indexOf(d),R=docRead(d),op=!!openV[k],open='data-doc="'+k+'"';
     return '<tr><td class="full"><div class="who">'+cover(d.cv)+'<div><button class="lnk" '+open+' title="بيانات المستند">'+esc(d.n)+'</button>'+(d.author?'<small>تأليف '+esc(d.author)+' · رفعه '+esc(d.by||"—")+'</small>':'')+(d.bx?'<small class="bx">'+esc(d.bx)+'</small>':'')+'<small>'+ltr(d.file)+' · '+d.size.replace(" MB"," ميغابايت")+pgTxt(d.pages)+'</small></div></div></td>'+
       '<td><span class="chip s">'+esc(d.c)+'</span></td>'+
-      '<td class="hide"><button class="btn sm vbtn" data-vrow="'+k+'" aria-expanded="'+op+'">'+(op?'إخفاء الإصدارات':vtxt(d.v))+'</button><small class="up">آخر تحديث '+dmy(d.up)+'</small></td>'+
+      '<td class="hide" data-csv="'+vtxt(d.v)+' · آخر تحديث '+dmy(d.up)+'"><button class="btn sm vbtn" data-vrow="'+k+'" aria-expanded="'+op+'">'+(op?'إخفاء الإصدارات':vtxt(d.v))+'</button><small class="up">آخر تحديث '+dmy(d.up)+'</small></td>'+
       '<td class="full">'+(d.ack?prog(R.done,R.all,"قرأوا وأقرّوا"):'<span class="m">غير مطلوب</span>')+'</td>'+
       '<td class="due full">'+(d.ack&&d.due?dmy(d.due)+'<br>'+dueTxt(d.due):'<span class="m">—</span>')+'</td>'+
       '<td class="end full">'+'<button class="btn sm showm" data-vrow="'+k+'" aria-expanded="'+op+'">'+(op?'إخفاء الإصدارات':vtxt(d.v))+'</button> '+(d.ack?'<button class="btn sm" data-readers="'+k+'">من قرأ</button> ':'')+'<button class="btn sm" data-form="doc" data-i="'+k+'">تعديل</button> <button class="btn sm" data-del="doc" data-i="'+k+'">حذف</button>'+'</td></tr>'+(op?vrows(d,k):'')}).join(""):

@@ -35,7 +35,7 @@
 <body>
 <div class="app">
   <header id="top"></header>
-  <div class="hello"><div><h1 class="d">الطلبات</h1><p>متابعة طلبات الإجازات والسلف والانصراف المبكر. يقرّر المدير المباشر في الإجازات والانصراف المبكر من البوابة، والسلف تقرّر فيها الموارد البشرية من هنا.</p></div><button class="btn" id="csv">تصدير</button></div>
+  <div class="hello"><div><h1 class="d">الطلبات</h1><p>متابعة طلبات الإجازات والسلف والانصراف المبكر. يقرّر المدير المباشر في الإجازات والانصراف المبكر من البوابة، والسلف تقرّر فيها الموارد البشرية من هنا.</p></div></div>
   <div class="card stats" id="stats" style="margin-bottom:16px"></div>
   <section class="card">
     <div class="bar">
@@ -43,12 +43,13 @@
       <span class="sp"></span>
       <select class="field" id="type" aria-label="نوع الطلب"><option value="">كل الأنواع</option><option>إجازة</option><option>سلفة</option><option>انصراف مبكر</option></select>
       <input class="field" id="q" type="search" placeholder="ابحث باسم الموظف أو رقم الطلب" aria-label="بحث">
+      <button class="btn" data-csv="requests">تصدير CSV</button>
     </div>
     <div class="tb"><table><thead><tr><th>الموظف</th><th>الطلب</th><th>التفاصيل</th><th>تاريخ التقديم</th><th>الحالة</th><th></th></tr></thead><tbody id="rows"></tbody></table></div>
     <p class="note" id="count"></p>
   </section>
 </div>
-<script src="ui.js?v=1205124043"></script>
+<script src="ui.js?v=1205130951"></script>
 <script src="forms.js?v=1205122947"></script>
 <script>
 /* follow-up screen. The team leader decides in the portal; the only decision here is HR's on an advance the leader approved. */
@@ -93,12 +94,11 @@ function openReq(r){
     toast((ok?"تم اعتماد":"تم رفض")+" سلفة "+r.name+" "+r.no+"، وسيُبلَّغ عبر واتساب.")};
   d.showModal();
 }
+CSV.requests=function(){return [["رقم الطلب","الموظف","النوع","التفاصيل","تاريخ التقديم","الحالة","بانتظار"]].concat(shown.map(function(r){var p=document.createElement("p");p.innerHTML=line(r);return [r.no,r.name,r.type,p.textContent,r.at,r.st,waits(r)]}))};
 document.addEventListener("click",function(e){
   var b=e.target.closest("button");if(!b)return;
   if(b.dataset.tab){tab=b.dataset.tab;render()}
   if(b.dataset.view)openReq(REQS[b.dataset.view]);
-  if(b.id==="csv"){var csv=[["رقم الطلب","الموظف","النوع","التفاصيل","تاريخ التقديم","الحالة","بانتظار"]].concat(shown.map(function(r){var p=document.createElement("p");p.innerHTML=line(r);return [r.no,r.name,r.type,p.textContent,r.at,r.st,waits(r)]})).map(function(r){return r.map(function(v){v=String(v==null?"":v);return '"'+(/^[=+@\-\t\r]/.test(v)?"'":"")+v.replace(/"/g,'""')+'"'}).join(",")}).join("\r\n");
-    var a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["﻿"+csv],{type:"text/csv;charset=utf-8"}));a.download="requests.csv";a.click();setTimeout(function(){URL.revokeObjectURL(a.href)},1000);toast("تم تصدير "+pl(shown.length,"طلب واحد","طلبَين","طلبات","طلبًا")+" إلى requests.csv.")}
 });
 document.addEventListener("input",function(e){if(e.target.id==="q"||e.target.id==="type")render()});
 function render(){

@@ -39,14 +39,18 @@
       <select class="field" id="kind" aria-label="النوع"></select>
       <select class="field" id="ch" aria-label="طريقة الإرسال"><option value="">كل الطرق</option><option value="push">إشعار في البوابة</option><option value="wa">واتساب</option></select>
       <input class="field" id="q" type="search" placeholder="ابحث في العناوين والنصوص" aria-label="بحث">
+      <button class="btn" data-csv="alerts">تصدير CSV</button>
     </div>
     <div class="nl" id="list"></div>
     <p class="note" id="count"></p>
   </section>
 </div>
-<script src="ui.js?v=1205124043"></script>
+<script src="ui.js?v=1205130951"></script>
 <script src="forms.js?v=1205122947"></script>
 <script>
+var shown=[];
+CSV.alerts=function(){return [["العنوان","النص","النوع","الحالة","طريقة الإرسال","الموعد","المستلمون","فتحوه"]].concat(shown.map(function(x){var n=people(x).length;
+  return [x.t,x.x,x.kind,x.st,[x.ch.push?"إشعار في البوابة":"",x.ch.wa?"واتساب":""].filter(Boolean).join(" + "),x.at||"—",n,x.st==="أُرسل"?Math.min(x.seen||0,n):"—"]}))};
 var TABS=["الكل","أُرسل","مجدول","مسودة"],tab="الكل",KIC={"رسالة":"mail","تذكير بمستند":"folder","تذكير بخبر":"doc","تذكير بتدريب":"cap","تذكير باستكمال الملف الشخصي":"users"};
 function cnt(s){return ALERTS.filter(function(x){return s==="الكل"||x.st===s}).length}
 function people(x){return audCalc(audState(x.aud)).see.map(function(r){return r.e})}
@@ -69,7 +73,7 @@ function render(){
     return '<div class="tile '+k[0]+'"><header><span>'+k[2]+'</span><span class="ico">'+ic(k[1],18)+'</span></header><div class="big">'+k[3]+'</div><footer>'+k[4]+'</footer></div>'}).join("");
   $("tabs").innerHTML=TABS.map(function(s){return '<button data-tab="'+s+'" aria-pressed="'+(s===tab)+'">'+s+'<b>'+cnt(s)+'</b></button>'}).join("");
   var q=$("q").value.trim().toLowerCase(),kd=$("kind").value,ch=$("ch").value;
-  var list=ALERTS.filter(function(x){return (tab==="الكل"||x.st===tab)&&(!kd||x.kind===kd)&&(!ch||x.ch[ch])&&(!q||(x.t+" "+x.x).toLowerCase().indexOf(q)>-1)});
+  var list=ALERTS.filter(function(x){return (tab==="الكل"||x.st===tab)&&(!kd||x.kind===kd)&&(!ch||x.ch[ch])&&(!q||(x.t+" "+x.x).toLowerCase().indexOf(q)>-1)});shown=list;
   $("list").innerHTML=list.length?list.map(function(x){var i=ALERTS.indexOf(x),n=people(x).length,dr=x.st==="مسودة",sc=x.st==="مجدول";
     return '<article class="nr'+(dr?' draft':'')+'"><span class="ai">'+ic(KIC[x.kind]||"mail",20)+'</span>'+
       '<div class="nb"><h3><b>'+esc(x.t)+'</b>'+(dr?'<span class="chip d">مسودة</span>':sc?'<span class="chip s">مجدول</span>':'')+'<span class="tx">'+esc(x.x)+'</span></h3>'+

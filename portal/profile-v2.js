@@ -14,16 +14,14 @@
   var sec=document.querySelector('[data-sb="profile"]');if(!sec)return;
   var P="static/";
   var BASE={name:"يوسف ناصر",nameEn:"Yousef Nasser",job:"مطور ويب",dept:"التسويق",branch:"المكتب الرئيسي",manager:"خالد سعيد",
-    email:"demo.user@example.com",phone:"71234567",civil:"",companyNo:"",joined:"3 مارس 2024",lastLogin:"29 نوفمبر 2026، 10:44 ص",photo:P+"profile_0.jpg",
-    iban:{state:"missing"},links:{linkedin:"linkedin.com/in/demo-user",portfolio:""},
-    docs:[{n:"البطاقة المدنية",req:1,st:"approved",exp:"3 مارس 2029"},{n:"جواز السفر",req:1,st:"expiring",exp:"14 يناير 2027"},
-          {n:"السيرة الذاتية",req:1,st:"missing"},{n:"الشهادة الجامعية",req:1,st:"pending",sent:"27 نوفمبر 2026"},
-          {n:"صورة شخصية رسمية",req:1,st:"rejected",why:"الخلفية غير واضحة، يُرجى رفع صورة بخلفية بيضاء."},{n:"عقد العمل الموقّع",req:1,st:"exempt"},
-          {n:"صحيفة الحالة الجنائية",req:0,st:"optional"}]};
+    email:"demo.user@example.com",phone:"71234567",civil:"10458823",companyNo:"",joined:"3 مارس 2024",lastLogin:"4 ديسمبر 2026، 8:15 ص",photo:P+"profile_0.jpg",
+    links:{linkedin:"linkedin.com/in/demo-user",portfolio:""}};
+  /* the job file is Live's eight (role-v2.js SB_FILE, the same list the home card counts) */
+  BASE.docs=JSON.parse(JSON.stringify(window.SB_FILE.docs));BASE.iban=JSON.parse(JSON.stringify(window.SB_FILE.iban));
   function but(o){var r=JSON.parse(JSON.stringify(BASE)),k;for(k in o)r[k]=o[k];return r}
-  var TEST={new:but({civil:"",nameEn:"",photo:"",manager:"",iban:{state:"missing"},docs:BASE.docs.map(function(d){return {n:d.n,req:d.req,st:d.req?"missing":"optional"}})}),
+  var TEST={new:but({civil:"",nameEn:"",photo:"",manager:"",iban:{state:"missing"},docs:BASE.docs.map(function(d){return {g:d.g,n:d.n,req:d.req,st:d.req?"missing":"optional"}})}),
     done:but({civil:"12345678",companyNo:"1043",iban:{state:"approved",last:"4471"},links:{linkedin:"linkedin.com/in/demo-user",portfolio:""},
-      docs:BASE.docs.map(function(d){return {n:d.n,req:d.req,st:d.req?"approved":"optional",exp:d.exp}})}),
+      docs:BASE.docs.map(function(d){return {g:d.g,n:d.n,req:d.req,st:d.req?"approved":"optional",exp:d.exp}})}),
     rejected:but({iban:{state:"rejected",why:"رقم الحساب لا يطابق اسم صاحب الحساب."}}),
     nophoto:but({photo:""}),
     long:but({name:"سيف بن راشد بن حمد البلوشي",nameEn:"Saif Bin Rashid Bin Hamad Al Balushi",job:"مسؤول أول متابعة التركيبات والصيانات وخدمة العملاء",
@@ -43,8 +41,8 @@
   var ST={missing:["ناقص","bad","me","رفع المستند"],rejected:["مرفوض","bad","me","رفع نسخة بديلة"],expiring:["قارب على الانتهاء","warn","me","رفع نسخة محدّثة"],
     pending:["بانتظار المراجعة","wait","hr",""],approved:["معتمد","ok","done","عرض المستند"],exempt:["معفى","ok","done",""],optional:["اختياري","muted","done","إضافة مستند"]};
   /* the completion count of the portal: required documents + IBAN (the optional ones never block it) */
-  function counts(e){var req=e.docs.filter(function(d){return d.req}),done=req.filter(function(d){return /approved|exempt|expiring/.test(d.st)}).length+(e.iban.state==="approved"?1:0);return {done:done,total:req.length+1}}
-  console.assert(counts(TEST.done).done===counts(TEST.done).total&&counts(TEST.new).done===0);
+  function counts(e){return window.sbFileCount(e)} /* role-v2.js: one rule for «حسابي» and the home card */
+  console.assert(counts(TEST.done).done===8&&counts(TEST.done).total===8&&counts(TEST.new).done===0);
   function todo(e){var t=e.docs.filter(function(d){return ST[d.st][2]==="me"&&(d.req||d.st==="rejected")}).map(function(d){return {n:d.n,a:ST[d.st][3],st:d.st}});
     if(e.iban.state==="missing")t.push({n:"رقم الحساب البنكي (IBAN)",a:"إضافة رقم الحساب",st:"missing"});if(e.iban.state==="rejected")t.push({n:"رقم الحساب البنكي (IBAN)",a:"تصحيح رقم الحساب",st:"rejected"});return t}
   function n2(n,one,two,few,many){return n===1?one:n===2?two:n<=10?n+" "+few:n+" "+many}
@@ -58,17 +56,24 @@
     var v=value?'<b'+(opt.ltr?' dir="ltr"':"")+">"+esc(value)+"</b>":'<b class="v2p-none">'+(opt.mine?"لم يُضف بعد":"غير مسجّل")+"</b>";
     return '<div class="v2p-kv"><span>'+label+"</span>"+v+(opt.mine?'<button type="button" class="v2p-link" data-act="edit" data-f="'+opt.mine+'">'+(value?"تعديل":"إضافة")+"</button>":"")+"</div>"}
   function card(icon,title,sub,body,aside){return '<section class="v2p-card"><header><span class="v2p-ic">'+icon+'</span><div><h3>'+title+"</h3>"+(sub?"<p>"+sub+"</p>":"")+"</div>"+(aside||"")+"</header>"+body+"</section>"}
-  var FIX='<button type="button" class="v2p-link" data-act="hr">'+IC.msg+"طلب تصحيح</button>";
+  var FIX='<button type="button" class="v2p-link" data-act="hr">'+IC.msg+"راسل الموارد البشرية</button>"; /* Live: «لتحديث بياناتك، تواصل مع الموارد البشرية» + «راسل الموارد البشرية» */
   function doc(d){var s=ST[d.st],extra=d.st==="rejected"?'<p class="v2p-why">'+IC.warn+esc(d.why||"")+"</p>":d.st==="pending"?'<p class="v2p-sub">أُرسل في '+esc(d.sent||"")+"</p>":d.exp&&/approved|expiring/.test(d.st)?'<p class="v2p-sub">ينتهي في '+esc(d.exp)+"</p>":"";
     var act=s[3]?'<button type="button" class="v2p-btn '+(s[2]==="me"?"":"v2p-btn-ghost")+'" data-act="'+(d.st==="approved"?"view":"upload")+'" data-n="'+esc(d.n)+'">'+(d.st==="approved"?IC.eye:IC.up)+s[3]+"</button>":"";
-    return '<li class="v2p-doc"><span class="v2p-fi v2p-'+s[1]+'">'+IC.doc+'</span><div class="v2p-dt"><b>'+esc(d.n)+(d.req?"":' <small class="v2p-opt">اختياري</small>')+'</b><span class="v2p-chip v2p-'+s[1]+'">'+s[0]+"</span>"+extra+"</div>"+act+"</li>"}
-  function files(e){var g={me:[],hr:[],done:[]};e.docs.forEach(function(d){g[ST[d.st][2]].push(d)});
-    function group(title,list,fold){if(!list.length)return "";var h='<h4>'+title+" <small>"+list.length+"</small></h4>",b="<ul>"+list.map(doc).join("")+"</ul>";
-      return fold?'<details class="v2p-grp v2p-fold"><summary>'+h+'<span class="v2p-link">عرض</span></summary>'+b+"</details>":'<div class="v2p-grp">'+h+b+"</div>"}
+    return '<li class="v2p-doc"'+(s[2]==="me"&&(d.req||d.st==="rejected")?" data-me":"")+'><span class="v2p-fi v2p-'+s[1]+'">'+IC.doc+'</span><div class="v2p-dt"><b>'+esc(d.n)+(d.req?"":' <small class="v2p-opt">اختياري</small>')+'</b><span class="v2p-chip v2p-'+s[1]+'">'+s[0]+"</span>"+extra+"</div>"+act+"</li>"}
+  /* 2026-12-05 (LIVE-GAP row 16): Live's job file, in Live's groups and order, with «x من 8» and «أكمل الناقص» on top
+     (replaces the 11-29 grouping by whose turn it is; every row keeps its state word, colour and one action) */
+  var GRP=[["BASIC","المستندات الأساسية"],["CAREER","الخبرات والدورات"],["TRAVEL","الإقامة والسفر"]];
+  function files(e){var c=counts(e),pc=Math.round(c.done/c.total*100),left=todo(e).length;
     var ib=e.iban,ibs={missing:["ناقص","bad","إضافة رقم الحساب"],pending:["بانتظار المراجعة","wait",""],approved:["معتمد","ok","طلب تحديث"],rejected:["مرفوض","bad","تصحيح رقم الحساب"]}[ib.state];
-    return '<div class="v2p-col" id="v2p-files">'+
-      card(IC.doc,"المستندات","PDF أو JPG أو PNG حتى 2 ميجابايت للملف.",group("مطلوب منك",g.me)+group("قيد المراجعة",g.hr)+group("مكتمل",g.done,1))+
-      card(IC.bank,"البيانات البنكية","حساب الراتب، يُعتمد من الموارد البشرية.",'<div class="v2p-iban"><div><span>رقم الحساب (IBAN)</span><b'+(ib.last?' dir="ltr">OM•• •••• •••• '+ib.last:' class="v2p-ibn">لم يُضف بعد')+'</b></div><span class="v2p-chip v2p-'+ibs[1]+'">'+ibs[0]+"</span>"+(ibs[2]?'<button type="button" class="v2p-btn'+(ib.state==="approved"?" v2p-btn-ghost":"")+'" data-act="iban">'+ibs[2]+"</button>":"")+"</div>"+(ib.why?'<p class="v2p-why">'+IC.warn+esc(ib.why)+"</p>":""))+"</div>"}
+    var top='<div class="v2p-fsum"><div class="sb-prog"><div class="sb-prog-h"><span>اكتمال الملف</span><b>'+c.done+" من "+c.total+'</b></div><div class="sb-bar"><i style="width:'+pc+'%"></i></div></div>'+
+      (left?'<button type="button" class="v2p-btn" data-act="next">'+IC.up+"أكمل الناقص</button>":'<span class="v2p-chip v2p-ok">'+IC.ok+"ملفك مكتمل</span>")+"</div>";
+    var groups=GRP.map(function(g){var l=e.docs.filter(function(d){return d.g===g[0]});return l.length?'<div class="v2p-grp"><h4>'+g[1]+"</h4><ul>"+l.map(doc).join("")+"</ul></div>":""}).join("");
+    var bank='<div class="v2p-grp"><h4>البيانات البنكية</h4><div class="v2p-iban"'+(/missing|rejected/.test(ib.state)?" data-me":"")+'><div><span>رقم الحساب البنكي (IBAN) · حساب الراتب</span><b'+(ib.last?' dir="ltr">OM•• •••• •••• '+ib.last:' class="v2p-ibn">لم يُضف بعد')+'</b></div><span class="v2p-chip v2p-'+ibs[1]+'">'+ibs[0]+"</span>"+(ibs[2]?'<button type="button" class="v2p-btn'+(ib.state==="approved"?" v2p-btn-ghost":"")+'" data-act="iban">'+ibs[2]+"</button>":"")+"</div>"+(ib.why?'<p class="v2p-why">'+IC.warn+esc(ib.why)+"</p>":"")+"</div>";
+    /* the personal links: optional, never counted (Live «الروابط الشخصية»); the same forms as «نبذة» */
+    var links='<div class="v2p-grp"><h4>الروابط الشخصية</h4><ul>'+Object.keys(LI).map(function(k){var v=e.links[k];
+      return '<li class="v2p-doc"><span class="v2p-fi v2p-'+(v?"ok":"muted")+'">'+LI[k][1]+'</span><div class="v2p-dt"><b>'+LI[k][0]+' <small class="v2p-opt">اختياري</small></b>'+(v?'<span class="v2p-sub" dir="ltr">'+esc(v)+"</span>":'<span class="v2p-chip v2p-muted">لم يُضف بعد</span>')+"</div>"+
+        '<button type="button" class="v2p-btn v2p-btn-ghost" data-act="link" data-k="'+k+'">'+(v?IC.edit+"تعديل":IC.link+"إضافة")+"</button></li>"}).join("")+"</ul></div>";
+    return '<div class="v2p-col" id="v2p-files">'+card(IC.doc,"ملفي الوظيفي","ارفع كل مستند في مكانه، PDF أو JPG أو PNG حتى 2 ميجابايت للملف.",top+groups+bank+links)+"</div>"}
 
   /* ---------- the page, one design (Mohamed 2026-11-29: «التصاميم مش عجبانى … يكون فيها كل احصائيات و ما يخص الموظف»;
      plan merged from Claude's and GPT's, tasks/profile-redesign-2026-11-29/CLAUDE_PLAN.md + PLAN_RESULT.md):
@@ -91,7 +96,7 @@
     /* QA 2026-12-05: the role follows the demo switch (role-v2.js); admin roles and their permission count live in the dashboard */
     perms:window.SB_ROLE==="lead"?{role:"قائد الفريق",on:["تقديم الطلبات","الاطلاع على المكتبة والتدريب","اعتماد طلبات الفريق","مراجعة نتائج تدريب الفريق"]}:{role:"موظف",on:["تقديم الطلبات","الاطلاع على المكتبة والتدريب"]},
     team:(window.SB_TEAM||[]).map(function(m){return {n:m.n,j:m.j}}), /* QA2 EXP-34: the same team as «طلباتي» and «مركز التدريب» (role-v2.js) */
-    created:"12 نوفمبر 2026",since:"سنتان وثمانية أشهر",
+    created:"1 أكتوبر 2026",since:"سنتان وثمانية أشهر",
     /* the last six months' scores (Mohamed 2026-11-29: «تقييم اخر شهور + الشارات الحاليه و السابقه»), oldest first.
        APEX: one row per employee and month in a monthly scores table (not in Dev yet) */
     hist:[["يونيو",68,9],["يوليو",71,7],["أغسطس",74,6],["سبتمبر",70,8],["أكتوبر",77,5],["نوفمبر",82,4]],
@@ -171,13 +176,13 @@
     if(!t.length)return "";
     return '<section class="v2p-card v2p-tm"><h3>فريقي <span class="v2p-sub">'+t.length+'</span></h3><ul>'+t.map(function(m){return '<li><span class="v2p-av">'+esc(m.n.charAt(0))+"</span><b>"+esc(m.n)+'</b><small>'+esc(m.j)+"</small></li>"}).join("")+"</ul></section>"}
 
-  function security(e){var p=X.perms;return card(IC.lock,"الحساب والأمان","",'<div class="v2p-rows">'+kv("آخر تسجيل دخول",e.lastLogin)+kv("تاريخ إنشاء الحساب",X.created)+
+  function security(e){var p=X.perms;return card(IC.lock,"الحساب والأمان","",'<div class="v2p-rows">'+'<div class="v2p-kv"><span>حالة الحساب</span><b><span class="v2p-chip v2p-ok">نشط</span></b></div>'+kv("آخر تسجيل دخول",e.lastLogin)+kv("تاريخ الانضمام",X.created)+
       '<details class="v2p-kv v2p-permd"><summary><span>الدور والصلاحيات</span><b>'+esc(p.role)+'</b><i class="v2p-link">عرض</i></summary><ul class="v2p-perm">'+p.on.map(function(x){return "<li>"+IC.ok+esc(x)+"</li>"}).join("")+"</ul></details>"+
       '</div><div class="v2p-acts"><button type="button" class="v2p-btn" data-act="pass">'+IC.lock+'تغيير كلمة المرور</button><a class="v2p-btn v2p-btn-ghost" href="login.html">'+IC.out+"تسجيل الخروج</a></div>")}
 
   /* Mohamed 2026-11-29 «كمّل على تبويب بياناتي والحساب»: personal and contact details only (the work details are in «نبذة»
      beside it), the mobile number edited in place, permissions folded into the account card, «خدمات قادمة» removed */
-  function mydata(e){return card(IC.user,"بياناتي","تديرها الموارد البشرية. يمكنك تعديل رقم الهاتف المحمول، ولتصحيح غيره اطلب ذلك.",'<div class="v2p-grid">'+kv("الاسم باللغة العربية",e.name)+kv("الاسم باللغة الإنجليزية",e.nameEn,{ltr:1})+kv("الرقم الشخصي",e.civil,{ltr:1})+kv("رقم الشركة",e.companyNo,{ltr:1})+kv("رقم الهاتف المحمول",e.phone,{ltr:1,mine:"phone"})+kv("البريد الإلكتروني",e.email,{ltr:1})+"</div>",FIX)}
+  function mydata(e){return card(IC.user,"البيانات الشخصية","لتحديث بياناتك تواصل مع الموارد البشرية. رقم الهاتف المحمول وحده تعدّله بنفسك.",'<div class="v2p-grid">'+kv("الاسم بالعربية",e.name)+kv("الاسم بالإنجليزية",e.nameEn,{ltr:1})+kv("الرقم الشخصي",e.civil,{ltr:1})+kv("رقم الشركة (اختياري)",e.companyNo,{ltr:1})+kv("رقم الهاتف المحمول",e.phone,{ltr:1,mine:"phone"})+kv("البريد الإلكتروني",e.email,{ltr:1})+"</div>",FIX)}
 
   var CUR="over";
   function G(e){var openAcks=X.acks.filter(function(a){return a.st!=="done"}).length;
@@ -286,7 +291,7 @@
         L[k]=x;render();toast("حُفظ رابط "+l[0]+".",function(){L[k]=v})});
     var d=g.querySelector("[data-del]");if(d)d.addEventListener("click",function(){L[k]="";g.close();render();toast("حُذف رابط "+l[0]+".",function(){L[k]=v})})}
   /* a message to HR: the subject (a correction of the row it was opened from, or a general question) and the text */
-  function hrDlg(item){var items=["الاسم باللغة العربية","الاسم باللغة الإنجليزية","الرقم المدني","الرقم الوظيفي","البريد الإلكتروني","المسمى الوظيفي","القسم","الفرع","المدير المباشر"];
+  function hrDlg(item){var items=["الاسم بالعربية","الاسم بالإنجليزية","الرقم الشخصي","رقم الشركة (اختياري)","البريد الإلكتروني","الإدارة","المسمى الوظيفي","الفرع","المدير المباشر"];
     if(item&&items.indexOf(item)<0)items.unshift(item);
     dlg("مراسلة الموارد البشرية","يصلك الرد في الإشعارات وعلى واتساب.",
       fld("الموضوع",'<select class="sb-input" name="s"><option value="">استفسار عام</option>'+items.map(function(x){return "<option"+(x===item?" selected":"")+">تصحيح «"+esc(x)+"»</option>"}).join("")+"</select>")+
@@ -316,7 +321,7 @@
   function head(e,L){
     return '<section class="v2p-head" aria-label="ملفي"><div class="v2p-htop"><div class="v2p-face v2p-face-xl">'+face(e)+'<button type="button" class="v2p-cam" data-act="photo" aria-label="'+(e.photo?"تغيير الصورة":"إضافة صورة")+'">'+IC.cam+"</button></div>"+
       '<div class="v2p-who"><h1 title="'+esc(e.name)+'">'+esc(e.name)+'</h1><p class="v2p-line">'+esc(e.job)+" · "+esc(e.dept)+'</p>'+
-      '<div class="v2p-hacts">'+'<button type="button" class="v2p-btn v2p-btn-ghost" data-act="hr">'+IC.msg+"مراسلة الموارد البشرية</button></div></div>"+highlights()+"</div>"+
+      '<div class="v2p-hacts">'+'<button type="button" class="v2p-btn v2p-btn-ghost" data-act="hr">'+IC.msg+"راسل الموارد البشرية</button></div></div>"+highlights()+"</div>"+
       '<nav class="v2p-tabs" aria-label="أقسام حسابي">'+L.map(function(x){return '<a href="#v2p-g-'+x[0]+'" data-sec="'+x[0]+'">'+x[1]+(x[2]?' <i class="v2p-badge">'+x[2]+"</i>":"")+"</a>"}).join("")+"</nav></section>"}
   /* Facebook's «Intro» / LinkedIn's side column: who you are at a glance, on every tab */
   var JI={bag:I('<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5h6v2M3 12h18"/>'),pin:I('<path d="M12 21s-6-5.5-6-11a6 6 0 0 1 12 0c0 5.5-6 11-6 11Z"/><circle cx="12" cy="10" r="2"/>'),
@@ -324,7 +329,7 @@
   /* «نبذة»: one pattern per line: icon · small label · value (Mohamed 2026-11-29: «حسن الدنيا شويه») */
   /* «نبذة» like Facebook's Intro: a quiet lead-in + the value in bold (labels alone looked like a form, bare values too plain) */
   function intro(e){function r(ic,lead,v){return '<li><span class="v2p-ii">'+ic+"</span><span>"+(lead?"<i>"+lead+"</i> ":"")+v+"</span></li>"}
-    return '<section class="v2p-card v2p-intro"><h3>نبذة</h3><ul>'+r(JI.bag,"المسمى الوظيفي","<b>"+esc(e.job)+"</b>")+r(I('<path d="M4 21V5l8-3 8 3v16M9 21v-5h6v5M8 9h2M14 9h2M8 13h2M14 13h2"/>'),"القسم","<b>"+esc(e.dept)+"</b>")+
+    return '<section class="v2p-card v2p-intro"><h3>نبذة</h3><ul>'+r(JI.bag,"المسمى الوظيفي","<b>"+esc(e.job)+"</b>")+r(I('<path d="M4 21V5l8-3 8 3v16M9 21v-5h6v5M8 9h2M14 9h2M8 13h2M14 13h2"/>'),"الإدارة","<b>"+esc(e.dept)+"</b>")+
       r(JI.pin,"الفرع","<b>"+esc(e.branch)+"</b>")+(e.manager?r(IC.user,"المدير المباشر","<b>"+esc(e.manager)+"</b>"):"")+r(JI.cal,"تاريخ التعيين","<b>"+esc(e.joined)+"</b>")+
       r(JI.mail,"",'<a href="mailto:'+esc(e.email)+'" dir="ltr">'+esc(e.email)+"</a>")+
       "</ul>"+plinks(e)+"</section>"}
@@ -354,6 +359,8 @@
     if(a==="upload"){var d=find(n);if(d)upDlg(d);return}
     if(a==="iban"){var ws=E.iban.state;E.iban.state="pending";delete E.iban.why;render();return toast("أُرسل رقم الحساب، وهو بانتظار اعتماد الموارد البشرية.",function(){E.iban.state=ws})}
     if(a==="badges")return badgesDlg();
+    /* «أكمل الناقص» (Live): to the first item waiting on the employee, its action focused */
+    if(a==="next"){var nx=sec.querySelector("#v2p-files [data-me]");if(nx){nx.scrollIntoView({behavior:"smooth",block:"center"});var nb=nx.querySelector("button");if(nb)nb.focus({preventScroll:true})}return}
     if(a==="link")return linkDlg(b.dataset.k);  /* the personal links (plinks), one form each */
     if(a==="edit"){EDIT=b.dataset.f;EERR="";render();var i=document.getElementById("v2p-ed");if(i){i.focus();i.select()}return}
     if(a==="ecancel"){var f0=EDIT;EDIT=null;EERR="";render();return refocus(f0)}

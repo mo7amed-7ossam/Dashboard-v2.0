@@ -28,7 +28,7 @@ h2.sec{font-family:"Alexandria",sans-serif;font-size:var(--t-h2);font-weight:500
 <body>
 <div class="app">
   <header id="top"></header>
-  <div class="hello"><div><h1 class="d">الأنظمة والروابط</h1><p>روابط الأنظمة في صفحة «الأنظمة» بالبوابة. النظام بدون رابط يظهر للموظف بشارة «الرابط قريبًا».</p></div><button class="btn k" data-form="sys">نظام جديد</button></div>
+  <div class="hello"><div><h1 class="d">الأنظمة والروابط</h1><p>روابط الأنظمة في صفحة «الأنظمة» بالبوابة. النظام بدون رابط يظهر للموظف بشارة «الرابط قريبًا».</p></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" data-csv="systems">تصدير CSV</button><button class="btn k" data-form="sys">نظام جديد</button></div></div>
   <div class="sys" id="sys"></div>
   <h2 class="sec">تطبيقات الجوال <button class="btn" data-form="app">تطبيق جديد</button></h2>
   <p class="m" style="margin-bottom:14px">تظهر في صفحة «الأنظمة» بالبوابة مع أزرار App Store و Google Play.</p>
@@ -38,9 +38,11 @@ h2.sec{font-family:"Alexandria",sans-serif;font-size:var(--t-h2);font-weight:500
   <div class="sys" id="links"></div>
   <p class="note">بيانات تجريبية.</p>
 </div>
-<script src="ui.js?v=1205124043"></script>
+<script src="ui.js?v=1205130951"></script>
 <script src="forms.js?v=1205122947"></script>
 <script>
+CSV.systems=function(){function r(k){return function(s){return [k,s.n,k==="تطبيق جوال"?[s.who,s.x].filter(Boolean).join(" · "):s.x,k==="تطبيق جوال"?[s.as,s.gp].filter(Boolean).join(" · "):s.inner?"صفحة داخل البوابة":s.u||"—",s.st]}}
+  return [["النوع","الاسم","الوصف","الرابط","الحالة"]].concat(SYS.map(r("نظام")),APPS.map(r("تطبيق جوال")),LINKS.map(r("رابط إضافي")))};
 function acts(set,i,len,off){
   var a=' data-i="'+i+'"';
   return '<footer><button class="btn sm" data-form="'+set+'"'+a+'>تعديل</button><button class="btn sm" data-hide="'+set+'"'+a+'>'+(off?'إظهار':'إخفاء')+'</button>'+

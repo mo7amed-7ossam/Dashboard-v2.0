@@ -34,12 +34,13 @@
       <input class="field" id="q" type="search" placeholder="ابحث باسم الموظف" aria-label="بحث">
       <label class="pick"><input type="checkbox" id="all"> تحديد الكل</label>
       <button class="btn k" id="send" disabled></button>
+      <button class="btn" data-csv="reminders">تصدير CSV</button>
     </div>
     <div class="tb"><table><thead><tr><th></th><th>الموظف</th><th>ما ينتظره</th><th>آخر تذكير</th><th></th></tr></thead><tbody id="rows"></tbody></table></div>
     <p class="note" id="count"></p>
   </section>
 </div>
-<script src="ui.js?v=1205124043"></script>
+<script src="ui.js?v=1205130951"></script>
 <script src="forms.js?v=1205122947"></script>
 <script>
 var KIND=[["docs","المستندات"],["news","الأخبار"],["tr","التدريب"],["prof","الملف الشخصي"]],tab="all",sel={},open={},SENT={};

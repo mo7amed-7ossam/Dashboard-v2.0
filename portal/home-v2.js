@@ -21,10 +21,10 @@
     {k:"news",n:"متابعة الأخبار",done:5,total:6},
     {k:"ack",n:"إقرارات القراءة",done:7,total:9},
     {k:"trn",n:"التدريب",done:2,total:3},
-    {k:"file",n:"اكتمال الملف",done:3,total:7} /* = the profile's file list (profile-v2.js counts) */]};
+    {k:"file",n:"اكتمال الملف",done:window.sbFileCount().done,total:window.sbFileCount().total} /* one source with «حسابي»: role-v2.js SB_FILE */]};
   /* a newly activated account (role-v2.js «new», 2026-12-01): first day, not rated yet, nothing read or done */
   if(window.SB_ROLE==="new"){PERF.score=null;PERF.rank=null;PERF.checkin="08:40";
-    PERF.items.forEach(function(i){if(i.total)i.done=i.k==="file"?1:0;else i.v=100})}
+    PERF.items.forEach(function(i){if(i.total){if(i.k!=="file")i.done=0}else i.v=100})}
 
   /* the two open acknowledgements of the sample, when made in «المكتبة» (mockup: «sb-v2-acked», as in «حسابي») */
   (function(){var k={};try{k=JSON.parse(localStorage.getItem(window.SB_ACK_KEY||"sb-v2-acked")||"{}")}catch(e){}

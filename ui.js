@@ -207,6 +207,30 @@ function nEmp(n){return pl(n,"موظف واحد","موظفَين","موظفين"
 /* one spelling for search and duplicate checks (QA2 L-03, L-07): hamza forms, taa marbuta, diacritics, tatweel, case, spaces */
 function norm(s){return String(s==null?"":s).replace(/[ً-ٰٟـ]/g,"").replace(/[أإآ]/g,"ا").replace(/ة/g,"ه").replace(/ى/g,"ي").toLowerCase().replace(/\s+/g," ").trim()}
 console.assert(norm(" أحمَد  ") ===norm("احمد")&&norm("MOHAMED")==="mohamed"&&norm("البشريـة")===norm("البشريه"));
+/* «تصدير CSV» on every list (Mohamed 2026-12-05): one button <button class="btn" data-csv="page">تصدير CSV</button>, last in the
+   list's .bar. It saves the rows on screen now (after tabs, filters and search), UTF-8 with BOM so Excel reads Arabic, and cells
+   that start with = + - @ get an apostrophe so a spreadsheet never runs them. A page with cards, or with its own columns, sets
+   CSV[page]=function(){return [head,row,...]}; otherwise the button reads the table in its own section, columns as shown. */
+var CSV={};
+function csvCell(v){v=String(v==null?"":v);return '"'+(/^[=+\-@\t\r]/.test(v)?"'":"")+v.replace(/"/g,'""')+'"'}
+console.assert(csvCell('=1+1')==='"\'=1+1"'&&csvCell('a"b,c')==='"a""b,c"'&&csvCell("أ\nب")==='"أ\nب"');
+function csvText(td){if(td.dataset.csv!=null)return td.dataset.csv;var g=td.querySelector(".pgx[title]");if(g)return g.title;
+  var c=td.cloneNode(true);c.querySelectorAll("button:not(.lnk),input,select,details,[aria-hidden=true]").forEach(function(x){x.remove()});
+  c.querySelectorAll("a[href^=http]").forEach(function(a){a.textContent=a.getAttribute("href")}); /* «فتح الموقع» is worthless in a file */
+  c.querySelectorAll("small,div,p,li,br,.chip,.st").forEach(function(x){x.before("\n")}); /* a name and the line under it, or two chips, become «a · b» */
+  return c.textContent.split("\n").map(function(s){return s.replace(/\s+/g," ").trim()}).filter(Boolean).join(" · ")}
+function csvTable(t){var keep=[],head=[];
+  Array.prototype.forEach.call(t.tHead.rows[0].cells,function(th,i){var h=th.textContent.trim();if(h){keep.push(i);head.push(h)}});
+  return [head].concat(Array.prototype.filter.call(t.tBodies[0].rows,function(r){return !r.classList.contains("det")&&!r.querySelector(".empty")&&r.cells.length>=keep.length})
+    .map(function(r){return keep.map(function(i){return csvText(r.cells[i])})}))}
+function csvSave(page,rows){var n=rows.length-1;
+  if(!n){toast("لا توجد صفوف ظاهرة للتصدير. غيّر البحث أو التصفية.");return}
+  var f=page+"-"+new Date().toLocaleDateString("en-CA")+".csv",a=document.createElement("a");
+  a.href=URL.createObjectURL(new Blob(["﻿"+rows.map(function(r){return r.map(csvCell).join(",")}).join("\r\n")],{type:"text/csv;charset=utf-8"}));
+  a.download=f;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(a.href)},1000);
+  toast("تم تصدير "+pl(n,"صف واحد","صفَّين","صفوف","صفًّا")+" إلى "+f+".")}
+document.addEventListener("click",function(e){var b=e.target.closest("[data-csv]");if(!b||b.tagName!=="BUTTON")return;var p=b.dataset.csv;
+  csvSave(p,CSV[p]?CSV[p]():csvTable(b.closest("section").querySelector("table")))});
 function totals(){
   var t={read:0,pend:0,late:0,people:0};
   D.depts.forEach(function(d){t.read+=d.read;t.pend+=d.pend;t.late+=d.late;if(!d.sent)t.people+=d.people});
