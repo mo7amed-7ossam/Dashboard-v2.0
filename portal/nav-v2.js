@@ -93,3 +93,39 @@ window.apex=window.apex||(function(){var K="sb-v2-push";
   window.addEventListener("storage",function(e){if(/^sb-demo-train/.test(e.key||""))add()});
   window.sbTrainNotes=add; /* the training page calls it when one is opened in this tab */
 })();
+
+/* account menu v2 (Mohamed 2026-12-05 «مش افضل تصميم اعمل تغذيه بصريه»): profile card with the role, «حسابي» with what it
+   holds, «التفضيلات» with two inline segmented controls (language, appearance), then logout. Built from the existing markup:
+   the original theme button stays (hidden) and is clicked, so main.min.js keeps owning the theme and its storage. */
+(function(){function acct(){ /* the script sits in <head>: wait for the header */
+  var m=document.querySelector('[data-sb="user"] [data-menu]');if(!m||m.classList.contains("v2a"))return;
+  var head=m.firstElementChild,mine=m.querySelector('a[href="profile.html"]'),grid=m.querySelector(".grid"),
+      en=grid&&grid.querySelector("a"),th=grid&&grid.querySelector("[data-sb-theme]"),out=m.querySelector('a[href="login.html"]'),
+      dash=m.querySelector("[data-sb-dashboard]");
+  if(!head||!mine||!grid||!th||!out)return;
+  var R={emp:"موظف",lead:"قائد الفريق",new:"حساب جديد",pending:"قيد المراجعة"}[window.SB_ROLE]||"موظف";
+  var svg=function(d){return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+d+"</svg>"};
+  var IC={user:svg('<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>'),chev:svg('<path d="m15 6-6 6 6 6"/>'),
+    sun:svg('<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>'),
+    moon:svg('<path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5Z"/>'),globe:svg('<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>'),
+    out:svg('<path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10"/>')};
+  head.className="v2a-me";head.insertAdjacentHTML("beforeend","");var who=head.querySelector(".min-w-0");
+  if(who&&!who.querySelector(".v2a-role"))who.insertAdjacentHTML("beforeend",'<span class="v2a-role">'+R+"</span>");
+  mine.className="v2a-row";mine.innerHTML=IC.user+'<span class="v2a-t"><b>حسابي</b><small>الملف الوظيفي والبيانات والشارات</small></span>'+IC.chev.replace("<svg",'<svg class="v2a-chev"');
+  var pref=document.createElement("div");
+  pref.innerHTML='<div class="v2a-sep"></div><div class="v2a-lbl" id="v2a-pref">التفضيلات</div>'+
+    '<div class="v2a-row" role="group" aria-label="اللغة">'+IC.globe+'<span class="v2a-t"><b>اللغة</b></span><span class="v2a-seg"><button type="button" aria-pressed="true">العربية</button><button type="button" aria-pressed="false" data-v2a-en>English</button></span></div>'+
+    '<div class="v2a-row" role="group" aria-label="المظهر">'+IC.sun+'<span class="v2a-t"><b>المظهر</b></span><span class="v2a-seg"><button type="button" data-v2a-th="light" aria-label="فاتح">'+IC.sun+'فاتح</button><button type="button" data-v2a-th="dark" aria-label="داكن">'+IC.moon+"داكن</button></span></div>"+
+    '<div class="v2a-sep"></div>';
+  grid.hidden=true;grid.after(pref);pref.appendChild(th); /* keep the real theme button inside the menu, hidden */
+  var sep=out.previousElementSibling;if(sep&&!sep.textContent.trim()&&!sep.querySelector("a"))sep.remove();
+  if(dash&&dash.previousElementSibling===sep)dash.remove(); /* the Dashboard link is not for portal roles */
+  out.className="v2a-row v2a-out";out.innerHTML=IC.out+'<span class="v2a-t"><b>تسجيل الخروج</b></span>';
+  function cur(){return document.documentElement.dataset.theme==="light"?"light":"dark"}
+  function paint(){[].forEach.call(m.querySelectorAll("[data-v2a-th]"),function(b){b.setAttribute("aria-pressed",String(b.dataset.v2aTh===cur()))})}
+  m.addEventListener("click",function(e){var b=e.target.closest("[data-v2a-th]");if(b){e.stopPropagation();if(b.dataset.v2aTh!==cur())th.click();paint();return}
+    if(e.target.closest("[data-v2a-en]")){e.stopPropagation();if(en)en.click()}});
+  m.classList.add("v2a");paint();
+}
+  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",acct);else acct();
+})();

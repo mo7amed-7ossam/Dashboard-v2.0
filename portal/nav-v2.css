@@ -88,13 +88,31 @@ input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-
 /* the page never scrolls sideways on phones: Universal Theme clipped the APEX form that wrapped every page (gone 2026-12-01) */
 @media (max-width:639px){#main{overflow-x:clip}}
 
-/* account menu (Mohamed 2026-12-05 «ظبطلى التصميم دا»): one even list — حسابي, English, الوضع الفاتح as the same rows,
-   a line, then تسجيل الخروج; no lone row above two heavy pills */
-[data-sb="user"] [data-menu]{padding:8px}
-[data-sb="user"] [data-menu]>.grid{display:flex!important;flex-direction:column;gap:2px;padding:0!important}
-[data-sb="user"] [data-menu]>a,[data-sb="user"] [data-menu]>.grid>*{justify-content:flex-start!important;gap:12px!important;padding:10px 12px!important;
-  font-size:14px!important;min-height:42px;background:transparent!important;border-radius:12px}
-[data-sb="user"] [data-menu]>a:hover,[data-sb="user"] [data-menu]>.grid>*:hover{background:var(--sb-soft)!important}
-[data-sb="user"] [data-menu]>a:focus-visible,[data-sb="user"] [data-menu]>.grid>*:focus-visible{outline:2px solid #0A8BA0;outline-offset:-2px}
-[data-sb="user"] [data-menu]>a[href="login.html"]{color:#C2410C!important}
-[data-sb="user"] [data-menu]>a[href="login.html"]>svg{color:currentColor!important}
+/* account menu v2 (Mohamed 2026-12-05 «مش افضل تصميم اعمل تغذيه بصريه»): references — Vercel Geist theme switcher (inline
+   segmented Light/Dark), Preline / shadcn account menus (profile card on top, grouped preferences, logout last).
+   nav-v2.js builds it from the existing markup; the original theme button stays hidden so main.min.js keeps working. */
+[data-sb="user"] [data-menu].v2a{width:300px;padding:8px}
+.v2a-me{display:flex;gap:12px;align-items:center;padding:12px;border-radius:16px;margin-bottom:6px;
+  background:linear-gradient(135deg,rgba(10,139,160,.16),rgba(112,205,221,.06));border:1px solid rgba(112,205,221,.18)}
+.v2a-me img,.v2a-me>span{width:46px!important;height:46px!important;border-radius:50%;flex-shrink:0;object-fit:cover}
+.v2a-me b{display:block;font-size:15px;font-weight:600}
+.v2a-me small{display:block;font-size:12px;color:rgb(var(--sb-muted));overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.v2a-role{display:inline-block;margin-top:5px;padding:2px 9px;border-radius:999px;font-size:11px;font-weight:600;background:rgba(207,221,40,.16);color:#8A9410}
+html:not([data-theme="light"]) .v2a-role{color:#CFDD28}
+.v2a-row{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:12px;color:rgb(var(--sb-ink));text-decoration:none;min-height:44px}
+a.v2a-row:hover{background:var(--sb-soft)}
+a.v2a-row:focus-visible,.v2a-seg button:focus-visible{outline:2px solid #0A8BA0;outline-offset:-2px}
+.v2a-row>svg{width:18px;height:18px;flex-shrink:0;color:rgb(var(--sb-muted))}
+.v2a-row .v2a-t{flex:1;min-width:0}
+.v2a-row .v2a-t b{display:block;font-size:14px;font-weight:500}
+.v2a-row .v2a-t small{display:block;font-size:12px;color:rgb(var(--sb-muted))}
+.v2a-chev{width:16px!important;height:16px!important;opacity:.6}
+.v2a-lbl{font-size:11.5px;font-weight:600;color:rgb(var(--sb-muted));padding:10px 12px 2px}
+.v2a-seg{display:inline-flex;padding:3px;border-radius:10px;background:rgb(var(--sb-surface2));border:1px solid var(--sb-line);gap:2px}
+.v2a-seg button{display:inline-flex;align-items:center;gap:5px;height:28px;padding:0 10px;border-radius:7px;font-size:12.5px;color:rgb(var(--sb-muted));background:transparent;border:0;cursor:pointer}
+.v2a-seg button svg{width:15px;height:15px}
+.v2a-seg button[aria-pressed="true"]{background:rgb(var(--sb-surface));color:rgb(var(--sb-ink));box-shadow:0 1px 3px rgba(4,30,35,.18)}
+.v2a-sep{height:1px;background:var(--sb-line);margin:6px 4px}
+a.v2a-out{color:#C2410C}a.v2a-out>svg{color:currentColor}
+a.v2a-out:hover{background:rgba(194,65,12,.08)}
+[data-menu].v2a [data-sb-theme]{display:none!important}
