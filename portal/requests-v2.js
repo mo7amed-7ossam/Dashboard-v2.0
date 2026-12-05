@@ -267,7 +267,7 @@
     var f=F,nr={no:"REQ-"+(NEXT++),type:f.type,at:nowAt(),st:"قيد الإجراء",why:f.why.trim(),
       d:f.type==="إجازة"?{kind:f.kind,from:f.from,to:f.to,days:f.days}:f.type==="سلفة"?{amount:f.amount,months:f.months}:{date:f.date,time:f.time}};
     MINE.unshift(nr);S.open=nr.no;render();closeForm("v2r-o-"+nr.no);
-    toast("قُدّم طلبك "+nr.no+"، وهو الآن بانتظار المدير المباشر.",function(){MINE=MINE.filter(function(x){return x!==nr});S.open=null})}
+    toast("قُدّم طلبك "+nr.no+"، وهو الآن "+waiting(nr)+".",function(){MINE=MINE.filter(function(x){return x!==nr});S.open=null})}
 
   sec.addEventListener("input",function(e){var t=e.target;if(t.dataset.note)S.note[t.dataset.note]=t.value});
   sec.addEventListener("click",function(e){var b=e.target.closest("[data-act]");if(!b)return;var a=b.dataset.act,no=b.dataset.no,r;

@@ -7,6 +7,9 @@
 (function(){
   var MAX=5,KEY="sb-my-apps",DEF=["Sindflow","Odoo","Project Manager","مركز التدريب","Ayun"]; /* DEF = the five on the Live home today */
   var reg=document.getElementById("R18999516594562954928"),grid=reg&&reg.querySelector(".grid");if(!grid)return;
+  /* the company Dashboard is for HR and management only (role-v2.js); no portal role in the mockup is one, so it never shows here.
+     APEX: the card's region query filters it by the user's role (hiding is not security) */
+  if(!/^(hr|mgmt)$/.test(window.SB_ROLE))[].forEach.call(grid.querySelectorAll(":scope>a"),function(c){if(c.querySelector("h3").textContent.trim()==="Dashboard")c.remove()});
   var cards=[].slice.call(grid.querySelectorAll(":scope>a"));
   function name(c){return c.querySelector("h3").textContent.trim()}
   /* what the home tile needs from a card */

@@ -29,14 +29,19 @@
     '.v2wait{position:fixed;inset:0;z-index:2147483000;display:grid;place-items:center;padding:24px;background:#07161A;color:#E7F1F2}'+
     '.v2wait div{max-width:440px;text-align:center}.v2wait span{display:grid;place-items:center;width:72px;height:72px;margin:0 auto 18px;border-radius:24px;background:rgba(10,139,160,.16);color:#70CDDD}'+
     '.v2wait svg{width:34px;height:34px}.v2wait h1{font-family:Alexandria,sans-serif;font-weight:400;font-size:26px;margin-bottom:10px}.v2wait p{opacity:.75;line-height:1.8}'+
+    '.v2wait small{display:block;margin-top:14px;font-size:13.5px;opacity:.6;line-height:1.8}.v2wait a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;margin-top:22px;padding:0 22px;border-radius:99px;border:1px solid rgba(112,205,221,.45);color:#E7F1F2;text-decoration:none;font-weight:600}'+
+    '.v2wait a:hover{border-color:#70CDDD}.v2wait a:focus-visible{outline:2px solid #70CDDD;outline-offset:2px}'+
     'html[data-role=pending] body{overflow:hidden}'+
     '@media (max-width:1023px){.v2role{bottom:84px}footer::after{content:"";display:block;height:64px}}'; /* footer's last line stays clear of the bar */ /* above the mobile bottom bar */
   var st=document.createElement("style");st.textContent=css;document.head.appendChild(st);
   document.addEventListener("DOMContentLoaded",function(){
     if(r==="pending"){var w=document.createElement("div");w.className="v2wait";w.setAttribute("role","main");
       w.innerHTML='<div><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>'+
-        "<h1>حسابك قيد المراجعة</h1><p>استلمت الموارد البشرية طلب تسجيلك، وستصلك رسالة عند تفعيل الحساب. بعدها تفتح البوابة بكل أقسامها.</p></div>";
-      document.body.appendChild(w)}
+        "<h1>حسابك قيد المراجعة</h1><p>استلمت الموارد البشرية طلب تسجيلك، وستصلك رسالة عند تفعيل الحساب. بعدها تفتح البوابة بكل أقسامها.</p>"+
+        '<small>للاستفسار تواصل مع الموارد البشرية.</small><a href="login.html">تسجيل الخروج</a></div>';
+      /* QA 2026-12-05 (TC-PEND-02): the page behind is out of reach for Tab and screen readers; only the demo switch stays usable */
+      [].forEach.call(document.body.children,function(c){c.inert=true;c.setAttribute("aria-hidden","true")});
+      document.body.appendChild(w);w.querySelector("a").focus()}
     var b=document.createElement("div");b.className="v2role";
     b.innerHTML='<label for="v2role-s">حالة الحساب</label><select id="v2role-s">'+ROLES.map(function(x){return '<option value="'+x[0]+'"'+(x[0]===r?" selected":"")+">"+x[1]+"</option>"}).join("")+"</select>";
     document.body.appendChild(b);

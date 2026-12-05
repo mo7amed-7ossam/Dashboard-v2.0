@@ -87,7 +87,8 @@
       ["24 نوفمبر",[["up","رفعت مستند «البطاقة المدنية»","1:10 م"],["lock","غيّرت كلمة المرور","9:40 ص"]]],
       ["14 نوفمبر",[["ok","أقررت بقراءة «دليل الموظف»","3:20 م"]]],
       ["13 نوفمبر",[["ok","أقررت بقراءة «إجراءات تسليم الطلبيات»","12:05 م"],["ok","أقررت بقراءة «سياسة الإجازات»","11:48 ص"]]]],
-    perms:{role:"مدير النظام",on:["إدارة الأخبار","إدارة المكتبة","مراجعة ملفات الموظفين","إدارة الموظفين","إدارة الصلاحيات","الإشعارات والتذكيرات"],total:16},
+    /* QA 2026-12-05: the role follows the demo switch (role-v2.js); admin roles and their permission count live in the dashboard */
+    perms:window.SB_ROLE==="lead"?{role:"قائد الفريق",on:["تقديم الطلبات","الاطلاع على المكتبة والتدريب","اعتماد طلبات الفريق","مراجعة نتائج تدريب الفريق"]}:{role:"موظف",on:["تقديم الطلبات","الاطلاع على المكتبة والتدريب"]},
     team:[{n:"خالد سعيد",j:"مدير التسويق",file:[8,8],ack:[9,9]},{n:"عمر فاروق",j:"أخصائي تسويق رقمي",file:[6,8],ack:[8,9]},{n:"يوسف ناصر",j:"مطور ويب",file:[3,8],ack:[7,9]}],
     created:"12 نوفمبر 2026",since:"سنتان وثمانية أشهر",
     /* the last six months' scores (Mohamed 2026-11-29: «تقييم اخر شهور + الشارات الحاليه و السابقه»), oldest first.
@@ -98,7 +99,7 @@
     badges:{now:[["eom","موظف الشهر","نوفمبر 2026 · المرة الثانية هذا العام"],["att","ملتزم بالحضور","نوفمبر 2026 · حضور 96%"]],
       before:[["yrs","سنتان في السندباد","مارس 2026"],["att","ملتزم بالحضور","أكتوبر 2026"],["att","ملتزم بالحضور","سبتمبر 2026"],["eom","موظف الشهر","يونيو 2026"],["att","ملتزم بالحضور","مايو 2026"],["yrs","سنة في السندباد","مارس 2025"]]}};
   if(q&&q[1]==="new"){X.perf.score=null;X.hist=[];X.badges={now:[],before:[]};X.acks=X.acks.map(function(a){return {n:a.n,v:a.v,st:"wait",due:a.due}});X.ackDone=0;X.team=[];
-    X.act=[["اليوم",[["ok","فعّلت حسابك وسجّلت دخولك لأول مرة","8:40 ص"]]]];X.perms={role:"موظف",on:["تقديم الطلبات","الاطلاع على المكتبة والتدريب"],total:16};X.created="1 ديسمبر 2026";X.since="أقل من شهر"}
+    X.act=[["اليوم",[["ok","فعّلت حسابك وسجّلت دخولك لأول مرة","8:40 ص"]]]];X.created="1 ديسمبر 2026";X.since="أقل من شهر"}
   /* an acknowledgement made in «المكتبة» (mockup: this browser's «sb-v2-acked», name#version) shows here too */
   (function(){var k={};try{k=JSON.parse(localStorage.getItem("sb-v2-acked")||"{}")}catch(e){}
     X.acks.forEach(function(a){var at=k[a.n+"#"+String(a.v).replace(/\D/g,"")];if(at&&a.st!=="done"){a.st="done";a.at=at.split("-").reverse().map(Number).join(" ").replace(/ (\d+) /,function(m,mo){return " "+["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"][mo-1]+" "});X.ackDone++}})})();
@@ -170,7 +171,7 @@
     return '<section class="v2p-card v2p-tm"><h3>فريقي <span class="v2p-sub">'+t.length+'</span></h3><ul>'+t.map(function(m){return '<li><span class="v2p-av">'+esc(m.n.charAt(0))+"</span><b>"+esc(m.n)+'</b><small>'+esc(m.j)+"</small></li>"}).join("")+"</ul></section>"}
 
   function security(e){var p=X.perms;return card(IC.lock,"الحساب والأمان","",'<div class="v2p-rows">'+kv("آخر تسجيل دخول",e.lastLogin)+kv("تاريخ إنشاء الحساب",X.created)+
-      '<details class="v2p-kv v2p-permd"><summary><span>الدور والصلاحيات</span><b>'+esc(p.role)+' <small>· '+p.on.length+" من "+p.total+' صلاحية</small></b><i class="v2p-link">عرض</i></summary><ul class="v2p-perm">'+p.on.map(function(x){return "<li>"+IC.ok+esc(x)+"</li>"}).join("")+"</ul></details>"+
+      '<details class="v2p-kv v2p-permd"><summary><span>الدور والصلاحيات</span><b>'+esc(p.role)+'</b><i class="v2p-link">عرض</i></summary><ul class="v2p-perm">'+p.on.map(function(x){return "<li>"+IC.ok+esc(x)+"</li>"}).join("")+"</ul></details>"+
       '</div><div class="v2p-acts"><button type="button" class="v2p-btn" data-act="pass">'+IC.lock+'تغيير كلمة المرور</button><a class="v2p-btn v2p-btn-ghost" href="login.html">'+IC.out+"تسجيل الخروج</a></div>")}
 
   /* Mohamed 2026-11-29 «كمّل على تبويب بياناتي والحساب»: personal and contact details only (the work details are in «نبذة»
