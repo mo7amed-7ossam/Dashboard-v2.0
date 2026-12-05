@@ -180,9 +180,9 @@
     var ctx=[
       /* Mohamed 2026-12-01 (logic pass): the big figure is what can be asked for now; the balance and the days held by a pending
          request are said under it, and the pending request itself lives only in «قيد الإجراء» below */
-      lb("المتاح لك الآن")+'<b class="v2r-kfig">'+fr+"</b><span>"+(fr===1?"يوم":fr===2?"يومان":fr<=10?"أيام":"يومًا")+' تقدر تطلبها</span><div class="v2r-bar v2r-bar-s" aria-hidden="true">'+seg("f",fr)+seg("w",wait)+seg("t",taken)+"</div>"+
+      lb("المتاح لك الآن")+'<b class="v2r-kfig">'+fr+"</b><span>"+(fr===1?"يوم":fr===2?"يومان":fr<=10?"أيام":"يومًا")+' يمكنك طلبها</span><div class="v2r-bar v2r-bar-s" aria-hidden="true">'+seg("f",fr)+seg("w",wait)+seg("t",taken)+"</div>"+
         "<small>رصيدك "+days(BAL)+" من "+YEAR+(wait?"، منها "+days(wait)+" في طلب بانتظار القرار":"")+"</small>"+(nextLeave()||""),
-      adv?lb("لديك سلفة قيد المراجعة")+'<b class="v2r-kfig">'+omr(adv.d.amount)+"</b><span>"+stLabel(adv)+"</span><small>تقدر تطلب سلفة جديدة بعد قرار طلبك الحالي.</small>":
+      adv?lb("لديك سلفة قيد المراجعة")+'<b class="v2r-kfig">'+omr(adv.d.amount)+"</b><span>"+stLabel(adv)+"</span><small>يمكنك طلب سلفة جديدة بعد البتّ في طلبك الحالي.</small>":
         lb("لا توجد سلفة قائمة")+"<span>يمكنك طلب سلفة تُخصم من راتبك.</span>",
       lb("استخدمته في "+mon)+'<b class="v2r-kfig">'+n+"</b><span>"+(n===0?"لم تستخدمه هذا الشهر":n===1?"مرة واحدة":n===2?"مرتان":n+" مرات")+"</span>"+(n?"<small>آخرها يوم "+dmy(early[0].d.date)+"</small>":"")];
     return '<div class="v2r-h3" role="group" aria-label="طلب جديد">'+KINDS.map(function(k,i){
@@ -233,10 +233,12 @@
     else if(f.type==="إجازة")f.days=0;
     if(f.type==="سلفة"&&f.amount>0&&f.months>0&&f.months<=12&&f.months%1===0)t="القسط الشهري: "+omr(inst(f))+" لمدة "+(f.months===2?"شهرين":months(f.months));
     if(el){el.innerHTML=t;el.classList.toggle("v2r-short",short)}
-    dlg.querySelector("#v2r-hint").textContent=(f.type==="سلفة"?"يمرّ الطلب على المدير المباشر ثم الموارد البشرية.":"يمرّ الطلب على المدير المباشر.")+" ستصلك رسالة واتساب عند القرار."}
+    dlg.querySelector("#v2r-hint").textContent=(f.type==="سلفة"?"يمرّ الطلب على الموارد البشرية.":"يمرّ الطلب على المدير المباشر.")+" ستصلك رسالة واتساب عند القرار."}
   function check(f){var e={};
     if(f.type==="إجازة"){if(!f.from||!f.to)e.dates="اختر تاريخ البداية والنهاية.";else if(f.from<TODAY)e.dates="لا يمكن طلب إجازة بتاريخ مضى.";else if(f.to<f.from)e.dates="تاريخ النهاية قبل تاريخ البداية.";else if(f.kind==="سنوية"&&f.days>free())e.dates="الرصيد لا يكفي لهذه المدة."}
-    else if(f.type==="سلفة"){if(!(f.amount>=1)||f.amount%1)e.amount="أدخل المبلغ بالريال دون كسور.";else if(!(f.months>=1&&f.months<=12)||f.months%1)e.amount="عدد الأشهر من 1 إلى 12."}
+    else if(f.type==="سلفة"){if(!(f.amount>=1)||f.amount%1)e.amount="أدخل المبلغ بالريال دون كسور.";else if(!(f.months>=1&&f.months<=12)||f.months%1)e.amount="عدد الأشهر من 1 إلى 12.";
+      /* one open advance at a time: the «طلب سلفة» button is off, but the type can also be switched inside the form */
+      else if(MINE.some(function(r){return r.type==="سلفة"&&r.st==="قيد الإجراء"}))e.amount="لديك سلفة قيد المراجعة، ويمكنك طلب سلفة جديدة بعد البتّ فيها."}
     else if(!f.date||!f.time)e.when="اختر التاريخ ووقت الانصراف.";else if(f.date<TODAY)e.when="لا يمكن طلب انصراف بتاريخ مضى.";
     if(!f.why||f.why.trim().length<5)e.why="اكتب سبب الطلب.";return e}
   console.assert(span("2026-12-14","2026-12-18")===5&&check({type:"سلفة",amount:10.5,months:2,why:"سبب الطلب"}).amount&&check({type:"سلفة",amount:100,months:13,why:"سبب الطلب"}).amount&&check({type:"إجازة",kind:"سنوية",from:"2026-11-01",to:"2026-11-02",days:2,why:"سبب الطلب"}).dates);
