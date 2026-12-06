@@ -205,7 +205,7 @@ DOCS.forEach(function(d,k){d.note=VNOTES[Math.min(d.v,VNOTES.length)-1];var m=pd
 function pl(n,one,two,many,sing){return n===0?"لا "+many:n===1?one:n===2?two:n+" "+(n%100>=3&&n%100<=10?many:sing||many)}
 function nEmp(n){return pl(n,"موظف واحد","موظفَين","موظفين","موظفًا")}
 /* one spelling for search and duplicate checks (QA2 L-03, L-07): hamza forms, taa marbuta, diacritics, tatweel, case, spaces */
-function norm(s){return String(s==null?"":s).replace(/[ً-ٰٟـ]/g,"").replace(/[أإآ]/g,"ا").replace(/ة/g,"ه").replace(/ى/g,"ي").toLowerCase().replace(/\s+/g," ").trim()}
+function norm(s,h){s=String(s==null?"":s);if(h&&window.sbTr&&/[؀-ۿ]/.test(s))s+=" "+sbTr(s); /* English mode searches the shown English too */return s.replace(/[ً-ٰٟـ]/g,"").replace(/[أإآ]/g,"ا").replace(/ة/g,"ه").replace(/ى/g,"ي").toLowerCase().replace(/\s+/g," ").trim()}
 console.assert(norm(" أحمَد  ") ===norm("احمد")&&norm("MOHAMED")==="mohamed"&&norm("البشريـة")===norm("البشريه"));
 /* «تصدير CSV» on every list (Mohamed 2026-12-05): one button <button class="btn" data-csv="page">تصدير CSV</button>, last in the
    list's .bar. It saves the rows on screen now (after tabs, filters and search), UTF-8 with BOM so Excel reads Arabic, and cells
@@ -248,7 +248,8 @@ function setTheme(dark){
 }
 try{if(localStorage.getItem("sb-theme")==="dark")document.documentElement.setAttribute("data-theme","dark")}catch(e){}
 function shell(){
-  var here=location.pathname.split("/").pop()||"index.html",CHEV='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
+  var here=location.pathname.split("/").pop()||"index.html";here={"employee.html":"employees.html"}[here]||here; /* a page under another one shows as that one in the menu and the crumb */
+  var CHEV='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
   /* what waits for the person using the dashboard, shown next to the page that holds it */
   function count(f){return f==="employees.html"?D.reqs.length:f==="requests.html"?hrQueue():f==="complaints.html"?COMPL.filter(function(c){return c.st==="جديدة"}).length:0}
   function link(p){return '<a class="navl" href="'+p[0]+'"'+(p[0]===here?' aria-current="page"':'')+'><span><b>'+p[1]+'</b>'+(p[2]?'<small>'+p[2]+'</small>':'')+'</span>'+(count(p[0])?'<i>'+count(p[0])+'</i>':'')+'</a>'}
@@ -266,7 +267,7 @@ function shell(){
       '<div class="pop bell" id="bellPop" hidden><header><h3>التنبيهات</h3>'+(unread?'<span class="unc"><span class="n">'+unread+'</span> غير مقروءة</span><button type="button" class="lnk" data-readall>تعليم الكل كمقروء</button>':'<span class="unc">كلها مقروءة</span>')+'</header>'+
       '<div class="nlist">'+NL.map(function(n){var u=!rd[n.id];return '<a class="al'+(u?' un':'')+(n.tone?' '+n.tone:'')+'" href="'+n.go+'" data-note="'+n.id+'"><em>'+ic(n.ic,17)+'</em><span><b>'+n.t+'</b><small>'+n.x+'</small><time>'+n.at+'</time></span>'+(u?'<i class="und" title="غير مقروء"></i>':'')+'</a>'}).join("")+'</div></div></div>'+
     '<div class="pop-w"><button class="pill user" type="button" data-pop="userPop" aria-label="حسابي"><span class="av" aria-hidden="true">م</span><div><b>محمد حسام</b><small>مدير النظام</small></div></button>'+
-      '<div class="pop" id="userPop" hidden><b>محمد حسام</b><div class="m">'+ltr("mohamed.hegazy@sindbad.om")+'</div><div class="menu"><a href="portal/">عرض البوابة <span class="m">نسخة العرض</span></a><button type="button" id="themeItem">الوضع الداكن</button><button type="button" data-mock="تسجيل الخروج من لوحة التحكم">تسجيل الخروج</button></div></div></div>';
+      '<div class="pop" id="userPop" hidden><b>محمد حسام</b><div class="m">'+ltr("mohamed.hegazy@sindbad.om")+'</div><div class="menu"><a href="portal/">عرض البوابة <span class="m">نسخة العرض</span></a><button type="button" id="themeItem">الوضع الداكن</button><button type="button" id="langItem">'+(window.SB_LANG==="en"?"العربية":"English")+'</button><button type="button" data-mock="تسجيل الخروج من لوحة التحكم">تسجيل الخروج</button></div></div></div>';
   /* Side navigation, fifth pass (checked in Mohamed's own Chrome, 1536x826 at 125%): the icon rail was cut off at the
      bottom and its 11px names were hard to read. Full names again; only the list of pages scrolls, the foot stays in view. */
   var sd=$("side");if(!sd){sd=document.createElement("aside");sd.id="side";sd.className="side";document.body.insertBefore(sd,document.body.firstChild)}
@@ -288,10 +289,10 @@ function shell(){
   /* search across what the dashboard holds; a result opens the page that lists it */
   $("gq").oninput=function(){
     var q=this.value.trim().toLowerCase(),box=$("gres");if(q.length<2){box.hidden=true;return}
-    var hit=[];function add(list,text,sub,page,kind){list.forEach(function(x){if(hit.length<8&&text(x).toLowerCase().indexOf(q)>-1)hit.push('<a class="navl" href="'+page+'"><span><b>'+esc(text(x))+'</b><small>'+esc(sub(x))+'</small></span><i>'+kind+'</i></a>')})}
+    var hit=[];function add(list,text,sub,page,kind){list.forEach(function(x){if(hit.length<8&&text(x).toLowerCase().indexOf(q)>-1)hit.push('<a class="navl" href="'+(typeof page==="function"?page(x):page)+'"><span><b>'+esc(text(x))+'</b><small>'+esc(sub(x))+'</small></span><i>'+kind+'</i></a>')})}
     add(all,function(p){return p[1]},function(p){return p[2]||"الصفحة الرئيسية للوحة"},"","صفحة");
     hit=hit.map(function(h,i){return h.replace('href=""','href="'+all.filter(function(p){return p[1].toLowerCase().indexOf(q)>-1})[i][0]+'"')});
-    add(EMPS,function(e){return e.name},function(e){return e.dept+" — "+e.job},"employees.html","موظف");
+    add(EMPS,function(e){return e.name},function(e){return e.dept+" — "+e.job},function(e){return "employee.html?no="+e.no},"موظف"); /* a person opens on their own page */
     add(DOCS,function(d){return d.n},function(d){return d.c},"library.html","مستند");
     add(COMPL,function(c){return c.code},function(c){return (c.kind||"شكوى")+" — "+c.cat+" — "+c.st},"complaints.html","رسالة");
     add(REQS,function(r){return r.no+" "+r.name},function(r){return r.type+" — "+r.st},"requests.html","طلب");
@@ -306,6 +307,7 @@ function shell(){
   setTheme(document.documentElement.getAttribute("data-theme")==="dark");
   $("themeBtn").addEventListener("click",function(){setTheme(document.documentElement.getAttribute("data-theme")!=="dark")});
   $("themeItem").addEventListener("click",function(){setTheme(document.documentElement.getAttribute("data-theme")!=="dark")});
+  $("langItem").addEventListener("click",function(){window.sbLang&&sbLang(window.SB_LANG==="en"?"ar":"en")});
 }
 document.addEventListener("click",function(e){
   var pb=e.target.closest("[data-pop]"),inside=e.target.closest(".pop");

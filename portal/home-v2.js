@@ -64,14 +64,14 @@
        ul:cls(ul).replace(/\S*max-\[820px\]\S*/g,"").trim(), /* Live hides the lines on a phone; these lines are the point of the card */
        svg:cls(ul&&ul.querySelector("svg")),a:cls(a),asvg:cls(a&&a.querySelector("svg"))}}
   function svg(d,c){return '<svg class="'+c+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+d+"</svg>"}
-  function line(icon,text,value){return "<li>"+svg(icon,T.svg)+"<span>"+text+"</span>"+(value?'<b class="v2p-v">'+value+"</b>":"")+"</li>"}
+  function line(icon,text,value){return "<li>"+svg(icon,T.svg)+"<span>"+text+"</span>"+(value?'<b class="v2p-v [.v2p_&]:ms-auto [.v2p_&]:ps-2.5 [.v2p_&]:font-medium [.v2p_&]:text-white [.v2p_&]:whitespace-nowrap">'+value+"</b>":"")+"</li>"}
 
   function draw(d){var card=document.querySelector('aside[data-sb="today"]');if(!card)return;if(!T)learn(card);
     var rated=d.score!==null&&d.score!==undefined,items=d.items||[];
     /* the dot keeps Live's three states: green = good standing, lime = on the way, grey = no rating / needs work */
     var st=!rated?"":d.score>=75?"on":d.score>=60?"soon":"";
     /* today's clock-in sits in the title row, apart from the month's numbers (Mohamed 2026-11-28: «غير مكانها») */
-    var h='<div class="v2p-head"><h3 class="'+T.h3+'">أداؤك في '+esc(d.month)+'</h3><span class="v2p-in">'+svg(IC.att,"")+
+    var h='<div class="v2p-head flex flex-wrap items-center justify-between gap-[4px_12px]"><h3 class="'+T.h3+'">أداؤك في '+esc(d.month)+'</h3><span class="v2p-in inline-flex items-center gap-1.5 text-[12.5px] text-[rgba(255,255,255,.75)] whitespace-nowrap">'+svg(IC.att,"")+
         (d.checkin==="off"?"اليوم عطلة":d.checkin?"بدأت دوامك اليوم "+t12(d.checkin):"لم تسجّل حضورك اليوم بعد")+"</span></div>"+
       '<div class="'+T.st+'" data-st="'+st+'"><i class="'+T.dot+'"></i><span>'+(rated?grade(d.score):"أهلًا بك")+"</span></div>"+ /* unrated: one short word on one line, as the card's big word (Mohamed 2026-12-01: «محتاجه ظبطه») */
       '<p class="'+T.p+'">'+(rated?d.score+" من 100 · "+next(d.score)+".":"لم يكتمل تقييمك بعد، ويظهر هنا بعد أول أسبوع عمل.")+"</p>"+
@@ -166,7 +166,7 @@
     DLG.querySelector("[data-n]").textContent=pins.length+" من "+MAX;
     DLG.querySelector("[data-why]").textContent=full?"وصلت إلى الحد الأقصى. أزل تطبيقًا لتثبيت غيره.":"يمكنك تثبيت "+MAX+" تطبيقات على الأكثر.";
     ul.innerHTML=list.map(function(r,i){var on=pins.indexOf(r.name)>=0;
-      return '<li><button type="button" role="option" data-i="'+i+'" aria-selected="'+on+'"'+(!on&&full?' aria-disabled="true"':"")+' class="'+DLG._row+'"><span class="'+DLG._ic+'">'+r.icon+'</span><span class="v2m-t"><b></b><small></small></span><em class="'+DLG._em+'">'+(on?CHECK+"مثبّت":"تثبيت")+"</em></button></li>"}).join("");
+      return '<li><button type="button" role="option" data-i="'+i+'" aria-selected="'+on+'"'+(!on&&full?' aria-disabled="true"':"")+' class="'+DLG._row+'"><span class="'+DLG._ic+'">'+r.icon+'</span><span class="v2m-t grid min-w-0"><b></b><small></small></span><em class="'+DLG._em+'">'+(on?CHECK+"مثبّت":"تثبيت")+"</em></button></li>"}).join("");
     [].forEach.call(ul.querySelectorAll("button"),function(b,i){var r=list[i];b.firstChild.style.background=r.color;b.querySelector("b").textContent=r.name;b.querySelector("small").textContent=r.desc})}
 
   function picker(sec){
@@ -318,20 +318,20 @@
     var reg=document.getElementById(ID),sec=reg&&reg.querySelector("section");if(!row||!sec||sec.classList.contains("v2e"))return;
     var box=sec.children[1],face=box.querySelector("span"),h=sec.querySelector("h3"),p=sec.querySelector("p"),act=p.nextElementSibling,side=sec.lastElementChild;
     sec.classList.add("v2e");E=row;
-    if(row.photo){var im=document.createElement("img");im.className="v2e-ph";im.alt="";im.src=row.photo;box.replaceChild(im,face)}
+    if(row.photo){var im=document.createElement("img");im.className="v2e-ph block w-full h-full [object-fit:cover] rounded-[24px] border-[3px] border-solid border-[#062A30]";im.alt="";im.src=row.photo;box.replaceChild(im,face)}
     else{face.textContent=row.name.trim().charAt(0);face.classList.add("v2e-ini")}
-    box.insertAdjacentHTML("beforeend",'<i class="v2e-star" aria-hidden="true">'+STAR+"</i>");
+    box.insertAdjacentHTML("beforeend",'<i class="v2e-star absolute -bottom-3.5 -end-3.5 w-[52px] h-[52px] rounded-full grid place-items-center bg-lime text-[#1A1F00] [box-shadow:0_0_0_6px_#08404A] [.v2k-e_&]:bottom-[18px] [.v2k-e_&]:end-[18px] [.v2k-e_&]:[box-shadow:0_0_0_5px_rgba(6,42,48,.55)]" aria-hidden="true">'+STAR+"</i>");
     h.textContent=row.name;h.title=row.name;
     p.textContent=row.job||"";
-    if(row.branch){p.insertAdjacentHTML("beforeend",'<span class="v2e-dot" aria-hidden="true">•</span>');p.appendChild(document.createTextNode(row.branch))}
-    if(row.quote){var bq=document.createElement("blockquote");bq.className="v2e-q";bq.textContent=row.quote;p.parentNode.insertBefore(bq,act)}
+    if(row.branch){p.insertAdjacentHTML("beforeend",'<span class="v2e-dot text-[12px] text-[rgb(var(--sb-bronze))]" aria-hidden="true">•</span>');p.appendChild(document.createTextNode(row.branch))}
+    if(row.quote){var bq=document.createElement("blockquote");bq.className="v2e-q mt-5 ps-[18px] border-s-[2px] [border-inline-start-style:solid] border-s-[rgba(207,221,40,.55)] max-w-[60ch] text-[15.5px] leading-[1.9] text-[rgba(255,255,255,.9)] [display:-webkit-box] [-webkit-box-orient:vertical] [-webkit-line-clamp:3] overflow-hidden [.v2k-e_&]:[text-wrap:pretty] max-[600px]:border-0 max-[600px]:border-none max-[600px]:p-0";bq.textContent=row.quote;p.parentNode.insertBefore(bq,act)}
     /* the button is the white one of the performance card, so the two cards agree */
     var white=document.querySelector('aside[data-sb="today"] a[href="profile.html"]');
     if(row.href&&white){var a=document.createElement("a");a.className=white.className+" v2e-go";a.href=row.href;a.innerHTML=HEART+"<span>أرسل تهنئة</span>";act.appendChild(a)}
     side.querySelector("b").textContent=row.month;side.querySelector("span").textContent=row.year;sec.dataset.mo=row.month;
     /* the month again beside «موظف الشهر», shown where the side block is not (980px and under, and the compact look):
        Live hides the side block there and the month was nowhere */
-    var mo=document.createElement("span");mo.className="v2e-mo";mo.textContent=" · "+row.month+" "+row.year;sec.children[2].querySelector("span").appendChild(mo);
+    var mo=document.createElement("span");mo.className="v2e-mo hidden text-[rgba(255,255,255,.7)] font-normal max-[980px]:inline";mo.textContent=" · "+row.month+" "+row.year;sec.children[2].querySelector("span").appendChild(mo);
   };
 
   /* «الأعلى مبيعًا», the top three in sales (Mohamed 2026-11-28: «احنا عندنا موظف الشهر و عندنا التوب سيلز اعلى تلاته»).
@@ -359,36 +359,36 @@
     if(!rows){var q=/[?&]top=([\w]+)/.exec(location.search);rows=q&&TTEST[q[1]]||TOP}
     var list=rows.slice(0,3),e=E,when=label||(e?e.month+" "+e.year:"نوفمبر 2026");
     if(!e&&!list.length)return; /* neither: Live's neutral banner, untouched */
-    var wrap=document.createElement("div");wrap.className="v2k"+(list.length?"":" v2k-solo");sec.parentNode.insertBefore(wrap,sec);
+    var wrap=document.createElement("div");wrap.className="v2k [#R19709543555276522415_&]:grid [#R19709543555276522415_&]:gap-6 [#R19709543555276522415_&]:mt-[26px] min-[981px]:[#R19709543555276522415_&]:grid-cols-[minmax(0,1.12fr)_minmax(0,1fr)] min-[981px]:[#R19709543555276522415_&]:items-stretch"+(list.length?"":" v2k-solo");sec.parentNode.insertBefore(wrap,sec);
     /* the heading every section of the page has (classes of «آخر الأخبار», which is printed later in the page); the month
        is said here once, so the labels inside the cards no longer repeat it */
-    var head=document.createElement("div");head.className="v2k-head tw-flex tw-items-end tw-justify-between tw-gap-4 tw-flex-wrap";
+    var head=document.createElement("div");head.className="v2k-head [#R19709543555276522415_&]:mt-7 tw-flex tw-items-end tw-justify-between tw-gap-4 tw-flex-wrap";
     head.innerHTML='<div><h2 class="tw-font-light tw-text-[clamp(26px,3vw,38px)] tw-leading-tight"></h2><p class="tw-mt-1.5 tw-text-sb-muted tw-max-w-[60ch]">زملاء تميّزوا هذا الشهر، في الأداء والمبيعات.</p></div>';
     head.querySelector("h2").textContent="تكريم "+when.split(" ")[0];wrap.parentNode.insertBefore(head,wrap);
-    function face(r,box){var f;if(r.photo){f=document.createElement("img");f.alt="";f.src=r.photo}else{f=document.createElement("span");f.className="v2k-ini";f.textContent=r.name.trim().charAt(0)}
+    function face(r,box){var f;if(r.photo){f=document.createElement("img");f.alt="";f.src=r.photo}else{f=document.createElement("span");f.className="v2k-ini absolute top-0 right-0 bottom-0 left-0 w-full h-full [object-fit:cover] [object-position:center_22%] grid place-items-center font-d font-[200] text-[120px] leading-none text-white [background:radial-gradient(120%_90%_at_30%_10%,#1A8A98,#073A42)] [.v2k-t_li_&]:text-[72px]";f.textContent=r.name.trim().charAt(0)}
       box.insertBefore(f,box.firstChild)}
     if(e){sec.style.display="none";
-      var a=document.createElement("article");a.className="v2k-e";a.setAttribute("aria-label","موظف الشهر");
-      a.innerHTML='<figure><i class="v2e-star" aria-hidden="true">'+STAR+'</i></figure><div><span class="v2t-eb"><i></i>موظف الشهر</span><h3></h3><p></p></div>';
+      var a=document.createElement("article");a.className="v2k-e min-[981px]:[#R19709543555276522415_.v2k:not(.v2k-solo)_&]:mt-10 relative isolate overflow-hidden grid grid-cols-[minmax(0,.82fr)_minmax(0,1fr)] min-h-[400px] text-white [background:radial-gradient(70%_110%_at_0%_0%,rgba(207,221,40,.12),transparent_60%),linear-gradient(135deg,#0B4650_0%,#062A30_100%)] [box-shadow:0_30px_60px_-34px_rgba(8,52,59,.7)] [&_figure]:relative [&_figure]:m-0 [&_figure]:min-h-[300px] [&_figure]:bg-[#073A42] [&_>_div]:flex [&_>_div]:flex-col [&_>_div]:justify-center [&_>_div]:min-w-0 [&_>_div]:px-[34px] [&_>_div]:py-8 max-[600px]:grid-cols-[minmax(0,1fr)] max-[600px]:[&_>_div]:pb-[26px] max-[600px]:[&_>_div]:pt-6 max-[600px]:[&_>_div]:px-[22px] !rounded-[24px]";a.setAttribute("aria-label","موظف الشهر");
+      a.innerHTML='<figure><i class="v2e-star absolute -bottom-3.5 -end-3.5 w-[52px] h-[52px] rounded-full grid place-items-center bg-lime text-[#1A1F00] [box-shadow:0_0_0_6px_#08404A] [.v2k-e_&]:bottom-[18px] [.v2k-e_&]:end-[18px] [.v2k-e_&]:[box-shadow:0_0_0_5px_rgba(6,42,48,.55)]" aria-hidden="true">'+STAR+'</i></figure><div><span class="v2t-eb"><i></i>موظف الشهر</span><h3></h3><p></p></div>';
       face(e,a.querySelector("figure"));
       var box=a.lastChild,h=box.querySelector("h3"),p=box.querySelector("p");
       h.textContent=e.name;h.title=e.name;p.textContent=e.job||"";
-      if(e.branch){p.insertAdjacentHTML("beforeend",'<span class="v2e-dot" aria-hidden="true">•</span>');p.appendChild(document.createTextNode(e.branch))}
-      if(e.quote){var bq=document.createElement("blockquote");bq.className="v2e-q";bq.textContent=e.quote;box.appendChild(bq)}
+      if(e.branch){p.insertAdjacentHTML("beforeend",'<span class="v2e-dot text-[12px] text-[rgb(var(--sb-bronze))]" aria-hidden="true">•</span>');p.appendChild(document.createTextNode(e.branch))}
+      if(e.quote){var bq=document.createElement("blockquote");bq.className="v2e-q mt-5 ps-[18px] border-s-[2px] [border-inline-start-style:solid] border-s-[rgba(207,221,40,.55)] max-w-[60ch] text-[15.5px] leading-[1.9] text-[rgba(255,255,255,.9)] [display:-webkit-box] [-webkit-box-orient:vertical] [-webkit-line-clamp:3] overflow-hidden [.v2k-e_&]:[text-wrap:pretty] max-[600px]:border-0 max-[600px]:border-none max-[600px]:p-0";bq.textContent=e.quote;box.appendChild(bq)}
       var white=document.querySelector('aside[data-sb="today"] a[href="profile.html"]');
       if(e.href&&white){var go=document.createElement("a");go.className=white.className+" v2e-go";go.href=e.href;go.innerHTML=HEART+"<span>أرسل تهنئة</span>";box.appendChild(go)}
       wrap.appendChild(a)}
     else wrap.appendChild(sec);
     if(!list.length)return;
-    var card=document.createElement("section");card.className="v2k-t";card.setAttribute("aria-label","الأعلى مبيعًا");
+    var card=document.createElement("section");card.className="v2k-t flex flex-col gap-3.5 min-w-0 [&_li_>_:is(img,.v2k-ini)]:z-[-2] min-[601px]:[&_li:first-child]:[flex-grow:1.4] min-[601px]:[&_li_+_li]:mt-12";card.setAttribute("aria-label","الأعلى مبيعًا");
     card.innerHTML='<header><span class="v2t-eb"><i></i>الأعلى مبيعًا</span></header><ol></ol>';
     card.querySelector("ol").style.setProperty("--n",list.length);
     list.forEach(function(r,i){var li=document.createElement("li");
-      li.innerHTML='<b class="v2k-r">'+(i+1)+'</b><span class="v2k-n"><b></b><small></small></span>';face(r,li);
+      li.innerHTML='<b class="v2k-r [.v2k-t_li_&]:absolute [.v2k-t_li_&]:top-3 [.v2k-t_li_&]:start-4 [.v2k-t_li_&]:font-d [.v2k-t_li_&]:font-[200] [.v2k-t_li_&]:text-[46px] [.v2k-t_li_&]:leading-none [.v2k-t_li_&]:text-white [.v2k-t_li_&]:[text-shadow:0_2px_14px_rgba(0,0,0,.5)] [.v2k-t_li:first-child_&]:text-lime max-[600px]:[.v2k-t_li_&]:text-[34px] max-[600px]:[.v2k-t_li_&]:top-2.5 max-[600px]:[.v2k-t_li_&]:start-3 [.v2k-t.v2k-t_li_&]:top-1 [.v2k-t.v2k-t_li_&]:start-3 [.v2k-t.v2k-t_li_&]:z-[1] [.v2k-t.v2k-t_li_&]:font-bold [.v2k-t.v2k-t_li_&]:text-[80px] [.v2k-t.v2k-t_li_&]:leading-none [.v2k-t.v2k-t_li_&&]:text-[rgba(4,28,33,.45)] [.v2k-t.v2k-t_li_&]:[-webkit-text-stroke:2.5px_#fff] [.v2k-t.v2k-t_li_&]:[text-shadow:none] [.v2k-t.v2k-t_li_&]:[filter:drop-shadow(0_2px_2px_rgba(0,0,0,.5))_drop-shadow(0_6px_18px_rgba(0,0,0,.45))] [.v2k-t.v2k-t_li:first-child_&]:text-[112px] max-[600px]:[.v2k-t.v2k-t_li_&]:text-[40px] max-[600px]:[.v2k-t.v2k-t_li_&]:[-webkit-text-stroke-width:1.5px] max-[600px]:[.v2k-t.v2k-t_li_&]:top-1.5 max-[600px]:[.v2k-t.v2k-t_li_&]:start-2 max-[600px]:[.v2k-t.v2k-t_li:first-child_&]:text-[54px] [.v2k-t.v2k-t_li:first-child_&&]:text-white [.v2k-t.v2k-t_li:first-child_&]:[-webkit-text-stroke-color:#70CDDD]">'+(i+1)+'</b><span class="v2k-n grid min-w-0"><b></b><small></small></span>';face(r,li);
       var nm=li.querySelector(".v2k-n b");nm.textContent=r.name;nm.title=r.name;li.querySelector(".v2k-n small").textContent=r.branch||"";
       /* share of the sales target, a percentage (Mohamed 2026-11-28). The bar runs to 150% with a mark at 100%: on a 100%
          scale every one of the top three filled it and the bars said nothing */
-      if(r.target!=null){var tg=document.createElement("span");tg.className="v2k-tg";tg.innerHTML="<span><b></b> من الهدف</span><i><i></i></i>";tg.querySelector("b").textContent=r.target+"%";tg.querySelector("i i").style.width=Math.min(r.target,150)/1.5+"%";tg.lastChild.title="الهدف 100%";li.querySelector(".v2k-n").appendChild(tg)}
+      if(r.target!=null){var tg=document.createElement("span");tg.className="v2k-tg grid gap-1.5 mt-2 text-[12.5px] text-[rgba(255,255,255,.8)] max-[600px]:text-[11px] max-[600px]:gap-1";tg.innerHTML="<span><b></b> من الهدف</span><i><i></i></i>";tg.querySelector("b").textContent=r.target+"%";tg.querySelector("i i").style.width=Math.min(r.target,150)/1.5+"%";tg.lastChild.title="الهدف 100%";li.querySelector(".v2k-n").appendChild(tg)}
       card.querySelector("ol").appendChild(li)});
     wrap.appendChild(card)};
 
@@ -402,9 +402,9 @@
   function details(wrap){wrap.dataset.d="1";
     var art=wrap.querySelector(".v2k-e");if(!art||!E)return;
     var eb=art.querySelector(".v2t-eb");
-    if(E.wins>1){var st=document.createElement("span");st.className="v2k-streak";st.textContent=streak(E.wins);eb.parentNode.insertBefore(st,eb.nextSibling)}
+    if(E.wins>1){var st=document.createElement("span");st.className="v2k-streak self-start inline-flex items-center h-[26px] mt-2.5 px-3 py-0 rounded-full text-[12px] font-semibold text-[#E4EE7A] bg-[rgba(207,221,40,.14)]";st.textContent=streak(E.wins);eb.parentNode.insertBefore(st,eb.nextSibling)}
     var star=art.querySelector(".v2e-star");if(star)star.remove();
-    var seal=document.createElement("i");seal.className="v2k-seal";seal.setAttribute("aria-hidden","true");seal.innerHTML="<small>موظف</small><b></b><small></small>";
+    var seal=document.createElement("i");seal.className="v2k-seal absolute bottom-4 end-4 w-[92px] h-[92px] rounded-full grid [place-content:center] [justify-items:center] text-center not-italic leading-[1.15] text-[#1A1F00] bg-lime [box-shadow:0_0_0_5px_rgba(6,42,48,.55),inset_0_0_0_4px_#CFDD28,inset_0_0_0_5px_rgba(26,31,0,.35)] max-[600px]:w-[76px] max-[600px]:h-[76px]";seal.setAttribute("aria-hidden","true");seal.innerHTML="<small>موظف</small><b></b><small></small>";
     seal.querySelector("b").textContent=E.month;seal.lastChild.textContent=E.year;art.querySelector("figure").appendChild(seal)}
   var build=window.sindbadTop;
   window.sindbadTop=function(rows,label){build(rows,label);var w=document.querySelector("#"+ID+" .v2k");if(w&&!w.dataset.d)details(w)};
@@ -439,8 +439,8 @@
     var all=head.querySelector(".v2x-all"),news=document.querySelector("#R16285274821165821928 a.tw-inline-flex.tw-font-semibold");
     if(rows.length>MAX&&!all&&news){all=news.cloneNode(true);all.classList.add("v2x-all");all.setAttribute("href","#");all.firstChild.textContent="كل الصور";head.appendChild(all)}
     if(all)all.hidden=rows.length<=MAX;
-    var box=document.createElement("div");box.className="v2x-moments v2x-m-"+n;
-    box.innerHTML=list.map(function(r){return '<a href="'+esc(r.href||"#")+'" class="v2x-m"><img src="'+esc(r.img)+'" alt="" loading="lazy"><span><b title="'+esc(r.title)+'">'+esc(r.title)+"</b><small>"+esc(r.date||"")+"</small></span></a>"}).join("");
+    var box=document.createElement("div");box.className="v2x-moments grid gap-3.5 grid-cols-[1.4fr_1fr_1fr] [grid-template-rows:200px_200px] max-[600px]:grid-cols-[1fr_1fr] max-[600px]:[grid-template-rows:200px_130px_130px] max-[600px]:gap-2.5 max-[600px]:[&_>_:first-child]:![grid-row:auto] max-[600px]:[&_>_:first-child]:[grid-column:1/-1] [direction:ltr] [&_>_*]:[direction:rtl] v2x-m-"+n;
+    box.innerHTML=list.map(function(r){return '<a href="'+esc(r.href||"#")+'" class="v2x-m relative overflow-hidden text-white isolate min-h-[0] after:absolute after:top-0 after:right-0 after:bottom-0 after:left-0 after:z-[-1] after:[background:linear-gradient(to_top,rgba(4,28,33,.85),transparent_60%)] !rounded-[24px]"><img src="'+esc(r.img)+'" alt="" loading="lazy"><span><b title="'+esc(r.title)+'">'+esc(r.title)+"</b><small>"+esc(r.date||"")+"</small></span></a>"}).join("");
     grid.replaceWith(box);
     reg.hidden=!n;reg.classList.toggle("v2-nomoments",!n)};
   console.assert(TEST["9"].length===9&&TEST.long.length===4);
@@ -489,7 +489,7 @@
     return {href:a.getAttribute("href"),type:sp[0].textContent,title:sp[1].textContent,desc:p.hidden?"":p.textContent,cat:ch[0].hidden?"":ch[0].textContent,color:ch[0].style.color||"#0A8BA0",size:ch[1].hidden?"":ch[1].textContent,cover:cov.style.backgroundImage}})}
   function esc(t){return String(t).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
   function meta(r){return [r.cat,r.size].filter(Boolean).map(esc).join(" · ")}
-  function li(r){return '<a class="v2d-li" href="'+esc(r.href)+'" style="--c:'+r.color+'"><span class="v2d-fi">'+DOC+"<small>"+esc(r.type)+'</small></span><span class="v2d-tx"><b title="'+esc(r.title)+'">'+esc(r.title)+"</b><em>"+meta(r)+"</em></span>"+GO+"</a>"}
+  function li(r){return '<a class="v2d-li grid grid-cols-[48px_minmax(0,1fr)_20px] gap-3.5 items-center px-4 py-3.5 rounded-[16px] text-inherit hover:[background:var(--sb-soft)] ltr:[&_>_svg]:[transform:scaleX(-1)] max-[600px]:px-2 max-[600px]:py-3 max-[600px]:gap-3" href="'+esc(r.href)+'" style="--c:'+r.color+'"><span class="v2d-fi relative w-12 h-14 rounded-[12px] grid place-items-center text-[var(--c)] [background:color-mix(in_srgb,var(--c)_14%,transparent)]">'+DOC+"<small>"+esc(r.type)+'</small></span><span class="v2d-tx grid min-w-0"><b title="'+esc(r.title)+'">'+esc(r.title)+"</b><em>"+meta(r)+"</em></span>"+GO+"</a>"}
   /* the section shows the documents the dashboard pins, in the pinned order, not the most opened ones (Mohamed
      2026-11-29: «المستندات الأكثر استخدامًا خليها المثبته»). The first pinned one is the large card.
      APEX: the library's «تثبيت في الرئيسية» flag and its order. */
@@ -497,9 +497,9 @@
     var h2=reg.querySelector("h2");if(h2)h2.textContent="المستندات المثبّتة";
     grid.hidden=true;if(!rows.length){LEAD.innerHTML="";return}
     var c=grid.firstElementChild.className,n=rows.length;
-    function big(f){return '<a class="'+c+' v2d-big" href="'+esc(f.href)+'"><span class="v2d-bc" style="background-image:'+f.cover+'"><small>'+esc(f.type)+'</small><b title="'+esc(f.title)+'">'+esc(f.title)+'</b></span><span class="v2d-fb">'+(f.desc?"<p>"+esc(f.desc)+"</p>":"")+"<em>"+meta(f)+"</em></span></a>"}
-    LEAD.className="v2d-lead"+(n<3?" v2d-lead-"+n:"");
+    function big(f){return '<a class="'+c+' v2d-big text-inherit min-[601px]:[.v2d-lead-1_&]:flex-row !rounded-[24px] !border-t !border-solid !border-[var(--sb-line)] !border-r !border-b !border-l" href="'+esc(f.href)+'"><span class="v2d-bc flex flex-col justify-between min-h-[220px] p-5 text-white [background-size:cover] [background-position:center] min-[601px]:[.v2d-lead-1_&]:[flex:0_0_min(46%,520px)] max-[600px]:min-h-[180px]" style="background-image:'+f.cover+'"><small>'+esc(f.type)+'</small><b title="'+esc(f.title)+'">'+esc(f.title)+'</b></span><span class="v2d-fb flex flex-col gap-2 pb-[18px] pt-4 px-[18px] flex-1 min-[601px]:[.v2d-lead-1_&]:justify-center min-[601px]:[.v2d-lead-1_&]:px-7 min-[601px]:[.v2d-lead-1_&]:py-6">'+(f.desc?"<p>"+esc(f.desc)+"</p>":"")+"<em>"+meta(f)+"</em></span></a>"}
+    LEAD.className="v2d-lead grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)] gap-[22px] max-md:grid-cols-[minmax(0,1fr)]"+(n<3?" v2d-lead-"+n:"");
     /* two: a list of one beside the large card was mostly empty, so both are large */
-    LEAD.innerHTML=n<3?rows.map(big).join(""):big(rows[0])+'<div class="'+c+' v2d-side">'+rows.slice(1).map(li).join("")+"</div>"}
+    LEAD.innerHTML=n<3?rows.map(big).join(""):big(rows[0])+'<div class="'+c+' v2d-side p-2.5 justify-center max-[600px]:p-1.5 !rounded-[24px] !border-t !border-solid !border-[var(--sb-line)] !border-r !border-b !border-l">'+rows.slice(1).map(li).join("")+"</div>"}
   console.assert(mk(9).slice(0,MAX).length===4&&TEST.long.length===4);
 })();

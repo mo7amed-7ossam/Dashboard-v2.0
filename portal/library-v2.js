@@ -67,9 +67,9 @@
   function card(d){return '<li><button type="button" class="v2l-card" id="v2l-c-'+d.id+'" data-act="open" data-id="'+d.id+'">'+cover(d)+'<span class="v2l-bd"><b>'+esc(d.n)+"</b>"+
     "<small>"+esc(d.desc||(d.form?"نموذج ورقي معتمد. يمكنك تقديم الطلب نفسه من «طلباتي».":"نُشر في "+dmy(d.up)))+"</small>"+
     '<span class="v2l-meta" style="--c:'+color(d.c)+'"><i>'+d.c+'</i><bdi dir="ltr">'+d.size+"</bdi></span>"+state(d)+"</span></button></li>"}
-  function norm(t){return String(t||"").toLowerCase().replace(/[أإآ]/g,"ا").replace(/ة/g,"ه").replace(/ى/g,"ي")}
+  function norm(t,h){t=String(t||"");if(h&&window.sbTr&&/[؀-ۿ]/.test(t))t+=" "+sbTr(t);return t.toLowerCase().replace(/[أإآ]/g,"ا").replace(/ة/g,"ه").replace(/ى/g,"ي")} /* English mode searches the shown English too */
   console.assert(norm("الإجازات").indexOf(norm("اجازات"))>=0);
-  function matches(d,w){return !w||norm(d.n+" "+(d.desc||"")+" "+d.c+" "+(d.nw||"")).indexOf(norm(w))>=0}
+  function matches(d,w){return !w||norm(d.n+" "+(d.desc||"")+" "+d.c+" "+(d.nw||""),1).indexOf(norm(w))>=0}
   function list(){var w=S.qy.trim(),ds=DOCS.filter(function(d){return (!S.cat||d.c===S.cat)&&matches(d,w)}),
       wait=ds.filter(waiting).sort(function(a,b){return (a.due||"9")<(b.due||"9")?-1:(a.due||"9")>(b.due||"9")?1:0}),rest=ds.filter(function(d){return !waiting(d)});
     if(!DOCS.length)return '<div class="v2l-nil">'+IC.doc+"<b>لا توجد مستندات متاحة</b><p>المستندات التي تنشرها الإدارة لك تظهر هنا.</p></div>";

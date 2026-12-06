@@ -17,6 +17,8 @@
      Arabic stays the source; English is a lookup on the exact Arabic string. APEX: these become text messages /
      translated labels, and the choice is kept the way the portal keeps it. */
   var EN={
+    "رقم الشركة (اختياري)": "Company number (optional)", "الفرع": "Branch", "القسم": "Department", "المسمى الوظيفي": "Job title", "اختر الفرع": "Choose the branch", "اختر القسم": "Choose the department", "مثال: مصمم مطابخ": "e.g. Kitchen designer", "الرقم الذي تستخدمه في العمل إن وُجد.": "The number you use for work, if any.", "اختر فرعك.": "Choose your branch.", "اختر قسمك.": "Choose your department.", "اكتب مسماك الوظيفي.": "Enter your job title.", "المعبيلة": "Al Mabaila", "العذيبة": "Al Udhaiba", "صحار": "Sohar", "عبري": "Ibri", "نزوى": "Nizwa", "إبراء": "Ibra", "صلالة": "Salalah", "المقر الرئيسي": "Head Office", "الموارد البشرية": "Human Resources", "التقنية": "IT", "الحسابات": "Accounts", "المبيعات والتصميم": "Sales and Design", "العمليات واللوجستيات": "Operations and Logistics", "التسويق": "Marketing", "التدريب والتطوير": "Training and Development", "الدعم الفني": "Technical Support",
+    "اكتب اسمك الكامل بالعربية.":"Enter your full name in Arabic.","اكتب اسمك الكامل بالإنجليزية.":"Enter your full name in English.",
     "Sindbad Inside · البوابة الداخلية":"Sindbad Inside · Internal portal",
     "كل ما يخص عملك في السندباد، في مكان واحد.":"Everything for your work at Sindbad, in one place.",
     "بريدك الرسمي":"Your official e-mail","طلبات تتابعها لحظة بلحظة":"Requests you follow live","الأدلة والنماذج المعتمدة":"Approved guides and forms",
@@ -127,15 +129,15 @@
     var box=document.createElement("div");box.id="v2-otp";box.hidden=true;
     box.innerHTML='<div data-otp="1"><div class="margin-bottom-md"><h2 class="font-normal leading-tight mb-1.5">تأكيد رقم الهاتف</h2>'+
         '<p class="text-[14.5px] leading-relaxed">أرسلنا رمزًا من 6 أرقام عبر واتساب إلى <bdi dir="ltr" id="v2-otp-num"></bdi>. الرمز صالح لمدة 5 دقائق.</p></div>'+
-      '<div class="t-Form-fieldContainer t-Form-fieldContainer--stacked t-Form-fieldContainer--stretchInputs"><div class="t-Form-labelContainer"><label for="v2-otp-code" class="t-Form-label">رمز التحقق</label></div>'+
+      '<div class="t-Form-fieldContainer [html[data-look]_#R17549519693222662703_&:focus-within_:is(.t-Form-label,.apex-item-icon)]:text-[rgb(var(--sb-soft-ink))] [html[data-look]_#R17549519693222662703_&_:is(.t-Form-label,.apex-item-icon)]:[transition:color_.15s] t-Form-fieldContainer--stacked t-Form-fieldContainer--stretchInputs"><div class="t-Form-labelContainer [html[data-look]_#R17549519693222662703_&]:pb-0.5"><label for="v2-otp-code" class="t-Form-label [html[data-look]_#R17549519693222662703_&]:text-[14px] [html[data-look]_#R17549519693222662703_&]:font-medium">رمز التحقق</label></div>'+
         '<div class="t-Form-inputContainer"><div class="t-Form-itemWrapper"><input id="v2-otp-code" class="text_field apex-item-text" type="text" dir="ltr" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="••••••" aria-describedby="v2-otp-msg"></div>'+
         '<p class="v2-hint v2-err" id="v2-otp-msg" role="alert" hidden></p></div></div>'+
-      '<div class="v2-otp-go"><button type="button" id="v2-otp-ok" class="t-Button t-Button--hot t-Button--large t-Button--stretch"><span class="t-Button-label">تأكيد الرمز</span></button></div>'+
-      '<p class="v2-otp-links"><button type="button" id="v2-otp-resend"></button><button type="button" id="v2-otp-edit">تعديل الرقم</button></p></div>'+
-      '<div data-otp="2" hidden><div class="v2-otp-done" aria-hidden="true"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></div>'+
+      '<div class="v2-otp-go p-2"><button type="button" id="v2-otp-ok" class="t-Button t-Button--hot [html[data-look]_#R17549519693222662703_&]:h-[50px] [html[data-look]_#R17549519693222662703_&]:rounded-[14px] [html[data-look]_#R17549519693222662703_&]:border-0 [html[data-look]_#R17549519693222662703_&]:border-none [html[data-look]_#R17549519693222662703_&]:text-[15.5px] [html[data-look]_#R17549519693222662703_&]:font-semibold [html[data-look]_#R17549519693222662703_&]:shadow-none [html[data-look]_#R17549519693222662703_&]:bg-[#0B7689] [html[data-look]_#R17549519693222662703_&:hover]:bg-[#096A7B] [html[data-look]_#R17549519693222662703_&:hover]:[filter:none] t-Button--large t-Button--stretch"><span class="t-Button-label">تأكيد الرمز</span></button></div>'+
+      '<p class="v2-otp-links flex justify-between items-center gap-3 ps-2 pe-2 mt-0.5 [&_button:disabled]:text-[rgb(var(--sb-muted))] [&_button:disabled]:font-normal [&_button:disabled]:cursor-default [&_button:not(:disabled):hover]:underline"><button type="button" id="v2-otp-resend"></button><button type="button" id="v2-otp-edit">تعديل الرقم</button></p></div>'+
+      '<div data-otp="2" hidden><div class="v2-otp-done w-14 h-14 mb-[18px] mt-0 mx-2 rounded-full grid place-items-center [background:var(--sb-soft)] text-[rgb(var(--sb-soft-ink))]" aria-hidden="true"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></div>'+
         '<div class="margin-bottom-md"><h2 class="font-normal leading-tight mb-1.5">تم تأكيد رقمك</h2>'+
         '<p class="text-[14.5px] leading-relaxed">تم إنشاء حسابك، وسيُفعَّل بعد اعتماد الموارد البشرية. سنبلغك عبر واتساب.</p></div>'+
-        '<div class="v2-otp-go"><button type="button" id="v2-otp-login" class="t-Button t-Button--hot t-Button--large t-Button--stretch"><span class="t-Button-label">العودة لتسجيل الدخول</span></button></div></div>';
+        '<div class="v2-otp-go p-2"><button type="button" id="v2-otp-login" class="t-Button t-Button--hot [html[data-look]_#R17549519693222662703_&]:h-[50px] [html[data-look]_#R17549519693222662703_&]:rounded-[14px] [html[data-look]_#R17549519693222662703_&]:border-0 [html[data-look]_#R17549519693222662703_&]:border-none [html[data-look]_#R17549519693222662703_&]:text-[15.5px] [html[data-look]_#R17549519693222662703_&]:font-semibold [html[data-look]_#R17549519693222662703_&]:shadow-none [html[data-look]_#R17549519693222662703_&]:bg-[#0B7689] [html[data-look]_#R17549519693222662703_&:hover]:bg-[#096A7B] [html[data-look]_#R17549519693222662703_&:hover]:[filter:none] t-Button--large t-Button--stretch"><span class="t-Button-label">العودة لتسجيل الدخول</span></button></div></div>';
     panel.appendChild(box);
     var code=$("v2-otp-code"),msg=$("v2-otp-msg"),re=$("v2-otp-resend"),timer=0,left=0,tries=5;
     function say(ar){msg.hidden=!ar;msg.textContent=ar?tr(ar):"";if(ar)msg.firstChild.v2ar=EN[ar]?ar:null}
@@ -147,6 +149,12 @@
       su.style.display="none";box.hidden=false;step(1);code.value="";say("");tries=5;send();translate();code.focus()}
     /* the mockup stops the real submit: a wrong phone is reported in place, a right one opens the code step */
     go.addEventListener("click",function(e){e.preventDefault();e.stopImmediatePropagation();
+      /* both names are required (Mohamed 2026-12-05: the portal speaks both languages, «اجبارى») */
+      var miss=[["P9999_NAME_AR","اكتب اسمك الكامل بالعربية."],["P9999_NAME_EN","اكتب اسمك الكامل بالإنجليزية."],["P9999_BRANCH","اختر فرعك."],["P9999_DEPT","اختر قسمك."],["P9999_JOB","اكتب مسماك الوظيفي."]].filter(function(x){var el=$(x[0]);if(!el)return false;
+        var p=el.v2e||(el.v2e=hint(el,""));p.className="v2-hint v2-err";p.hidden=!!el.value.trim();p.textContent=tr(x[1]);el.setAttribute("aria-invalid",!p.hidden);
+        if(!el.v2w){el.v2w=1;el.addEventListener(el.tagName==="SELECT"?"change":"input",function(){if(el.value.trim()){p.hidden=true;el.setAttribute("aria-invalid","false")}})}return !p.hidden});
+      if(miss.length){$(miss[0][0]).focus();return}
+      var cn=$("P9999_COMPANY_NO");if(cn&&cn.value&&!omani(cn.value)){var cp=cn.closest(".t-Form-inputContainer").querySelector(".v2-hint");cp.className="v2-hint v2-err";cp.textContent=tr("أدخل رقم هاتف عُمانيًّا صحيحًا: 8 أرقام تبدأ بـ 9 أو 7.");cn.focus();return}
       if(!omani(ph.value)){ph.focus();ph.dispatchEvent(new Event("blur"));ph.focus();return}open()},true);
     code.addEventListener("input",function(){code.value=code.value.replace(/\D/g,"");if(!msg.hidden)say("")});
     $("v2-otp-ok").addEventListener("click",function(){
@@ -178,6 +186,21 @@
     var r=name==="PWD_RESET_CHECK"?{ok:d.x02!=="000000"}:name==="PWD_RESET_SET"?{ok:true}:{seconds:60};
     return{then:function(ok){ok(r);return{always:function(f){f()}}}}}}};
 
-  function start(){phone();fix();tools();otp();demo();translate()}
+  /* the rest of what Live keeps on an employee (LIVE-GAP-PORTAL gap 16, Mohamed 2026-12-05 «الحاجات اللى عرفناها من الlive»):
+     company number (optional, as in Live), branch, department, job title. Same lists as the sign-up in index.html.
+     APEX: new items P9999_COMPANY_NO, P9999_BRANCH, P9999_DEPT, P9999_JOB. */
+  var WORK=[["P9999_COMPANY_NO","رقم الشركة (اختياري)","tel"],["P9999_BRANCH","الفرع",["المعبيلة", "العذيبة", "صحار", "عبري", "نزوى", "إبراء", "صلالة", "المقر الرئيسي"],"اختر الفرع"],
+    ["P9999_DEPT","القسم",["الموارد البشرية", "التقنية", "الحسابات", "المبيعات والتصميم", "العمليات واللوجستيات", "التسويق", "التدريب والتطوير", "الدعم الفني"],"اختر القسم"],["P9999_JOB","المسمى الوظيفي","text","مثال: مصمم مطابخ"]];
+  function work(){var at=$("P9999_PHONE_SIGN_UP_CONTAINER")||$("P9999_EMAIL_SIGN_UP_CONTAINER");
+    if(!at||$("P9999_JOB_CONTAINER"))return;
+    WORK.forEach(function(w){var c=$("P9999_EMAIL_SIGN_UP_CONTAINER").cloneNode(true);c.id=w[0]+"_CONTAINER";
+      c.innerHTML=c.innerHTML.replace(/P9999_EMAIL_SIGN_UP/g,w[0]);[].forEach.call(c.querySelectorAll(".v2-hint,.v2-cc"),function(x){x.remove()});
+      c.querySelector("label").textContent=w[1];var i=c.querySelector("input"),ic=c.querySelector(".apex-item-icon");if(ic)ic.remove();
+      if(Array.isArray(w[2])){var sl=document.createElement("select");sl.id=sl.name=w[0];sl.className=i.className;sl.style.cssText="width:100%;appearance:auto";
+        sl.innerHTML='<option value="">'+w[3]+"</option>"+w[2].map(function(o){return "<option>"+o+"</option>"}).join("");i.replaceWith(sl);i=sl}
+      else{i.type=w[2];i.value="";i.placeholder=w[3]||"";i.removeAttribute("autocomplete");
+        if(w[2]==="tel"){i.dir="ltr";i.maxLength=8;i.setAttribute("inputmode","numeric");i.placeholder="9XXX XXXX";hint(i,"الرقم الذي تستخدمه في العمل إن وُجد.")}}
+      at.after(c);at=c})}
+  function start(){phone();work();fix();tools();otp();demo();translate()}
   if(document.body)start();else document.addEventListener("DOMContentLoaded",start);
 })();

@@ -14,7 +14,11 @@ var PROF_BASIC=[["en","الاسم بالإنجليزي"],["phone","الرقم ا
 function profSeed(e){if(e.files)return;var k=EMPS.indexOf(e),n=[8,8,5,6,2,0,7,3,8,4][k%10];e.files={};for(var i=0;i<n;i++)e.files[i]=1;
   if(e.en==null&&k%4!==3)e.en=String(e.mail||"").split("@")[0].split(".").map(function(w){return w.charAt(0).toUpperCase()+w.slice(1)}).join(" ");
   if(e.phone==null&&k%5!==4)e.phone="9"+String(2100000+k*7919);
-  if(e.li==null&&e.site==null&&k%3!==2)e.li="https://www.linkedin.com/in/"+String(e.mail||"").split("@")[0].replace(/\./g,"-")}
+  if(e.li==null&&e.site==null&&k%3!==2)e.li="https://www.linkedin.com/in/"+String(e.mail||"").split("@")[0].replace(/\./g,"-");
+  /* join date and company number for the employee page (Live «حسابي»: تاريخ الانضمام، رقم الشركة). Not counted in completeness.
+     shortcut: the registration date when the sample has one, else a sample date; APEX reads EMPLOYEES.CREATED_AT and the company phone */
+  var rg=REG.filter(function(r){return r[0]===e.name})[0];if(e.joined==null)e.joined=rg?rg[3].slice(0,10):"20"+(23+k%3)+"-"+("0"+(1+k*5%12)).slice(-2)+"-"+("0"+(2+k*7%26)).slice(-2);
+  if(e.cphone==null&&k%3===0)e.cphone="7"+String(1200000+k*6131)}
 function prof(e){profSeed(e);
   var items=PROF_BASIC.map(function(b){return {n:b[1],ok:!!String(e[b[0]]||"").trim(),kind:"بيان"}})
     /* one personal link is enough: LinkedIn or a portfolio / personal site (counted since Mohamed's «تتحسب», 2026-11-24) */
@@ -28,6 +32,10 @@ function txt(name,val,attrs){return '<textarea class="in" name="'+name+'" '+(att
 function sel(name,opts,val,ph){return '<select class="in" name="'+name+'"'+(ph?' '+req(ph):'')+'>'+(ph?'<option value="">اختر…</option>':'')+opts.map(function(o){return '<option'+(o===val?' selected':'')+'>'+esc(o)+'</option>'}).join("")+'</select>'}
 function sw(name,label,on,hint,attrs){return '<label class="sw"><input type="checkbox" name="'+name+'"'+(on?' checked':'')+' '+(attrs||"")+'><i></i><span><b>'+label+'</b>'+(hint?'<small>'+hint+'</small>':'')+'</span></label>'}
 function req(msg){return 'data-req="'+msg+'"'}
+/* every Arabic field with an English twin (x→xen/xEn, n|name|why→en) */
+function enPairs(f,fn){[].forEach.call(f.elements,function(el){if(!el.name||el.type==="file")return;var p=f.elements[el.name+"en"]||f.elements[el.name+"En"]||(/^(n|name|why)$/.test(el.name)&&f.elements.en);if(p&&p!==el&&typeof p.value==="string")fn(el,p)})}
+/* English is required like Arabic (Mohamed 2026-12-05: «إجبارية»): the twin of a required or filled Arabic field must be filled too */
+function enReq(f){enPairs(f,function(a,e){if(a.hasAttribute("data-req")||a.value.trim()){if(!e.hasAttribute("data-req"))e.setAttribute("data-req","اكتب "+((e.closest(".f")||{}).querySelector?e.closest(".f").querySelector("span").textContent:"النص بالإنجليزي"))}else e.removeAttribute("data-req")})}
 /* links (QA2 M-02): http(s) with a host, or with rel a page path of the portal such as /requests; the server checks the same in APEX */
 var URL_MSG="أدخل رابطًا يبدأ بـ https://";
 function badUrl(v,rel){v=String(v||"").trim();return !!v&&!/^https?:\/\/[^\s\/?#]+\.[^\s]+$/i.test(v)&&!(rel&&/^\/[^\/\s]\S*$/.test(v))}
@@ -355,7 +363,7 @@ function openForm(kind,data){
   /* stepped windows (Mohamed 2026-11-23: «لمن يظهر» as a second step; training has three). A new item goes Next
      until the last step, then Save; an existing one can be saved from any step. Step 1 = parts with no data-step. */
   function go(n){var last=F.steps.length;
-    if(n>=2){var bad=missing(f.querySelectorAll('.dr-b > :not([data-step]) [data-req]'));if(bad){bad.focus();return}}
+    if(n>=2){enReq(f);var bad=missing(f.querySelectorAll('.dr-b > :not([data-step]) [data-req]'));if(bad){bad.focus();return}}
     /* a step's own rules stop «التالي» there, not at «حفظ» later (2026-12-02 training cycle: a missing cover sent you back from the last step) */
     var cur=+d.dataset.step||1;if(n>cur&&F.check){var stop=F.check(f);if(stop&&(F.checkStep||1)<=cur){toast(stop);return}}
     f.querySelectorAll(".dr-b > *").forEach(function(c){c.hidden=(c.dataset.step||"1")!==String(n)});
@@ -395,9 +403,10 @@ function openForm(kind,data){
   function leave(){if(f.querySelector("#dirty").hidden){d.close();return}askDiscard(function(){d.close()})}
   d.oncancel=function(ev){ev.preventDefault();leave()};
   f.addEventListener("submit",function(ev){
-    ev.preventDefault();var bad=missing(f.querySelectorAll("[data-req]"));
+    ev.preventDefault();enReq(f);var bad=missing(f.querySelectorAll("[data-req]"));
     if(bad){if(F.steps)go(1);if(F.reveal)F.reveal(bad,f);bad.focus();return}
     if(F.check){var stop=F.check(f);if(stop){if(F.steps)go(F.checkStep||2);toast(stop);return}}
+    if(window.sbLearn)enPairs(f,function(a,e){if(/[؀-ۿ]/.test(a.value))sbLearn(a.value,e.value)}); /* the English typed here is what the English portal shows */
     var msg=F.save(f);d.close();if(window.render)render();toast(msg);
   });
   d.showModal();
@@ -637,6 +646,15 @@ SETS.odept=function(){return D.depts};SETS.obr=function(){return BRS};SETS.ojob=
 
 /* everything waiting for each active employee (reminders.html; its count is the overview tile too) */
 /* shortcut: gathered from the sample data of the other pages; in APEX this is one view over the real records */
+/* engagement per active employee, one source for engagement.html and employee.html (null for anyone not active).
+   shortcut: sample news counts by the employee's place in the list; replace with the real view, read and training records in APEX */
+function engOf(e){var i=actives().indexOf(e);if(i<0)return null;
+  var NN=NEWS.filter(function(n){return n.st!=="مسودة"}).length,DN=DOCS.filter(function(d){return d.ack}).length,FN=prof(e).all,
+      a=ACKS.filter(function(x){return x.name===e.name})[0],t={all:0,done:0};
+  TRAIN.filter(function(p){return p.st==="منشور"&&p.qs.length}).forEach(function(p){results(p).forEach(function(r){if(r.e.name===e.name){t.all++;if(r.sc!=null)t.done++}})});
+  var g={e:e,news:[NN,NN,2,1,3,0,1][i%7],docs:a?a.done:[5,4,2,5,1,0,3][i%7],files:prof(e).done,newsAll:NN,docsAll:DN,filesAll:FN,tr:t,
+    train:!t.all?"غير موجَّه له":t.done>=t.all?"مكتمل":t.done?"قيد التنفيذ":"لم يبدأ"};
+  g.score=(g.news>=NN?1:0)+(g.docs>=DN?1:0)+(g.files>=FN?1:0)+(g.train==="مكتمل"?1:0);g.lv=g.score>=3?"جيد":g.score>=1?"متوسط":"ضعيف";return g}
 function remList(){
   var M={},order=[],active={};EMPS.forEach(function(e){if(e.st==="نشط")active[e.name]=e});
   function get(name,dept){if(!M[name]){M[name]={name:name,dept:dept||"",docs:0,late:0,news:[],tr:[],redo:[],prof:[]};order.push(name)}return M[name]}

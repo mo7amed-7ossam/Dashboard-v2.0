@@ -1,10 +1,11 @@
 <!doctype html>
 <html lang="ar-om" dir="rtl">
 <head>
+<script src="i18n.js?v=1205163654"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>التفاعل — لوحة تحكم السندباد</title>
-<link rel="stylesheet" href="ui.css?v=1126115533">
+<link rel="stylesheet" href="ui.css?v=1205163654">
 <link rel="stylesheet" href="forms.css?v=1126115533">
 <style>
 /* Engagement (Mohamed's vision 2026-11-22): does each employee open the news, read the files, complete the account, do the
@@ -34,8 +35,8 @@
     <p class="note" id="count"></p>
   </section>
 </div>
-<script src="ui.js?v=1205130951"></script>
-<script src="forms.js?v=1205122947"></script>
+<script src="ui.js?v=1205163654"></script>
+<script src="forms.js?v=1205163654"></script>
 <script>
 /* shortcut: sample numbers built from the employee's place in the list; replace with the real view, read and training records in APEX */
 var NEWSN=NEWS.filter(function(n){return n.st!=="مسودة"}).length,DOCN=DOCS.filter(function(d){return d.ack}).length,FILEN=prof(EMPS[0]).all;
@@ -44,10 +45,7 @@ var LIVE=TRAIN.filter(function(p){return p.st==="منشور"&&p.qs.length}),TR={
 LIVE.forEach(function(p){results(p).forEach(function(r){var x=TR[r.e.name]=TR[r.e.name]||{all:0,done:0};x.all++;if(r.sc!=null)x.done++})});
 function trainOf(e){var x=TR[e.name];return !x?"غير موجَّه له":x.done>=x.all?"مكتمل":x.done?"قيد التنفيذ":"لم يبدأ"}
 function trainTxt(e){var x=TR[e.name];return x?x.done+" من "+x.all:""}
-var ROWS=actives().map(function(e,i){
-  var a=ACKS.filter(function(x){return x.name===e.name})[0];
-  return {e:e,news:[NEWSN,NEWSN,2,1,3,0,1][i%7],docs:a?a.done:[5,4,2,5,1,0,3][i%7],files:prof(e).done,train:trainOf(e)}});
-ROWS.forEach(function(r){r.score=(r.news>=NEWSN?1:0)+(r.docs>=DOCN?1:0)+(r.files>=FILEN?1:0)+(r.train==="مكتمل"?1:0);r.lv=r.score>=3?"جيد":r.score>=1?"متوسط":"ضعيف"});
+var ROWS=actives().map(engOf);
 var TABS=["الكل","جيد","متوسط","ضعيف"],tab="الكل",shown=[],base=ROWS;
 function cnt(s){return base.filter(function(r){return s==="الكل"||r.lv===s}).length}
 function bar(n,all){return '<div class="mini"><div class="track thin"><i style="width:'+pc(n,all)+'%"></i></div><span class="n">'+n+' / '+all+'</span></div>'}

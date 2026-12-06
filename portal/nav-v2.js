@@ -25,10 +25,10 @@
   window.addEventListener("load",function(){setTimeout(function(){Object.keys(PH).forEach(function(k){new Image().src=PH[k][0]})},1200)});
   document.addEventListener("DOMContentLoaded",function(){
     [].forEach.call(document.querySelectorAll(".group\\/ng>div.absolute"),function(p){var items=p.querySelectorAll("a[role=menuitem]");if(!items.length)return;
-      var f=document.createElement("div");f.className="v2nav-feat";f.setAttribute("aria-hidden","true");p.appendChild(f);
+      var f=document.createElement("div");f.className="v2nav-feat [grid-column:2] [grid-row:1/span_6] relative overflow-hidden isolate grid [align-content:end] gap-1.5 p-5 rounded-[20px] text-white bg-[#0A7F92] [background-size:cover] [background-repeat:no-repeat] [transition:background-image_.2s] before:absolute before:top-0 before:right-0 before:bottom-0 before:left-0 before:z-[-1] before:[background:linear-gradient(0deg,rgba(5,64,74,.96)_0%,rgba(8,110,126,.72)_45%,rgba(12,151,173,.25)_100%)] [&:not(.v2nav-ph)]:before:[background:radial-gradient(90%_120%_at_100%_0%,rgba(112,205,221,.55)_0%,rgba(112,205,221,0)_55%),linear-gradient(150deg,#0C97AD_0%,#0A7F92_45%,#075965_100%)] after:[&&]:absolute after:[&&]:left-[-60px] after:[&&]:-top-20 after:w-[220px] after:h-[220px] after:rounded-full after:border-t after:border-solid after:border-[rgba(255,255,255,.2)] after:border-r after:border-b after:border-l after:[&&]:z-[-1] max-lg:hidden before:[&&.v2nav-ph]:[background:linear-gradient(0deg,rgba(3,28,33,.94)_0%,rgba(3,28,33,.7)_26%,rgba(3,28,33,0)_58%),linear-gradient(0deg,rgba(10,139,160,.18),rgba(10,139,160,.18))] [&.v2nav-art]:before:![background:linear-gradient(0deg,rgba(3,28,33,.94)_0%,rgba(3,28,33,.72)_24%,rgba(3,28,33,0)_50%)] min-h-[280px]";f.setAttribute("aria-hidden","true");p.appendChild(f);
       function show(a){var ic=a.querySelector("span:first-child"),b=a.querySelector("b"),s=a.querySelector("small"),t=b?b.textContent.trim():"",u=PH[t];
         f.style.backgroundImage=u?'url("'+u[0]+'")':"";f.style.backgroundPosition=u?u[1]:"";f.classList.toggle("v2nav-ph",!!u);f.classList.toggle("v2nav-art",!!u&&/[/](menu|sb|sm)-/.test(u[0]));
-        f.innerHTML='<span class="v2nav-fi">'+(ic?ic.innerHTML:"")+"</span><b>"+t+"</b><p>"+(s?s.textContent:"")+"</p><em>افتح الصفحة</em>";
+        f.innerHTML='<span class="v2nav-fi absolute top-4 start-4 grid place-items-center w-11 h-11 rounded-[14px] bg-[rgba(255,255,255,.2)] [backdrop-filter:blur(6px)] [.v2nav-feat.v2nav-art_&]:hidden">'+(ic?ic.innerHTML:"")+"</span><b>"+t+"</b><p>"+(s?s.textContent:"")+"</p><em>افتح الصفحة</em>";
         f.dataset.i=[].indexOf.call(items,a)%5}
       show(p.querySelector("a[aria-current=page]")||items[0]);
       [].forEach.call(items,function(a){a.addEventListener("mouseenter",function(){show(a)});a.addEventListener("focus",function(){show(a)})})})});
@@ -49,7 +49,7 @@
     document.querySelectorAll('input[type=date],input[type=time]').forEach(function(i){
       if(i.closest(".v2r-pick,.v2-pk"))return;
       var w=document.createElement("span");w.className=i.className+" v2-pk";i.className="";
-      i.parentNode.insertBefore(w,i);w.innerHTML=(i.type==="time"?CLK:CAL)+'<span class="v2-pv" aria-hidden="true"></span>';w.appendChild(i);
+      i.parentNode.insertBefore(w,i);w.innerHTML=(i.type==="time"?CLK:CAL)+'<span class="v2-pv [.v2-pk_&.ph]:opacity-[.55]" aria-hidden="true"></span>';w.appendChild(i);
       show(i);["input","change"].forEach(function(e){i.addEventListener(e,function(){show(i)})});
       w.addEventListener("click",function(){i.focus();try{i.showPicker()}catch(_){}});
     })}
@@ -114,7 +114,7 @@ window.apex=window.apex||(function(){var K="sb-v2-push";
   mine.className="v2a-row";mine.innerHTML=IC.user+'<span class="v2a-t"><b>حسابي</b><small>الملف الوظيفي والبيانات والشارات</small></span>'+IC.chev.replace("<svg",'<svg class="v2a-chev"');
   var pref=document.createElement("div");
   pref.innerHTML='<div class="v2a-sep"></div><div class="v2a-lbl" id="v2a-pref">التفضيلات</div>'+
-    '<div class="v2a-row" role="group" aria-label="اللغة">'+IC.globe+'<span class="v2a-t"><b>اللغة</b></span><span class="v2a-seg"><button type="button" aria-pressed="true">العربية</button><button type="button" aria-pressed="false" data-v2a-en>English</button></span></div>'+
+    '<div class="v2a-row" role="group" aria-label="اللغة">'+IC.globe+'<span class="v2a-t"><b>اللغة</b></span><span class="v2a-seg"><button type="button" aria-pressed="'+(window.SB_LANG!=="en")+'" data-v2a-lang="ar">العربية</button><button type="button" aria-pressed="'+(window.SB_LANG==="en")+'" data-v2a-lang="en">English</button></span></div>'+
     '<div class="v2a-row" role="group" aria-label="المظهر">'+IC.sun+'<span class="v2a-t"><b>المظهر</b></span><span class="v2a-seg"><button type="button" data-v2a-th="light" aria-label="فاتح">'+IC.sun+'فاتح</button><button type="button" data-v2a-th="dark" aria-label="داكن">'+IC.moon+"داكن</button></span></div>"+
     '<div class="v2a-sep"></div>';
   grid.hidden=true;grid.after(pref);pref.appendChild(th); /* keep the real theme button inside the menu, hidden */
@@ -124,7 +124,7 @@ window.apex=window.apex||(function(){var K="sb-v2-push";
   function cur(){return document.documentElement.dataset.theme==="light"?"light":"dark"}
   function paint(){[].forEach.call(m.querySelectorAll("[data-v2a-th]"),function(b){b.setAttribute("aria-pressed",String(b.dataset.v2aTh===cur()))})}
   m.addEventListener("click",function(e){var b=e.target.closest("[data-v2a-th]");if(b){e.stopPropagation();if(b.dataset.v2aTh!==cur())th.click();paint();return}
-    if(e.target.closest("[data-v2a-en]")){e.stopPropagation();if(en)en.click()}});
+    var lg=e.target.closest("[data-v2a-lang]");if(lg){e.stopPropagation();if(window.sbLang&&lg.getAttribute("data-v2a-lang")!==window.SB_LANG)sbLang(lg.getAttribute("data-v2a-lang"))}});
   m.classList.add("v2a");paint();
 }
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",acct);else acct();

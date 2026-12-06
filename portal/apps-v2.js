@@ -27,10 +27,10 @@
   console.assert(MAX===5&&DEF.length<=MAX);
 
   var PIN='<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4h6l-1 6 3 3H7l3-3ZM12 13v7"/></svg>';
-  var bar=document.createElement("div");bar.className="v2s-bar";
+  var bar=document.createElement("div");bar.className="v2s-bar flex flex-wrap items-center gap-[6px_16px] mb-[18px] px-[18px] py-3 rounded-[18px] [background:rgb(var(--sb-surface))] border-t border-solid border-[var(--sb-line)] border-r border-b border-l text-[14px] [&_>_div]:flex [&_>_div]:items-baseline [&_>_div]:gap-2.5 [&_[data-n]]:text-[rgb(var(--sb-soft-ink))] [&_[data-n]]:font-semibold [&_a]:ms-auto [&_a]:font-semibold [&_a]:text-[13.5px] [&_a]:text-[rgb(var(--sb-soft-ink))] [&_a]:min-h-[44px] [&&_a]:inline-flex [&&_a]:items-center";
   bar.innerHTML='<div><b>تطبيقاتي في الرئيسية</b><span data-n></span></div><p data-why hidden>وصلت إلى الحد الأقصى: '+MAX+' تطبيقات. أزل تطبيقًا لتثبيت غيره.</p><a href="home.html">عرض الرئيسية</a>';
   grid.parentNode.insertBefore(bar,grid);
-  cards.forEach(function(c){c.querySelector("div").insertAdjacentHTML("beforeend",'<button type="button" class="v2s-pin">'+PIN+"<span></span></button>")});
+  cards.forEach(function(c){c.querySelector("div").insertAdjacentHTML("beforeend",'<button type="button" class="v2s-pin inline-flex items-center gap-1.5 min-h-[40px] mt-3 px-3.5 py-0 rounded-full border-t border-solid border-[var(--sb-line2)] border-r border-b border-l text-[13px] font-semibold text-[rgb(var(--sb-ink2))] [transition:background-color_.15s,border-color_.15s,color_.15s] [&:hover:not(:disabled)]:border-[rgb(var(--sb-muted))] [&[aria-pressed=true]]:[background:var(--sb-soft)] [&[aria-pressed=true]]:border-transparent [&[aria-pressed=true]]:text-[rgb(var(--sb-soft-ink))] disabled:opacity-50 disabled:cursor-default">'+PIN+"<span></span></button>")});
   function draw(){var full=pins.length>=MAX;
     bar.querySelector("[data-n]").textContent=pins.length+" من "+MAX;bar.querySelector("[data-why]").hidden=!full;
     cards.forEach(function(c){var on=pins.indexOf(name(c))>=0,b=c.querySelector(".v2s-pin");

@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="ar-om" dir="rtl">
+<head>
+<script src="i18n.js?v=1205163654"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ملف الموظف — لوحة تحكم السندباد</title>
+<link rel="stylesheet" href="ui.css?v=1205163654">
+<link rel="stylesheet" href="forms.css?v=1126115533">
+<style>
+/* One page per employee (Mohamed 2026-12-05: «صفحه لكل موظف فيها كامل بياناته و احصائياته و كل حاجه تخصه بطريقه منظمه»).
+   References: Dribbble «Employee Profile Dashboard» (identity column + activity area). No tabs (Mohamed 2026-11-22), and every
+   value sits under its label on the start side (Mohamed 2026-12-05: «حاجات فى اليمين و حاجات فى الشمال» rejected). */
+.ehero{display:flex;align-items:center;gap:18px;flex-wrap:wrap;margin-bottom:16px}
+.ehero .av{width:68px;height:68px;font-size:var(--t-h2);background:var(--grad);color:#fff}
+.ehero .id{flex:1;min-width:220px}
+.ehero h1{font-size:var(--t-h1);font-weight:500;line-height:1.3}
+.ehero .sub{background:none;padding:0;color:var(--m);font-size:var(--t-ui);display:flex;gap:6px 10px;flex-wrap:wrap;align-items:center}
+.ehero .chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.ehero .acts{display:flex;gap:8px;flex-wrap:wrap}
+.ehero .acts .btn{background:var(--sub)}
+.ehero .acts .btn.k{background:var(--pri)}
+.elay{display:grid;grid-template-columns:minmax(280px,4fr) 8fr;gap:16px;align-items:start}
+.edata{position:sticky;top:16px}
+.edata .kvs{display:grid;grid-template-columns:1fr 1fr;column-gap:18px}
+.edata .kvs .full{grid-column:1/-1}
+.edata h3,.ecard h3{font-family:"Alexandria",sans-serif;font-size:var(--t-sm);font-weight:500;color:var(--m);margin:18px 0 4px}
+.edata h3:first-of-type{margin-top:6px}
+.kv{display:grid;gap:2px;padding:10px 0;border-top:1px solid var(--line);text-align:start}
+.kv span{font-size:var(--t-sm);color:var(--m)}
+.kv b{font-weight:500;font-size:var(--t-body);overflow-wrap:anywhere;justify-self:start}
+.kv b .ltr{font-size:inherit}
+.kv b.none{color:var(--m);font-weight:400}
+.emain{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.emain .wide{grid-column:1/-1}
+.ecard h2{margin-bottom:12px}
+.ecard h2 small{font-family:"IBM Plex Sans Arabic",sans-serif;font-weight:400;color:var(--m)}
+.li{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid var(--line)}
+.li:first-of-type{border-top:0}
+.li > div{min-width:0}
+.li b{font-weight:500;font-size:var(--t-ui);display:block}
+.li small{color:var(--m);display:block}
+.li .end{display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:flex-end;flex:none}
+.files{display:grid;grid-template-columns:1fr 1fr;gap:0 24px;margin-top:10px}
+.files .li:nth-child(2){border-top:0}
+.wait{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 10px}
+.honor{display:flex;gap:12px;align-items:center;background:var(--sub);border-radius:16px;padding:12px 14px;margin-top:8px}
+.honor:first-of-type{margin-top:0}
+.honor i{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:var(--card);color:var(--teal);flex:none}
+.honor b{font-weight:500;font-size:var(--t-ui);display:block}
+.honor small{color:var(--m)}
+@media (max-width:1150px),(max-height:700px){.elay{grid-template-columns:1fr}.edata{position:static}}
+@media (max-width:760px){.emain{grid-template-columns:1fr}.files{grid-template-columns:1fr}.files .li:nth-child(2){border-top:1px solid var(--line)}
+  .ehero{gap:12px}.ehero h1{font-size:var(--t-num)}.ehero .acts{width:100%}.ehero .acts .btn{flex:1}
+  .li{flex-wrap:wrap}.li .end{justify-content:flex-start}}
+</style>
+</head>
+<body>
+<div class="app">
+  <header id="top"></header>
+  <section class="card ehero" id="hero"></section>
+  <div class="card stats" id="stats" style="margin-bottom:16px"></div>
+  <div class="elay">
+    <section class="card edata" id="data" aria-label="بيانات الموظف"></section>
+    <div class="emain" id="main"></div>
+  </div>
+  <p class="note">بيانات تجريبية · الشكاوى المجهولة لا تُنسب لأي موظف ولا تظهر هنا.</p>
+</div>
+<script src="ui.js?v=1205163654"></script>
+<script src="forms.js?v=1205163654"></script>
+<script>
+/* the employee is addressed by personal number, which stays when the name is edited: employee.html?no=142 */
+var NO=+new URLSearchParams(location.search).get("no"),SENT="";
+function emp(){return EMPS.filter(function(e){return e.no===NO})[0]}
+var CLS={"نشط":"done","موقوف":"late","مرفوض":"late"},RCLS={"معتمد":"done","مرفوض":"late","ملغى":"off"};
+function kv(label,val,raw,full){return '<div class="kv'+(full?' full':'')+'"><span>'+label+'</span><b'+(val?'':' class="none"')+(raw||'')+'>'+(val||'غير مُدخل')+'</b></div>'}
+function li(t,s,end){return '<div class="li"><div><b>'+t+'</b>'+(s?'<small>'+s+'</small>':'')+'</div>'+(end?'<span class="end">'+end+'</span>':'')+'</div>'}
+function card(cls,title,sub,body,link){return '<section class="card ecard'+(cls?' '+cls:'')+'"><h2><span>'+title+(sub?' <small>'+sub+'</small>':'')+'</span>'+(link||'')+'</h2>'+body+'</section>'}
+function reqTxt(r){var d=r.d;return r.type==="إجازة"?"إجازة "+d.kind+" · "+pl(d.days,"يوم واحد","يومان","أيام","يومًا")+" من "+dmy(d.from):r.type==="سلفة"?d.amount+" ر.ع · "+pl(d.months,"قسط واحد","قسطان","أقساط","قسطًا"):dmy(d.date)+" الساعة "+d.time}
+document.addEventListener("click",function(ev){var b=ev.target.closest("button");if(!b)return;var e=emp();if(!e)return;
+  if(b.hasAttribute("data-perms"))openPerms(e,render);
+  if(b.dataset.file!=null)openFiles(e,+b.dataset.file);
+  if(b.hasAttribute("data-remind")){SENT="الآن";render();$("waitH").focus();toast("تم إرسال تذكير واحد لـ "+e.name+" يضم جميع ما ينتظره.")}
+  if(b.hasAttribute("data-ok")){e.st="نشط";dropReq(e.name);shell();render();toast("تم اعتماد حساب "+e.name+".")}});
+function render(){
+  var e=emp();if(!e){location.replace("employees.html");return}
+  var P=prof(e),on=e.st==="نشط",wait=e.st==="بانتظار التفعيل",nm=esc(e.name),role=roleOf(e),
+      lead=D.depts.some(function(d){return d.lead===e.name}),A=ACKS.filter(function(a){return a.name===e.name})[0],
+      W=remList().filter(function(x){return x.name===e.name})[0],G=engOf(e),fi=EMP_FILES.map(function(n,i){return i}).filter(function(i){return e.files[i]});
+  document.title=e.name+" — لوحة تحكم السندباد";
+
+  $("hero").innerHTML=av(e.name)+'<div class="id"><h1 class="d">'+nm+'</h1><div class="sub"><span>'+esc(e.job)+'</span><span aria-hidden="true">·</span><span>'+esc(e.dept)+'</span><span aria-hidden="true">·</span><span>'+esc(e.branch)+'</span></div>'+
+    '<div class="chips"><span class="st '+(CLS[e.st]||'')+'">'+esc(e.st)+'</span>'+(role==="بدون دور"?'':'<span class="chip '+(role==="مدير النظام"?'k':'s')+'">'+esc(role)+'</span>')+(lead?'<span class="chip">مدير مباشر</span>':'')+'</div></div>'+
+    '<div class="acts">'+(wait?'<button type="button" class="btn k" data-ok>اعتماد التسجيل</button>':'')+
+      '<button type="button" class="btn'+(wait?'':' k')+'" data-form="emp" data-i="'+EMPS.indexOf(e)+'">تعديل البيانات والحساب</button>'+
+      '<button type="button" class="btn" data-perms>الصلاحيات</button>'+
+      (fi.length?'<button type="button" class="btn" data-file="'+fi[0]+'">مستندات الملف</button>':'')+'</div>';
+
+  var AD=DOCS.filter(function(d){return d.ack}).map(function(d){var R=docRead(d);return {d:d,to:R.people.some(function(p){return p.name===e.name}),ok:R.yes.some(function(p){return p.name===e.name})}}).filter(function(x){return x.to&&on});
+  var AN=AD.filter(function(x){return x.ok}).length;
+  /* the four numbers HR asks about first, each from the page that owns it */
+  var tr=G?G.tr:{all:0,done:0};
+  $("stats").innerHTML=[["acc","users","اكتمال الملف الشخصي",pc(P.done,P.all)+"%",P.done+" من "+P.all+" بنود"+(P.miss.length?" · ينقصه "+pl(P.miss.length,"بند واحد","بندان","بنود","بندًا"):"")],
+    [AD.length&&A&&A.late?"bad":"","check","إقرارات القراءة",AD.length?AN+" / "+AD.length:"—",AD.length?(A&&A.late?pl(A.late,"إقرار واحد متأخر","إقراران متأخران","إقرارات متأخرة","إقرارًا متأخرًا"):AN>=AD.length?"قرأ كل المطلوب":"لم يتجاوز أي موعد"):"لا تُطلب إلا من الحساب النشط"],
+    ["","cap","التدريب",tr.all?tr.done+" / "+tr.all:"—",tr.all?"تدريبات أجاب عن أسئلتها":"لا تدريبات موجَّهة له"],
+    ["","star","التفاعل",G?G.lv:"—",G?"من الأخبار والإقرارات والملف والتدريب":"يُحسب للحساب النشط فقط"]].map(function(k){
+    return '<div class="tile '+k[0]+'"><header><span>'+k[2]+'</span><span class="ico">'+ic(k[1],18)+'</span></header><div class="big">'+k[3]+'</div><footer>'+k[4]+'</footer></div>'}).join("");
+
+  /* Live «حسابي» fields (LIVE-GAP-PORTAL gap 16), label above value */
+  $("data").innerHTML='<h3>البيانات الشخصية</h3><div class="kvs">'+kv("الاسم بالعربي",nm,' translate="no"')+kv("الاسم بالإنجليزي",e.en?ltr(e.en):"")+
+      kv("الرقم الشخصي",e.phone?ltr(e.phone):"")+kv("رقم الشركة (اختياري)",e.cphone?ltr(e.cphone):"")+kv("البريد الإلكتروني",ltr(e.mail),"",1)+'</div>'+
+    '<h3>العمل</h3><div class="kvs">'+kv("القسم",esc(e.dept))+kv("الوظيفة",esc(e.job))+kv("الفرع",esc(e.branch))+kv("المدير المباشر",esc(mgrOf(e,e.dept)))+'</div>'+
+    '<h3>الحساب</h3><div class="kvs">'+kv("حالة الحساب",esc(e.st))+kv("الرقم الوظيفي",'<span class="n">'+e.no+'</span>')+kv("الدور والصلاحيات",esc(role)+' · <span class="n">'+permCount(role,e.ov)+'</span> من '+PERMS.length+' صلاحية',"",1)+
+      kv("تاريخ الانضمام",dmy(e.joined))+kv("آخر تسجيل دخول",e.last&&e.last!=="—"?ltr(e.last):"لم يدخل بعد")+'</div>';
+
+  var C=[];
+  /* what waits for him now: the reminders page's own row */
+  if(W){var k=[];
+    if(W.docs)k.push('<span class="chip s">'+pl(W.docs,"مستند لم يُقرأ","مستندان لم يُقرآ","مستندات لم تُقرأ","مستندًا لم يُقرأ")+'</span>'+(W.late?'<span class="chip bad">'+pl(W.late,"متأخر","متأخران","متأخرة","متأخرًا")+'</span>':''));
+    if(W.news.length)k.push('<span class="chip s">'+pl(W.news.length,"خبر لم يؤكَّد","خبران لم يؤكَّدا","أخبار لم تؤكَّد","خبرًا لم يؤكَّد")+'</span>');
+    if(W.tr.length)k.push('<span class="chip s">'+pl(W.tr.length,"تدريب لم يُنجز","تدريبان لم يُنجزا","تدريبات لم تُنجز","تدريبًا لم يُنجز")+'</span>');
+    if(W.redo.length)k.push('<span class="chip">إعادة اختبار مطلوبة</span>');
+    if(W.prof.length)k.push('<span class="chip s">ملف شخصي ينقصه '+pl(W.prof.length,"بند","بندان","بنود","بندًا")+'</span>');
+    var rem=SENT||W.rem;
+    C.push(card("wide","<span id=\"waitH\" tabindex=\"-1\">ما ينتظره الآن</span>","",'<div class="wait">'+k.join("")+'</div>'+
+      li(rem?"آخر تذكير أُرسل له "+esc(rem):"لم يُرسل له تذكير بعد","يستلم رسالة واتساب واحدة تضم جميع ما ينتظره.",
+        rem==="الآن"?'<button class="btn sm" disabled>أُرسل الآن</button>':'<button type="button" class="btn sm k" data-remind>إرسال تذكير</button>'),'<a href="reminders.html">تذكير الموظفين</a>'))}
+  else C.push(card("wide","ما ينتظره الآن","",nil(on?"لا ينتظره شيء":"الحساب غير نشط",on?"قرأ المطلوب وأنجز تدريباته وملفه مكتمل.":"لا تُطلب منه إقرارات ولا تدريبات، ولا يُرسل له تذكير.")));
+
+  /* employee file: the 8 Live documents plus the basic fields, same list as the employee window */
+  C.push(card("wide","الملف الشخصي","",prog(P.done,P.all,"بنود مكتملة")+'<div class="files">'+P.items.map(function(x){var f=x.kind==="مستند"?EMP_FILES.indexOf(x.n):-1;
+      return li(esc(x.n),x.kind==="مستند"?"مستند":"بيان",(f>-1&&x.ok?'<button type="button" class="btn sm" data-file="'+f+'">عرض</button>':'')+'<span class="st '+(x.ok?'done">'+(x.kind==="مستند"?"مرفوع":"مكتمل"):'late">ناقص')+'</span>')}).join("")+'</div>'));
+
+  /* training: his row in each published training's results */
+  var TT=on?TRAIN.filter(function(p){return p.st==="منشور"&&p.qs.length}).map(function(p){return {p:p,r:results(p).filter(function(r){return r.e.name===e.name})[0]}}).filter(function(x){return x.r}):[];
+  C.push(card(TT.length>4?"wide":"","التدريب",TT.length?tr.done+" من "+TT.length:"",TT.length?'<div class="files">'+TT.map(function(x){var r=x.r;
+      return li(esc(x.p.n),r.sc!=null?(r.tries>1?pl(r.tries,"محاولة واحدة","محاولتان","محاولات","محاولة")+" · ":"")+esc(r.ld||""):x.p.due?(x.p.due<TODAY?"انتهى موعده ":"آخر موعد ")+dmy(x.p.due):"بدون موعد",
+        r.sc!=null?'<span class="chip '+(r.sc<r.of/2?'bad':'s')+'"><span class="n">'+r.sc+' / '+r.of+'</span></span>':'<span class="st late">لم يُجب</span>')}).join("")+'</div>':
+    nil("لا تدريبات موجَّهة له","","cap"),'<a href="training.html">التدريب</a>'));
+
+  /* acknowledgements: every document that needs one and is directed to him */
+  C.push(card("","إقرارات القراءة",AD.length?AD.filter(function(x){return x.ok}).length+" من "+AD.length:"",AD.length?AD.map(function(x){
+      return li(esc(x.d.n),"الإصدار "+x.d.v+(x.d.due?" · آخر موعد "+dmy(x.d.due):""),x.ok?'<span class="st done">قرأ وأقرّ</span>':(x.d.due?dueTxt(x.d.due):'')+'<span class="st late">لم يقرأ</span>')}).join(""):
+    nil("لا إقرارات مطلوبة منه",on?"":"تُطلب الإقرارات من الحساب النشط فقط.","doc"),'<a href="acks.html">إقرارات القراءة</a>'));
+
+  /* requests he sent from the portal */
+  var RQ=REQS.filter(function(r){return r.name===e.name});
+  C.push(card("","الطلبات",RQ.length?pl(RQ.length,"طلب واحد","طلبان","طلبات","طلبًا"):"",RQ.length?RQ.map(function(r){
+      return li(esc(r.type)+' <span class="m ltr">'+esc(r.no)+'</span>',reqTxt(r)+" · قُدّم "+dmy(r.at),'<span class="st '+(RCLS[r.st]||'')+'">'+esc(r.st)+'</span>')}).join(""):
+    nil("لم يقدّم طلبات","الإجازات والسلف والانصراف المبكر تظهر هنا.","doc"),'<a href="requests.html">الطلبات</a>'));
+
+  /* news and engagement: the same numbers as the engagement page */
+  C.push(card("","الأخبار والتفاعل",G?esc(G.lv):"",G?li("الأخبار التي فتحها",'<span class="n">'+G.news+' / '+G.newsAll+'</span>','')+
+      li("أخبار تنتظر تأكيد اطلاعه",W&&W.news.length?W.news.map(esc).join("، "):"لا شيء",'')+
+      li("مستوى التفاعل","من 4 مؤشرات: الأخبار والإقرارات والملف والتدريب",'<span class="chip '+(G.lv==="جيد"?'s':G.lv==="ضعيف"?'bad':'')+'">'+esc(G.lv)+'</span>'):
+    nil("لا يُحسب التفاعل","يُحسب للحساب النشط فقط.","bell"),'<a href="engagement.html">التفاعل</a>'));
+
+  /* honors: employee of the month and top sales, now and before */
+  var H=[];if(HONOR.eom.name===e.name)H.push(["star","موظف الشهر",HONOR.eom.month]);
+  HONOR.top.list.forEach(function(t,i){if(t.name===e.name)H.push(["chart","الأعلى مبيعًا · المركز "+(i+1),HONOR.top.month])});
+  HONOR.hist.forEach(function(h){if(h.kind==="eom"&&h.name===e.name)H.push(["star","موظف الشهر",h.month]);
+    if(h.kind==="top")h.list.forEach(function(t,i){if(t.name===e.name)H.push(["chart","الأعلى مبيعًا · المركز "+(i+1),h.month])})});
+  C.push(card("","التكريم",H.length?pl(H.length,"تكريم واحد","تكريمان","تكريمات","تكريمًا"):"",H.length?H.map(function(h){return '<div class="honor"><i>'+ic(h[0],18)+'</i><div><b>'+h[1]+'</b><small>'+h[2]+'</small></div></div>'}).join(""):
+    nil("لا تكريمات بعد","موظف الشهر والأعلى مبيعًا يظهران هنا.","star"),'<a href="honors.html">التكريم</a>'));
+
+  /* complaints and suggestions: only what he signed with his name; anonymous ones never point to anyone */
+  var CM=COMPL.filter(function(c){return c.by===e.name});
+  C.push(card("wide","الشكاوى والمقترحات",CM.length?pl(CM.length,"رسالة واحدة","رسالتان","رسائل","رسالة"):"",CM.length?CM.map(function(c){
+      return li((c.kind||"شكوى")+" · "+esc(c.cat),'<span class="ltr">'+esc(c.code)+'</span> · '+dmy(c.at),'<span class="st '+(c.st==="مغلقة"?'done':'')+'">'+esc(c.st)+'</span>')}).join(""):
+    nil("لا رسائل باسمه","المرسلة دون اسم تبقى مجهولة.","mail"),'<a href="complaints.html">الشكاوى والمقترحات</a>'));
+
+  $("main").innerHTML=C.join("");
+}
+</script>
+</body>
+</html>
