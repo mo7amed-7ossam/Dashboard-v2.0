@@ -384,7 +384,7 @@ p.empty::before{content:"";width:44px;height:44px;border-radius:50%;background:v
 .navshade{display:none}
 @media (max-width:1000px){
   .side{display:flex;inset-block:0;inset-inline-start:0;width:min(84vw,300px);border-radius:0;transform:translateX(105%);transition:transform .22s ease;z-index:60}
-  [dir="ltr"] .side{transform:translateX(-105%)}
+  html:not([dir="rtl"]) .side{transform:translateX(-105%)}
   body.navopen .side{transform:none;box-shadow:0 0 60px rgba(0,0,0,.35)}
   .navshade{display:block;position:fixed;inset:0;z-index:55;background:rgba(25,25,24,.5);opacity:0;pointer-events:none;transition:opacity .2s}
   body.navopen .navshade{opacity:1;pointer-events:auto}
